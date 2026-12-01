@@ -29,6 +29,8 @@
   "areaServed": "IN"
 }
 </script>
+<style>.studio-landing-hero{background:radial-gradient(ellipse at 74% 48%,#243d33,transparent 68%),#101414}</style>
+<script src="/studio/studio.js" defer></script>
 </head>
 <body class="bg-slate-900 text-slate-100 antialiased">
 
@@ -62,8 +64,8 @@
   </div>
 </header>
 
-<section class="relative overflow-hidden">
-  <div class="absolute inset-0 bg-gradient-to-br from-blue-900/30 via-slate-900 to-emerald-900/20"></div>
+<section class="studio-landing-hero relative overflow-hidden">
+  <canvas class="wave absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true"></canvas>
   <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 text-center">
     <span class="inline-block px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-sm text-slate-300 mb-6">Trusted by 500+ local shops</span>
     <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6 gradient-text">Apni Dukaan Ko Digital Banayein, Sales Double Karein!</h1>
@@ -71,10 +73,18 @@
     <div class="flex flex-col sm:flex-row gap-4 justify-center">
       <a href="pricing.html" class="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold shadow-lg shadow-blue-900/40 hover:scale-105 transition">Explore Plans</a>
       <a href="https://apnabaithak.com" target="_blank" rel="noopener" class="px-8 py-4 rounded-xl border border-slate-600 text-white font-semibold hover:bg-slate-800 transition">See Live Demo</a>
+      <a href="/studio/index.html" class="px-8 py-4 rounded-xl border border-lime-300/60 text-lime-200 font-semibold hover:bg-slate-800 transition">Explore Animated Studio</a>
     </div>
   </div>
+  <button class="motion absolute bottom-3 right-4 px-3 py-2 rounded-lg bg-slate-800 text-slate-200" type="button" hidden>Pause animation</button>
 </section>
 
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="rounded-2xl border border-emerald-500/60 bg-slate-800/70 p-6 flex flex-wrap items-center justify-between gap-5">
+    <div><h2 class="text-2xl font-bold">Want a website like Apna Baithak?</h2><p class="text-slate-300">Online ordering, restaurant admin and rider tracking for your business.</p></div>
+    <a href="/pricing.html#apna-baithak" class="rounded-xl bg-emerald-600 px-5 py-3 text-white font-semibold">View ₹50,000 plan</a>
+  </div>
+</section>
 <!-- STATS -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">

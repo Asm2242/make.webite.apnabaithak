@@ -1,8 +1,36 @@
-const CACHE = 'make-websites-v1';
-const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
+const CACHE = 'make-websites-v2';
+const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js', '/studio/index.html', '/studio/studio.js', '/studio/studio.css'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(ASSETS).catch(() => {});
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('make-websites-') && key !== CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || !ASSETS.includes(new URL(request.url).pathname) || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        const cache = await caches.open(CACHE);
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch {
+      return (await caches.match(request, { ignoreSearch: true })) || Response.error();
+    }
+  })());
 });
