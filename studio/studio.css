@@ -49,6 +49,18 @@ h1 em { font-style:normal; color:var(--accent); }
 @keyframes orbit { to { transform:rotate(1turn) scale(1.1); } }
 .motion-paused .art-card,.motion-paused .art-orbit { animation-play-state:paused; }
 .work { display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,6vw,70px); align-items:center; padding-block:clamp(45px,9vw,95px); }
+.project-cover {
+  display:grid;
+  align-content:center;
+  min-height:200px;
+  padding:clamp(24px,5vw,56px);
+  border-radius:16px;
+  background:linear-gradient(135deg,#312e81,#1d4ed8);
+  color:#fff;
+  font-size:clamp(2rem,5vw,3.5rem);
+  font-weight:800;
+  line-height:1.05;
+}
 .work img { display:block; width:100%; height:auto; max-height:330px; object-fit:cover; border-radius:16px; }
 h2 { font-size:clamp(2.1rem,5vw,4.3rem); line-height:1; margin-bottom:10px; }
 .work p,.plans > p,.contact p,.plan p { color:var(--muted); }
