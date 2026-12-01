@@ -38,3 +38,8 @@ export async function initDb(sql) {
     created_at TIMESTAMPTZ DEFAULT NOW()
   )`;
 }
+
+export async function initReferrals(sql) {
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS referral_phone TEXT`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS orders_referral_phone_unique ON orders (referral_phone)`;
+}

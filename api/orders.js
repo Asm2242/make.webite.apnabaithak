@@ -1,4 +1,6 @@
-import { getSql, initDb } from './_db.js';
+import { getSql, initDb, initReferrals } from './_db.js';
+
+import { quotePlan, REFERRER_CREDIT } from './_referral.js';
 
 export default async function handler(req, res) {
   const sql = getSql();
@@ -16,19 +18,35 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     const b = { ...(req.body || {}) };
-    if (b.plan === 'Apna Baithak Restaurant Platform') {
-      Object.assign(b, { total: '₹50,000', addons: [], coupon: '', discount: 0, referrerId: null });
+    const planOrder = (b.type || 'Plan Order') === 'Plan Order';
+    if (planOrder || b.action === 'quote') {
+      const quote = await quotePlan(sql, b);
+      if (quote.error) return res.status(400).json({ ok: false, msg: quote.error });
+      if (b.action === 'quote') return res.status(200).json({ ok: true, total: quote.total, discount: quote.discount });
+      Object.assign(b, {
+        total: '₹' + quote.total.toLocaleString('en-IN'), phone: quote.phone,
+        coupon: quote.code, discount: quote.discount, referrerId: quote.referrerId,
+        referralPhone: quote.referrerId ? quote.phone : null
+      });
+    } else {
+      Object.assign(b, { referrerId: null, referralPhone: null, coupon: '', discount: 0 });
     }
+    await initReferrals(sql);
     const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     const addons = JSON.stringify(b.addons || []);
-    await sql`INSERT INTO orders (id,type,plan,addons,total,name,phone,business,coupon,discount,status,user_id,referrer_id)
-      VALUES (${id},${b.type||'Plan Order'},${b.plan||''},${addons},${b.total||''},${b.name||''},${b.phone||''},${b.business||''},${b.coupon||''},${b.discount||0},'New',${b.userId||null},${b.referrerId||null})`;
+    const rows = await sql`WITH saved AS (
+      INSERT INTO orders (id,type,plan,addons,total,name,phone,business,coupon,discount,status,user_id,referrer_id,referral_phone)
+      VALUES (${id},${b.type||'Plan Order'},${b.plan||''},${addons},${b.total||''},${b.name||''},${b.phone||''},${b.business||''},${b.coupon||''},${b.discount||0},'New',${b.userId||null},${b.referrerId||null},${b.referralPhone||null})
+      ON CONFLICT (referral_phone) DO NOTHING RETURNING id, referrer_id
+    ), award AS (
+      UPDATE users SET credits = COALESCE(credits, 0) + ${REFERRER_CREDIT}
+      WHERE id IN (SELECT referrer_id FROM saved) RETURNING id
+    )
+    SELECT id FROM saved`;
+    if (!rows.length) return res.status(409).json({ ok: false, msg: 'A referral discount has already been used for this mobile number.' });
     // credits
     if (b.userId) {
       await sql`UPDATE users SET credits = credits + 500, orders = orders + 1 WHERE id = ${b.userId}`;
-    }
-    if (b.referrerId) {
-      await sql`UPDATE users SET credits = credits + 500 WHERE id = ${b.referrerId}`;
     }
     // return updated user if userId
     let user = null;
@@ -39,7 +57,7 @@ export default async function handler(req, res) {
         user = { id: r.id, name: r.name, email: r.email, phone: r.phone, referralCode: r.referral_code, credits: r.credits, orders: r.orders };
       }
     }
-    return res.status(200).json({ ok: true, id, user });
+    return res.status(200).json({ ok: true, id, user, total: b.total, discount: b.discount || 0 });
   }
 
   if (req.method === 'PATCH') {
