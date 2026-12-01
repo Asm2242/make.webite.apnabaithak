@@ -155,7 +155,7 @@
     if (btn) {
       btn.addEventListener('click', () => {
         const selected = Array.from(addons).filter(cb => cb.checked).map(cb => cb.parentElement.textContent.trim());
-        pendingOrder = { plan: card.dataset.plan, addons: selected, baseTotal: totalEl.textContent, discount: 0, referrerId: null, coupon: '' };
+        pendingOrder = { plan: card.dataset.plan, addons: selected, baseTotal: totalEl.textContent, fixedPrice: card.dataset.fixedPrice === "true", discount: 0, referrerId: null, coupon: '' };
         if (orderModal) {
           orderModal.classList.remove('hidden');
           const uf = document.getElementById('userInfo');
@@ -184,7 +184,12 @@
   function recalcOrderTotal() {
     if (!pendingOrder || !orderTotalDisplay) return;
     let total = parseAmount(pendingOrder.baseTotal);
-    const code = couponInput ? couponInput.value.trim().toUpperCase() : '';
+    if (couponInput) {
+      couponInput.disabled = pendingOrder.fixedPrice;
+      if (pendingOrder.fixedPrice) couponInput.value = '';
+    }
+    if (applyCouponBtn) applyCouponBtn.disabled = pendingOrder.fixedPrice;
+    const code = couponInput && !pendingOrder.fixedPrice ? couponInput.value.trim().toUpperCase() : '';
     let newDiscount = 0; let referrerId = null;
     if (code === 'FIRST250') newDiscount = 250;
     else if (code === 'WELCOME10') newDiscount = Math.round(total * 0.10);

@@ -15,7 +15,10 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const b = req.body || {};
+    const b = { ...(req.body || {}) };
+    if (b.plan === 'Apna Baithak Restaurant Platform') {
+      Object.assign(b, { total: '₹50,000', addons: [], coupon: '', discount: 0, referrerId: null });
+    }
     const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     const addons = JSON.stringify(b.addons || []);
     await sql`INSERT INTO orders (id,type,plan,addons,total,name,phone,business,coupon,discount,status,user_id,referrer_id)
