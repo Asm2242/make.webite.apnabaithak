@@ -1,6 +1,10 @@
+import { requireAdmin } from './_admin.js';
 import { getSql, initDb } from './_db.js';
 
 export default async function handler(req, res) {
+  if (["GET", "DELETE"].includes(req.method)) {
+    if (!requireAdmin(req, res)) return;
+  }
   const sql = getSql();
   await initDb(sql);
 

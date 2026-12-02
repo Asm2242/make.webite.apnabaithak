@@ -1,8 +1,12 @@
+import { requireAdmin } from './_admin.js';
 import { getSql, initDb, initReferrals } from './_db.js';
 
 import { quotePlan, REFERRER_CREDIT } from './_referral.js';
 
 export default async function handler(req, res) {
+  if (["GET", "PATCH", "DELETE"].includes(req.method)) {
+    if (!requireAdmin(req, res)) return;
+  }
   const sql = getSql();
   await initDb(sql);
 

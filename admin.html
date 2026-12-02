@@ -4,7 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Admin — Make Websites</title>
-<script src="https://cdn.tailwindcss.com">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
   async function renderSubs() {
     const list = await (window.MW ? window.MW.loadNewsletter() : Promise.resolve([]));
     const emails = list.map(x => x.email || x);
@@ -20,7 +27,7 @@
     tbody.innerHTML = '';
     users.forEach(u => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td class="py-2">${u.name||''}</td><td class="py-2">${u.email||''}</td><td class="py-2">${u.referralCode||''}</td><td class="py-2">₹${u.credits||0}</td><td class="py-2">${u.orders||0}</td>`;
+      tr.innerHTML = `<td class="py-2">${escapeHtml(u.name||'')}</td><td class="py-2">${escapeHtml(u.email||'')}</td><td class="py-2">${escapeHtml(u.referralCode||'')}</td><td class="py-2">₹${escapeHtml(u.credits||0)}</td><td class="py-2">${escapeHtml(u.orders||0)}</td>`;
       tbody.appendChild(tr);
     });
     document.getElementById('usersEmpty').classList.toggle('hidden', users.length !== 0);
@@ -123,21 +130,32 @@
 </main>
 
 <script>
-  const PASS = 'admin123';
-  const KEY = 'mw_orders';
-
-  async function loadOrders() { return await (window.MW ? window.MW.loadOrders() : Promise.resolve(JSON.parse(localStorage.getItem(KEY)||'[]'))); }
-  async function saveOrders(list) { /* server is source of truth */ }
+  async function loadOrders() { return window.MW.loadOrders(); }
 
   const loginBtn = document.getElementById('loginBtn');
-  loginBtn.addEventListener('click', () => {
-    const v = document.getElementById('adminPass').value;
-    if (v === PASS) {
+  loginBtn.addEventListener('click', async () => {
+    const input = document.getElementById('adminPass');
+    const error = document.getElementById('loginErr');
+    if (loginBtn.disabled || !input.value) return;
+    error.classList.add('hidden');
+    loginBtn.disabled = true;
+    try {
+      const response = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: input.value }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.msg || 'Could not sign in');
+      input.value = '';
       document.getElementById('loginBox').classList.add('hidden');
       document.getElementById('adminPanel').classList.remove('hidden');
-      render();
-    } else {
-      document.getElementById('loginErr').classList.remove('hidden');
+      await render();
+    } catch (e) {
+      error.textContent = e.message;
+      error.classList.remove('hidden');
+    } finally {
+      loginBtn.disabled = false;
     }
   });
   document.getElementById('adminPass').addEventListener('keydown', e => { if (e.key === 'Enter') loginBtn.click(); });
@@ -150,17 +168,17 @@
       const tr = document.createElement('tr');
       tr.className = 'bg-slate-900/40';
       tr.innerHTML = `
-        <td class="px-3 py-3 whitespace-nowrap">${o.date || ''}</td>
-        <td class="px-3 py-3">${o.type || ''}</td>
-        <td class="px-3 py-3">${o.plan || ''}</td>
-        <td class="px-3 py-3">${o.name || '-'}</td>
-        <td class="px-3 py-3">${o.phone || '-'}</td>
-        <td class="px-3 py-3">${o.business || '-'}</td>
-        <td class="px-3 py-3">${(o.addons || []).join(', ') || '-'}</td>
-        <td class="px-3 py-3">${o.coupon || '-'}</td>
-        <td class="px-3 py-3">${o.total || '-'}</td>
+        <td class="px-3 py-3 whitespace-nowrap">${escapeHtml(o.date || '')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.type || '')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.plan || '')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.name || '-')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.phone || '-')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.business || '-')}</td>
+        <td class="px-3 py-3">${escapeHtml((o.addons || []).join(', ') || '-')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.coupon || '-')}</td>
+        <td class="px-3 py-3">${escapeHtml(o.total || '-')}</td>
         <td class="px-3 py-3">
-          <select data-id="${o.id}" class="statusSel bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs">
+          <select data-id="${escapeHtml(o.id)}" class="statusSel bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs">
             <option ${o.status==='New'?'selected':''}>New</option>
             <option ${o.status==='Contacted'?'selected':''}>Contacted</option>
             <option ${o.status==='Completed'?'selected':''}>Completed</option>
@@ -168,7 +186,7 @@
           </select>
         </td>
         <td class="px-3 py-3">
-          <button data-id="${o.id}" class="delBtn text-red-400 hover:text-red-300 text-xs">Delete</button>
+          <button data-id="${escapeHtml(o.id)}" class="delBtn text-red-400 hover:text-red-300 text-xs">Delete</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -183,14 +201,14 @@
     await renderUsers();
 
     document.querySelectorAll('.statusSel').forEach(sel => {
-      sel.addEventListener('change', e => {
+      sel.addEventListener('change', async e => {
         const id = e.target.dataset.id;
         try { await fetch('/api/orders', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, status: e.target.value }) }); } catch(e){}
         render();
       });
     });
     document.querySelectorAll('.delBtn').forEach(btn => {
-      btn.addEventListener('click', e => {
+      btn.addEventListener('click', async e => {
         const id = e.target.dataset.id;
         try { await fetch('/api/orders?id=' + encodeURIComponent(id), { method:'DELETE' }); } catch(e){}
         render();
@@ -198,7 +216,7 @@
     });
   }
 
-  document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('clearBtn').addEventListener('click', async () => {
     if (confirm('Clear all orders? (deletes in DB)')) {
       const ords = await loadOrders();
       for (const o of ords) { try { await fetch('/api/orders?id=' + encodeURIComponent(o.id), { method:'DELETE' }); } catch(e){} }
