@@ -116,7 +116,7 @@
 </section>
 
 <!-- PORTFOLIO -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+<section id="recent-work" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
   <div class="text-center mb-12">
     <h2 class="text-3xl md:text-4xl font-bold mb-3">Recent Work</h2>
     <p class="text-slate-400">Live projects and website design examples.</p>
@@ -139,7 +139,10 @@
       <div class="p-4">
         <h3 class="font-bold">Apna Baithak Vegetarian Restaurant</h3>
         <p class="text-slate-400 text-sm">Online ordering, an admin dashboard and live delivery tracking for a restaurant in Lucknow.</p>
-        <a class="inline-block mt-3 font-semibold text-blue-300 underline underline-offset-4" href="https://apnabaithak.com/">Visit Apna Baithak</a>
+        <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-semibold">
+          <a class="text-emerald-300 underline underline-offset-4" href="/studio/apna-baithak-demo.html">Try the interactive demo</a>
+          <a class="text-blue-300 underline underline-offset-4" href="https://apnabaithak.com/">Visit Apna Baithak</a>
+        </div>
       </div>
     </article>
     <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
@@ -256,6 +259,16 @@
   </div>
   <button id="refSignIn" type="button" class="auth-open-btn mt-3 text-blue-300 underline">Sign in to get your link</button>
   <p id="referralStatus" class="text-slate-300 mt-2" role="status"></p>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12" aria-labelledby="baithak-demo-title">
+  <div class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-amber-500/40 bg-slate-800 p-6 md:p-8">
+    <div>
+      <h2 id="baithak-demo-title" class="text-2xl font-bold text-amber-100">Try the Apna Baithak platform</h2>
+      <p class="mt-1 text-slate-300">Follow one sample order through the Customer, Admin and Rider views.</p>
+    </div>
+    <a href="/studio/apna-baithak-demo.html" class="rounded-xl bg-amber-300 px-5 py-3 font-semibold text-slate-900 hover:bg-amber-200">Open guided demo <span aria-hidden="true">↗</span></a>
+  </div>
 </section>
 
 <footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
