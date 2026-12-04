@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try the Apna Baithak restaurant platform. Place a sample order, run the kitchen and deliver it in an interactive walkthrough.">
+  <meta name="theme-color" content="#241a15">
+  <title>Apna Baithak Interactive Demo | ASM Technologies</title>
+  <link rel="stylesheet" href="/studio/apna-baithak-demo.css">
+  <script type="module" src="/studio/apna-baithak-demo.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to demo</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="portfolio-link" href="/index.html#recent-work"><span aria-hidden="true">←</span> ASM Technologies</a>
+      <button class="reset-button" type="button" data-action="reset">Reset demo</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> Interactive demo</p>
+          <h1 id="page-title">Apna <em>Baithak.</em></h1>
+          <p>Place a sample meal order, take it through the kitchen, and deliver it as the rider.</p>
+          <a class="hero-button" href="#workspace">Start the walkthrough <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="hero-photo">
+          <img src="/studio/apna-baithak-demo-storefront.webp" alt="Apna Baithak Vegetarian Restaurant storefront in Eldeco City, Lucknow" width="1000" height="563" fetchpriority="high">
+          <figcaption>Eldeco City, Lucknow <span>Pure veg</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="workspace" class="shell workspace" aria-labelledby="workspace-title">
+      <div class="workspace-heading">
+        <div>
+          <p class="eyebrow workspace-label">Restaurant platform</p>
+          <h2 id="workspace-title">From order to doorstep</h2>
+        </div>
+        <p class="demo-notice"><span aria-hidden="true">●</span> Sample orders and simulated tracking · <a href="#guide-title">Tutorial</a></p>
+      </div>
+      <div class="role-picker" role="group" aria-label="Demo role">
+        <button type="button" data-action="role" data-role="customer" aria-pressed="true"><span class="role-icon" aria-hidden="true">01</span><span>Customer<small>Browse & order</small></span></button>
+        <button type="button" data-action="role" data-role="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">02</span><span>Admin<small>Kitchen & dispatch</small></span></button>
+        <button type="button" data-action="role" data-role="rider" aria-pressed="false"><span class="role-icon" aria-hidden="true">03</span><span>Rider<small>Pickup & delivery</small></span></button>
+      </div>
+      <div class="work-grid">
+        <section class="role-panel" aria-labelledby="role-title">
+          <div id="role-body"></div>
+          <noscript><p class="empty">Enable JavaScript to try the interactive demo.</p></noscript>
+        </section>
+        <aside class="guide" aria-labelledby="guide-title">
+          <div class="guide-header">
+            <p class="eyebrow">Tutorial</p>
+            <h2 id="guide-title">Follow the order</h2>
+          </div>
+          <div id="guide-body"></div>
+        </aside>
+      </div>
+      <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>Apna Baithak platform demo</span>
+    <a href="https://apnabaithak.com/">Visit the restaurant website <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
