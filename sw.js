@@ -1,5 +1,5 @@
-const CACHE = 'asm-technologies-v3';
-const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js', '/asm.css', '/asm.js', '/assets/asm-logo.svg', '/assets/manrope.woff2', '/services.html', '/work.html', '/studio/index.html', '/studio/studio.js', '/studio/studio.css'];
+const CACHE = 'asm-technologies-v4';
+const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js', '/asm.css', '/asm.js', '/assets/asm-logo.webp', '/assets/asm-logo-hero.webp', '/assets/manrope.woff2', '/services.html', '/work.html', '/studio/index.html', '/studio/studio.js', '/studio/studio.css'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

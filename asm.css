@@ -51,7 +51,7 @@ button:disabled { opacity: .5; cursor: default; }
 .asm-header { position: sticky; top: 0; z-index: 20; background: #080b16ed; border-bottom: 1px solid #d4eaff1a; backdrop-filter: blur(14px); }
 .header-frame { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.2rem; min-height: 4.55rem; }
 .asm-brand { display: inline-flex; align-items: center; gap: .53rem; flex-shrink: 0; color: var(--text); font-size: .99rem; font-weight: 800; line-height: 1.2; letter-spacing: -.04em; text-decoration: none; }
-.asm-brand img { width: 2.35rem; height: 2.35rem; }
+.asm-brand img { width: 2.35rem; height: 2.35rem; border-radius: 50%; }
 .asm-brand > span > span { color: #cbd3e5; }
 .asm-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem clamp(.45rem, 2vw, 1.35rem); }
 .asm-nav > a:not(.button), .nav-account { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .91rem; font-weight: 750; text-decoration: none; }
@@ -103,11 +103,11 @@ button:disabled { opacity: .5; cursor: default; }
 .visual-circuit span:nth-child(2) { --inset: 21%; --cycle: 15s; animation-direction: reverse; transform: rotate(42deg); }
 .visual-circuit span:nth-child(3) { --inset: 1%; --cycle: 31s; border-style: dashed; opacity: .53; }
 @keyframes circuit-turn { to { rotate: 1turn; } }
-.hero-emblem { z-index: 1; width: 40%; transform: rotate(-11deg); transform-origin: center; filter: drop-shadow(0 24px 30px #0a092ba4); animation: emblem-drift 6s ease-in-out infinite alternate; }
-.hero-emblem img { width: 100%; height: auto; }
-@keyframes emblem-drift { to { transform: translateY(-10px) rotate(-6deg); } }
+.hero-emblem { z-index: 1; width: 54%; transform: translateY(3px); filter: drop-shadow(0 16px 28px #07091ed9); animation: emblem-drift 6s ease-in-out infinite alternate; }
+.hero-emblem img { width: 100%; height: auto; border-radius: 50%; }
+@keyframes emblem-drift { to { transform: translateY(-8px); } }
 [data-scene="orbit"] .visual-circuit { opacity: .44; }
-[data-scene="orbit"] .hero-emblem { width: 30%; }
+[data-scene="orbit"] .hero-emblem { width: 42%; }
 [data-scene="grid"] .visual-circuit { inset: 12%; border-radius: 18%; transform: rotate(45deg) scale(.86); background: #5f82fb1a; }
 [data-scene="grid"] .visual-circuit span { border-radius: 19%; animation: grid-pulse 3.5s ease-in-out infinite alternate; }
 [data-scene="grid"] .visual-circuit span:nth-child(2) { animation-delay: -.65s; }
