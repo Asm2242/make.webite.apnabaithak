@@ -1,0 +1,28 @@
+.asm-analytics-open {
+  display: block;
+  width: min(calc(100% - 2rem), 72rem);
+  min-height: 44px;
+  margin: .55rem auto;
+  border: 0;
+  padding: .4rem 0;
+  background: transparent;
+  text-align: left;
+  color: var(--muted, #a5b4cb);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font: inherit;
+  cursor: pointer;
+}
+.asm-analytics-dialog {
+  width: min(calc(100% - 1.35rem), 32rem);
+  max-height: 95vh;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  border: 1px solid var(--line, #344059);
+  border-radius: 1rem;
+  color: var(--text, #eaf1fa);
+  background: var(--surface, #161c2c);
+}
+.asm-analytics-dialog::backdrop { background: #06080bd0; }
+.asm-analytics-dialog h2 { margin: 0; font-size: 1.5rem; }
+.asm-analytics-dialog p { margin: .6rem 0; }
+.asm-analytics-dialog a { display: inline-block; margin-top: .7rem; }

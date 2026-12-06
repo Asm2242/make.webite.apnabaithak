@@ -1,134 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Contact — Make Websites</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-  html { scroll-behavior: smooth; }
-  .gradient-text { background: linear-gradient(to right, #3b82f6, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }
-</style>
-<link rel="manifest" href="manifest.json" />
-
-<meta name="description" content="Contact Make Websites: call, WhatsApp, or request a free consultation." />
-<meta name="keywords" content="website design, small business website, shop website India, affordable website" />
-<link rel="canonical" href="https://make-websites.apnabaithak.com/contact.html" />
-<meta property="og:title" content="Contact — Make Websites" />
-<meta property="og:description" content="Contact Make Websites: call, WhatsApp, or request a free consultation." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://make-websites.apnabaithak.com/contact.html" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Contact — Make Websites" />
-<meta name="twitter:description" content="Contact Make Websites: call, WhatsApp, or request a free consultation." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Request a free project quote, consultation or demo from ASM Technologies. Tell us your requirements, budget and timeline.">
+  <meta name="theme-color" content="#090e1a">
+  <title>Start a Project | ASM Technologies</title>
+  <link rel="canonical" href="https://asm-technologies.vercel.app/contact.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Start a Project | ASM Technologies">
+  <meta property="og:description" content="Request a project quote, consultation or demo from ASM Technologies.">
+  <meta property="og:url" content="https://asm-technologies.vercel.app/contact.html">
+  <meta property="og:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/asm-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/asm.css">
+  <link rel="stylesheet" href="/contact.css">
+  <script type="module" src="/asm.js"></script>
+  <script type="module" src="/js/contact.js"></script>
+  <script>document.documentElement.classList.add("has-js")</script>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased">
-
-<header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-    <a href="index.html" class="text-2xl font-extrabold tracking-tight gradient-text">Make Websites</a>
-    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-      <a href="index.html" class="hover:text-white transition">Home</a>
-      <a href="pricing.html" class="hover:text-white transition">Pricing</a>
-      <a href="about.html" class="hover:text-white transition">About</a>
-      <a href="contact.html" class="hover:text-white transition">Contact</a>
-      <a href="tel:+917081548181" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">Call Now</a>
-    </nav>
-    <button id="menuBtn" class="md:hidden text-slate-300" aria-label="Menu">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-  </div>
-  <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 flex flex-col gap-2 text-slate-300">
-    <a href="index.html" class="py-2">Home</a>
-    <a href="pricing.html" class="py-2">Pricing</a>
-    <a href="about.html" class="py-2">About</a>
-    <a href="contact.html" class="py-2">Contact</a>
-    <button class="auth-open-btn py-2 text-left text-blue-400">Login / Register</button>
-    <button class="logout-btn hidden py-2 text-left text-red-400">Logout</button>
-    <a href="tel:+917081548181" class="py-2 text-blue-400">Call Now</a>
-  </div>
-</header>
-
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-14">
-    <h1 class="text-3xl md:text-4xl font-bold mb-3">Get In Touch</h1>
-    <p class="text-slate-400">Call, chat, or send a request — we respond within minutes.</p>
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-
-    <div class="space-y-6">
-      <div class="rounded-2xl bg-gradient-to-br from-blue-600/20 to-emerald-500/10 border border-slate-700 p-8">
-        <h3 class="text-xl font-bold mb-2">Call Us Directly</h3>
-        <p class="text-slate-300 text-sm mb-6">Speak with our team instantly. Available 9 AM – 9 PM, 7 days.</p>
-        <a href="tel:+917081548181" class="block w-full text-center py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-lg shadow-lg shadow-blue-900/40 transition">📞 Call Now: +91 70815 48181</a>
-      </div>
-      <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-8">
-        <h3 class="text-xl font-bold mb-2">Chat on WhatsApp</h3>
-        <p class="text-slate-300 text-sm mb-6">Send us your requirements and get a quote in minutes.</p>
-        <a href="https://wa.me/917081548181?text=Hi%2C%20I%20want%20a%20website%20for%20my%20business" target="_blank" rel="noopener" class="block w-full text-center py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition">💬 WhatsApp Chat</a>
-      </div>
-
-      <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-4 overflow-hidden">
-        <iframe title="Location" src="https://www.google.com/maps?q=India&output=embed" class="w-full h-48 rounded-xl border-0" loading="lazy"></iframe>
-      </div>
-      <div class="grid grid-cols-2 gap-4 text-sm">
-        <div class="rounded-xl bg-slate-800/40 border border-slate-700 p-4">
-          <div class="text-slate-400 text-xs mb-1">Email</div>
-          <div class="font-medium">abhigyansingh7676@gmail.com</div>
-        </div>
-        <div class="rounded-xl bg-slate-800/40 border border-slate-700 p-4">
-          <div class="text-slate-400 text-xs mb-1">Location</div>
-          <div class="font-medium">India (Remote)</div>
-        </div>
-      </div>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="asm-header">
+    <div class="shell header-frame">
+      <a class="asm-brand" href="/"><img src="/assets/asm-logo.svg" width="38" height="38" alt=""><span>ASM<span> Technologies</span></span></a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+      <nav class="asm-nav" id="site-nav" aria-label="Main navigation"><a href="/services.html">Services</a><a href="/work.html">Work</a><a href="/pricing.html">Pricing</a><a href="/about.html">About</a><a class="button button-primary" href="/contact.html" aria-current="page">Start a Project</a></nav>
     </div>
+  </header>
+  <main id="main">
+    <section class="page-hero contact-hero">
+      <div class="shell">
+        <p class="eyebrow">Project enquiries</p>
+        <h1>Tell us what you want to build.</h1>
+        <p class="contact-intro">Share your goals, budget and timeline. Ask for a quote, book a free consultation or request a product demo.</p>
+        <div class="actions"><a class="button button-primary" href="#enquiry" data-asm-track="start-enquiry">Start an enquiry</a><a class="button button-ghost" href="#guide" data-asm-track="open-project-guide">Get help choosing</a></div>
+      </div>
+    </section>
 
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-8">
-      <h3 class="text-xl font-bold mb-6">Request a Free Consultation</h3>
-      <form id="consultForm" class="space-y-5">
-        <div>
-          <label class="block text-sm text-slate-300 mb-1.5">Full Name</label>
-          <input required type="text" name="name" placeholder="Your name" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
+    <section class="section shell contact-layout" aria-labelledby="enquiry-title">
+      <section class="contact-panel enquiry-panel" id="enquiry">
+        <h2 id="enquiry-title">Project questionnaire</h2>
+        <p class="muted">Start with what you know. You can choose “Still deciding” if your budget is open.</p>
+        <form class="contact-form" id="project-enquiry" action="/api/enquiries" method="post">
+          <fieldset>
+            <legend>How can we help?</legend>
+            <div class="intent-options">
+              <label><input type="radio" name="intent" value="quote" checked> Get a free quote</label>
+              <label><input type="radio" name="intent" value="consultation"> Book a free consultation</label>
+              <label><input type="radio" name="intent" value="demo"> Request a demo</label>
+            </div>
+          </fieldset>
+          <div class="contact-fields">
+            <label for="service">Service<select id="service" name="service" required><option value="">Select a service</option></select></label>
+            <label for="plan">Package interest <span class="muted">(optional)</span><select id="plan" name="plan"><option value="">No package chosen</option></select></label>
+            <label for="budget">Estimated budget<select id="budget" name="budget" required><option value="">Select a range</option></select></label>
+            <label for="timeline">Preferred timeline<select id="timeline" name="timeline" required><option value="">Select a timeline</option></select></label>
+          </div>
+          <p id="project-context" class="project-context" hidden></p>
+          <label for="description">What should the project do?<textarea id="description" name="description" minlength="20" maxlength="1200" required rows="5" placeholder="Who will use it? Which features are essential?"></textarea><small class="muted">20 to 1,200 characters. Leave out passwords or other private information.</small></label>
+          <div class="contact-fields">
+            <label for="name">Full name<input id="name" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></label>
+            <label for="email">Email<input id="email" name="email" type="email" maxlength="150" autocomplete="email" required></label>
+            <label for="phone">Phone or WhatsApp <span class="muted">(optional)</span><input id="phone" name="phone" type="tel" maxlength="28" autocomplete="tel"></label>
+            <label for="business">Business name <span class="muted">(optional)</span><input id="business" name="business" type="text" maxlength="100" autocomplete="organization"></label>
+          </div>
+          <div hidden><label for="website">Website</label><input id="website" name="website" autocomplete="off" tabindex="-1"></div>
+          <label class="enquiry-consent"><input type="checkbox" name="consent" required><span>I agree to be contacted about this enquiry. <a href="/privacy.html">Privacy policy</a></span></label>
+          <div class="actions"><button id="submit-enquiry" class="button button-primary" type="submit">Send enquiry</button></div>
+          <p id="enquiry-result" class="enquiry-result" role="status" tabindex="-1"></p>
+          <noscript><p>Please enable JavaScript or contact ASM Technologies by email or WhatsApp.</p></noscript>
+        </form>
+      </section>
+      <aside aria-label="Other ways to contact us">
+        <div class="contact-panel direct-panel">
+          <h2>Contact us directly</h2>
+          <p>Share your project brief by email or WhatsApp.</p>
+          <div class="contact-channel"><strong>WhatsApp</strong><a href="https://wa.me/917081548181" data-asm-track="contact-whatsapp">+91 70815 48181</a></div>
+          <div class="contact-channel"><strong>Email</strong><a href="mailto:abhigyansingh7676@gmail.com" data-asm-track="contact-email">abhigyansingh7676@gmail.com</a></div>
+          <div class="contact-channel"><strong>Phone</strong><a href="tel:+917081548181" data-asm-track="contact-phone">+91 70815 48181</a></div>
+          <p class="muted">India · Remote projects</p>
         </div>
-        <div>
-          <label class="block text-sm text-slate-300 mb-1.5">Phone Number</label>
-          <input required type="tel" name="phone" placeholder="+91 98765 43210" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
+        <div class="contact-panel direct-panel">
+          <h2>Deciding what fits?</h2>
+          <p>Compare the packages, explore the work or get a suggestion from the project guide.</p>
+          <div class="direct-links"><a href="/pricing.html" data-asm-track="compare-pricing">Compare pricing</a><a href="/work.html" data-asm-track="explore-work">Explore our work</a><a href="#guide" data-asm-track="open-project-guide">Open project guide</a></div>
         </div>
+      </aside>
+    </section>
+
+    <section class="section shell guide-section" id="guide" aria-labelledby="guide-title">
+      <div class="contact-panel guide-panel">
         <div>
-          <label class="block text-sm text-slate-300 mb-1.5">Shop / Business Type</label>
-          <input required type="text" name="business" placeholder="e.g. Kirana store, Salon, Restaurant" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
+          <p class="eyebrow">Plan your project</p><h2 id="guide-title">ASM project guide</h2>
+          <p class="muted" id="guide-intro">Get a starting recommendation in English, Hindi or Hinglish. This guide matches your answers to published packages and examples using predefined rules.</p>
         </div>
-        <div>
-          <label class="block text-sm text-slate-300 mb-1.5">Desired Plan</label>
-          <select required name="plan" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white">
-            <option value="">Select a plan</option>
-            <option value="Plus (₹2,999)">Plus — ₹2,999</option>
-            <option value="Pro (₹5,999)">Pro — ₹5,999 (Most Popular)</option>
-            <option value="Premium (₹9,999)">Premium — ₹9,999</option>
-            <option value="Apna Baithak Restaurant Platform (₹50,000)">Apna Baithak Restaurant Platform — ₹50,000</option>
-          </select>
-        </div>
-        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold shadow-lg hover:scale-[1.02] transition">Submit Request</button>
-      </form>
-    </div>
-
-  </div>
-</section>
-
-<footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-  © 2026 Make Websites · make-websites.apnabaithak.com · <a href="admin.html" class="text-slate-600 hover:text-slate-400">Admin</a>
-</footer>
-
-<div id="popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="text-center mb-4"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-3xl">✅</div></div>
-    <h3 class="text-2xl font-bold text-center mb-2">Request Received!</h3>
-    <p id="popupMsg" class="text-slate-300 text-center mb-6"></p>
-    <button id="popupClose" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Close</button>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
+        <form id="guide-form" class="contact-form">
+          <div class="contact-fields">
+            <label for="guide-language">Language<select id="guide-language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></label>
+            <label for="guide-budget"><span id="guide-budget-label">Estimated budget</span><select id="guide-budget" name="budget"></select></label>
+          </div>
+          <label for="guide-goal"><span id="guide-goal-label">What do you want to build?</span><textarea id="guide-goal" name="goal" required rows="2" minlength="4" maxlength="450" placeholder="For example, an online menu with delivery and payment."></textarea></label>
+          <button class="button button-ghost" type="submit" id="guide-submit">See a recommended starting point</button>
+          <div id="guide-output" class="guide-output" role="status" tabindex="-1" hidden></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="asm-footer"><div class="shell contact-footer"><div><strong>ASM Technologies</strong><p>Websites, applications and digital systems.</p></div><nav aria-label="Footer navigation"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms</a><a href="/admin.html">Admin sign-in</a></nav></div></footer>
 </body>
 </html>

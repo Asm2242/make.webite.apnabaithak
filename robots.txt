@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://make-websites.apnabaithak.com/sitemap.xml
+Sitemap: https://asm-technologies.vercel.app/sitemap.xml

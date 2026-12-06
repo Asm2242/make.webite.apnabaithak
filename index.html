@@ -1,427 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Make Websites — Apni Dukaan Ko Digital Banayein</title>
-<meta name="description" content="Fast, beautiful, mobile-first websites for your shop or business. Order today, go live in 48 hours." />
-<meta property="og:title" content="Make Websites" />
-<meta property="og:description" content="Apni Dukaan Ko Digital Banayein, Sales Double Karein!" />
-<meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>" />
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-  html { scroll-behavior: smooth; }
-  .gradient-text { background: linear-gradient(to right, #3b82f6, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  #progressBar { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(to right, #3b82f6, #10b981); z-index: 60; }
-</style>
-<link rel="manifest" href="manifest.json" />
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "Make Websites",
-  "url": "https://make-websites.apnabaithak.com",
-  "telephone": "+91-7081548181",
-  "email": "abhigyansingh7676@gmail.com",
-  "description": "Fast, beautiful, mobile-first websites for shops and small businesses.",
-  "areaServed": "IN"
-}
-</script>
-<style>
-.studio-landing-hero .studio-intro { animation: studio-arrive .85s cubic-bezier(.2,.75,.3,1) both; }
-.studio-landing-hero .studio-intro:nth-child(2) { animation-delay: .08s; }
-.studio-landing-hero .studio-intro:nth-child(3) { animation-delay: .17s; }
-.studio-landing-hero .studio-intro:nth-child(4) { animation-delay: .24s; }
-@keyframes studio-arrive { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
-@media(prefers-reduced-motion:reduce){.studio-landing-hero .studio-intro {animation:none}}
-.studio-landing-hero{background:radial-gradient(ellipse at 74% 48%,#243d33,transparent 68%),#101414}</style>
-<script src="/studio/studio.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASM Technologies | Website &amp; Software Development</title>
+  <meta name="description" content="ASM Technologies designs and develops business websites, e-commerce stores, restaurant ordering systems and custom web applications. Explore the work and request a quote.">
+  <meta name="theme-color" content="#080b16">
+  <link rel="canonical" href="https://asm-technologies.vercel.app/">
+  <link rel="icon" href="/assets/asm-logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ASM Technologies">
+  <meta property="og:title" content="ASM Technologies | Website &amp; Software Development">
+  <meta property="og:description" content="Websites, applications and business systems, designed around the people who use them.">
+  <meta property="og:url" content="https://asm-technologies.vercel.app/">
+  <meta property="og:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ASM Technologies digital development studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/manrope.woff2" as="font" crossorigin>
+  <link rel="stylesheet" href="/asm.css">
+  <script type="module" src="/asm.js"></script>
+  <script type="module" src="/js/hero-sphere.js"></script>
+  <script defer src="/js/main.js"></script>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Organization","name":"ASM Technologies","url":"https://asm-technologies.vercel.app/","logo":"https://asm-technologies.vercel.app/assets/asm-logo.svg","email":"abhigyansingh7676@gmail.com","telephone":"+91-7081548181","areaServed":"India","makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","serviceType":"Website and custom web application development"}}}
+  </script>
+  <script>document.documentElement.classList.add("has-js")</script>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased">
-
-<div id="progressBar"></div>
-
-<header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-    <a href="index.html" class="text-2xl font-extrabold tracking-tight gradient-text">Make Websites</a>
-    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-      <a href="index.html" class="hover:text-white transition">Home</a>
-      <a href="pricing.html" class="hover:text-white transition">Pricing</a>
-      <a href="about.html" class="hover:text-white transition">About</a>
-      <a href="contact.html" class="hover:text-white transition">Contact</a>
-      <span id="userInfo" class="hidden text-xs text-emerald-400"></span>
-      <button id="authOpenBtn" class="px-4 py-2 rounded-full bg-slate-700 hover:bg-slate-600 text-white transition">Login</button>
-      <button id="logoutBtn" class="hidden px-4 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white transition">Logout</button>
-      <a href="tel:+917081548181" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">Call Now</a>
-    </nav>
-    <button id="menuBtn" class="md:hidden text-slate-300" aria-label="Menu">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-  </div>
-  <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 flex flex-col gap-2 text-slate-300">
-    <a href="index.html" class="py-2">Home</a>
-    <a href="pricing.html" class="py-2">Pricing</a>
-    <a href="about.html" class="py-2">About</a>
-    <a href="contact.html" class="py-2">Contact</a>
-    <button class="auth-open-btn py-2 text-left text-blue-400">Login / Register</button>
-    <button class="logout-btn hidden py-2 text-left text-red-400">Logout</button>
-    <a href="tel:+917081548181" class="py-2 text-blue-400">Call Now</a>
-  </div>
-</header>
-
-<section class="studio-landing-hero relative overflow-hidden">
-  <canvas class="wave absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true"></canvas>
-  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 text-center">
-    <span class="studio-intro inline-block px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-sm text-slate-300 mb-6">Trusted by 500+ local shops</span>
-    <h1 class="studio-intro text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6 gradient-text">Apni Dukaan Ko Digital Banayein, Sales Double Karein!</h1>
-    <p class="studio-intro max-w-2xl mx-auto text-lg text-slate-300 mb-10">Fast, beautiful, mobile-first websites for your shop or business. Order today, go live in 48 hours.</p>
-    <div class="studio-intro flex flex-col sm:flex-row gap-4 justify-center">
-      <a href="pricing.html" class="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold shadow-lg shadow-blue-900/40 hover:scale-105 transition">Explore Plans</a>
-      <a href="https://apnabaithak.com" target="_blank" rel="noopener" class="px-8 py-4 rounded-xl border border-slate-600 text-white font-semibold hover:bg-slate-800 transition">See Live Demo</a>
-      <a href="/studio/index.html" class="px-8 py-4 rounded-xl border border-lime-300/60 text-lime-200 font-semibold hover:bg-slate-800 transition">Explore Animated Studio</a>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="asm-header">
+    <div class="shell header-frame">
+      <a class="asm-brand" href="/" aria-label="ASM Technologies home"><img src="/assets/asm-logo.svg" width="38" height="38" alt=""><span>ASM<span> Technologies</span></span></a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+      <nav class="asm-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/services.html">Services</a><a href="/work.html">Work</a><a href="pricing.html">Pricing</a><a href="/about.html">About</a>
+        <button class="nav-account" id="authOpenBtn" type="button">Sign in</button><button class="nav-account hidden" id="logoutBtn" type="button">Sign out</button>
+        <a class="button button-primary" data-asm-track="start-project" href="/contact.html?intent=quote">Start a project</a>
+      </nav>
     </div>
-  </div>
-  <button class="motion absolute bottom-3 right-4 px-3 py-2 rounded-lg bg-slate-800 text-slate-200" type="button" hidden>Pause animation</button>
-</section>
+  </header>
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <div class="rounded-2xl border border-emerald-500/60 bg-slate-800/70 p-6 flex flex-wrap items-center justify-between gap-5">
-    <div><h2 class="text-2xl font-bold">Want a website like Apna Baithak?</h2><p class="text-slate-300">Online ordering, restaurant admin and rider tracking for your business.</p></div>
-    <a href="/pricing.html#apna-baithak" class="rounded-xl bg-emerald-600 px-5 py-3 text-white font-semibold">View ₹50,000 plan</a>
-  </div>
-</section>
-<!-- STATS -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6"><div class="text-3xl font-extrabold gradient-text counter" data-target="500">0</div><div class="text-slate-400 text-sm mt-1">Shops Launched</div></div>
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6"><div class="text-3xl font-extrabold gradient-text counter" data-target="48">0</div><div class="text-slate-400 text-sm mt-1">Hour Fast Delivery</div></div>
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6"><div class="text-3xl font-extrabold gradient-text counter" data-target="99">0</div><div class="text-slate-400 text-sm mt-1">% Satisfaction</div></div>
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6"><div class="text-3xl font-extrabold gradient-text counter" data-target="24">0</div><div class="text-slate-400 text-sm mt-1">/7 Support</div></div>
-  </div>
-</section>
-
-<!-- WHY -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl md:text-4xl font-bold mb-3">Why Choose Us</h2>
-    <p class="text-slate-400">Everything your shop needs to sell more, online.</p>
-  </div>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-7 hover:border-blue-500 transition"><div class="text-3xl mb-3">⚡</div><h3 class="font-bold mb-2">Flexible Delivery</h3><p class="text-slate-400 text-sm">Standard timelines by plan; upgrade to 48-hour fast delivery (+₹999).</p></div>
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-7 hover:border-blue-500 transition"><div class="text-3xl mb-3">📱</div><h3 class="font-bold mb-2">Mobile-First</h3><p class="text-slate-400 text-sm">Looks perfect on every phone and screen.</p></div>
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-7 hover:border-blue-500 transition"><div class="text-3xl mb-3">💬</div><h3 class="font-bold mb-2">WhatsApp Ready</h3><p class="text-slate-400 text-sm">Customers reach you in one tap.</p></div>
-  </div>
-</section>
-
-<!-- PORTFOLIO -->
-<section id="recent-work" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 scroll-mt-20">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl md:text-4xl font-bold mb-3">Recent Work</h2>
-    <p class="text-slate-400">Live projects and website design examples.</p>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
-      <div class="h-40 bg-slate-800">
-        <img class="h-full w-full object-cover" src="/studio/digital-pathshala-classroom.webp" alt="Classroom at Digital Pathshala in Sitapur" width="1000" height="562" loading="lazy" decoding="async">
-      </div>
-      <div class="p-4">
-        <h3 class="font-bold">Digital Pathshala STP</h3>
-        <p class="text-slate-400 text-sm">Class 9 and 10 coaching in Sitapur, with batch fees and online admission enquiries.</p>
-        <a class="inline-block mt-3 font-semibold text-blue-300 underline underline-offset-4" href="https://digitalpathshalastp.vercel.app/">Visit Digital Pathshala STP</a>
-      </div>
-    </article>
-    <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
-      <div class="h-40 bg-amber-950">
-        <img class="h-full w-full object-cover object-top" src="https://apnabaithak.com/apna-baithak-storefront.webp" alt="Apna Baithak Vegetarian Restaurant storefront in Eldeco City, Lucknow" width="1672" height="941" loading="lazy" decoding="async">
-      </div>
-      <div class="p-4">
-        <h3 class="font-bold">Apna Baithak Vegetarian Restaurant</h3>
-        <p class="text-slate-400 text-sm">Online ordering, an admin dashboard and live delivery tracking for a restaurant in Lucknow.</p>
-        <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-semibold">
-          <a class="text-emerald-300 underline underline-offset-4" href="/studio/apna-baithak-demo.html">Try the interactive demo</a>
-          <a class="text-blue-300 underline underline-offset-4" href="https://apnabaithak.com/">Visit Apna Baithak</a>
+  <main id="main">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="hero-mesh" aria-hidden="true"></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-kicker"><span></span> Independent software development studio</p>
+          <h1 id="hero-title">We Don’t Just Build Websites.<br><em>We Build Digital Experiences.</em></h1>
+          <p class="hero-description">Transform your business with powerful websites, intelligent applications and modern digital solutions.</p>
+          <div class="actions">
+            <a class="button button-primary magnetic" href="/contact.html?intent=quote" data-asm-track="start-project">Start Your Project</a>
+            <a class="button button-ghost" href="/work.html" data-asm-track="explore-work">Explore Our Work</a>
+          </div>
+        </div>
+        <div class="hero-visual" data-hero-visual>
+          <div class="sphere-fallback" aria-hidden="true"></div>
+          <canvas id="hero-canvas" aria-hidden="true"></canvas>
+          <div class="visual-label visual-label-top" aria-hidden="true"><span class="visual-signal"></span><span>Interface</span><i></i><span>Systems</span></div>
+          <div class="visual-label visual-label-bottom" aria-hidden="true"><span>Design</span><i></i><span>Engineering</span></div>
+          <button class="motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
         </div>
       </div>
-    </article>
-    <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
-      <div class="h-40 bg-emerald-950">
-        <img class="h-full w-full object-cover object-[center_30%]" src="https://shivdatt-rajpoot-physics.vercel.app/shivdatt-rajpoot.jpg" alt="Mr. Shivdatt Rajpoot" width="640" height="640" loading="lazy" decoding="async">
+    </section>
+
+    <section class="section shell" aria-labelledby="services-title">
+      <div class="section-heading reveal"><div><p class="eyebrow">Services</p><h2 id="services-title">From the storefront<br>to the systems behind it.</h2></div><a class="text-link" href="/services.html">View all services</a></div>
+      <div class="home-services">
+        <article class="service-tile reveal"><span class="service-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="7" width="30" height="26" rx="4"/><path d="M5 14h30M12 22l5 4m0-8-5 4m16 0-5 4m0-8 5 4"/></svg></span><h3>Websites &amp; e-commerce</h3><p>Give visitors a clear path from their first impression to a purchase or enquiry.</p><a href="/services.html#website-development">Explore websites</a></article>
+        <article class="service-tile reveal"><span class="service-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="7" y="15" width="26" height="18" rx="4"/><path d="M15 15v-4a5 5 0 0 1 10 0v4M13 23h14m-10 5h6"/></svg></span><h3>Restaurant ordering</h3><p>Connect menu browsing, checkout, kitchen dispatch and delivery tracking.</p><a href="/services.html#restaurant-ordering">Explore ordering systems</a></article>
+        <article class="service-tile reveal"><span class="service-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="6" width="30" height="28" rx="4"/><path d="M5 13h30M17 13v21m6-4v-6m5 6V19"/></svg></span><h3>Apps &amp; dashboards</h3><p>Build around the decisions and workflows your team handles every day.</p><a href="/services.html#custom-web-apps">Explore custom applications</a></article>
       </div>
-      <div class="p-4">
-        <h3 class="font-bold">Physics with Mr. Rajpoot</h3>
-        <p class="text-slate-400 text-sm">A physics teacher's website with study resources, ATL Lab activities and IIT Roorkee Tecthon highlights.</p>
-        <a class="inline-block mt-3 font-semibold text-blue-300 underline underline-offset-4" href="https://shivdatt-rajpoot-physics.vercel.app/">Visit Physics with Mr. Rajpoot</a>
+    </section>
+
+    <section id="recent-work" class="section work-band" aria-labelledby="work-title">
+      <div class="shell">
+        <div class="section-heading reveal"><div><p class="eyebrow">Selected work</p><h2 id="work-title">See what we’ve built.</h2></div><a class="text-link" href="/work.html">Explore all case studies</a></div>
+        <div class="home-projects">
+          <article class="project-tile project-primary reveal">
+            <a href="/work.html#apna-baithak" data-asm-track="portfolio-project"><div class="project-media"><img src="/studio/work/apna-baithak-desktop.webp" alt="Screenshot of the Apna Baithak restaurant platform" width="1040" height="585" loading="lazy" decoding="async"></div><div class="project-caption"><div><p class="eyebrow">Restaurant platform</p><h3>Apna Baithak</h3></div><span>Case study</span></div></a>
+            <a class="project-secondary-link" href="/studio/apna-baithak-demo.html">Try the customer, admin and rider demo</a>
+          </article>
+          <article class="project-tile reveal"><a href="/work.html#digital-pathshala" data-asm-track="portfolio-project"><div class="project-media"><img src="/studio/work/digital-pathshala-desktop.webp" alt="Screenshot of the Digital Pathshala website" width="1040" height="585" loading="lazy" decoding="async"></div><div class="project-caption"><div><p class="eyebrow">Education</p><h3>Digital Pathshala</h3></div><span>Case study</span></div></a></article>
+          <article class="project-tile reveal"><a href="/work.html#asm-engineering" data-asm-track="portfolio-project"><div class="project-media"><img src="/studio/work/asm-engineering-desktop.webp" alt="Screenshot of the ASM Engineering website concept" width="1040" height="585" loading="lazy" decoding="async"></div><div class="project-caption"><div><p class="eyebrow">Engineering concept</p><h3>ASM Engineering</h3></div><span>Case study</span></div></a></article>
+        </div>
       </div>
-    </article>
-    <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
-      <div class="h-40 bg-emerald-950">
-        <img class="h-full w-full object-cover object-top" src="/studio/asm-technologies-sample.webp" alt="ASM Technologies demo storefront featuring the ASM Shift phone" width="900" height="413" loading="lazy" decoding="async">
-      </div>
-      <div class="p-4">
-        <h3 class="font-bold">ASM Technologies Storefront</h3>
-        <p class="text-slate-400 text-sm">An electronics store concept with a product catalogue, detail views and an interactive demo shopping bag.</p>
-        <a class="inline-block mt-3 font-semibold text-blue-300 underline underline-offset-4" href="https://asm-technologies-store.vercel.app/">Explore the demo storefront</a>
-      </div>
-    </article>
-    <article class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40">
-      <div class="h-40 bg-slate-950">
-        <img class="h-full w-full object-cover object-top" src="/studio/asm-technologies-steel.webp" alt="ASM Technologies engineering homepage with a processor illustration" width="900" height="413" loading="lazy" decoding="async">
-      </div>
-      <div class="p-4">
-        <h3 class="font-bold">ASM Technologies Engineering</h3>
-        <p class="text-slate-400 text-sm">A website concept for semiconductor engineering, design-led manufacturing and digital engineering.</p>
-        <a class="inline-block mt-3 font-semibold text-blue-300 underline underline-offset-4" href="https://asm-technologies-steel.vercel.app/">Explore the engineering website</a>
-      </div>
-    </article>
-    <div class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800/40"><div class="h-40 bg-gradient-to-br from-teal-500 to-cyan-500"></div><div class="p-4"><h3 class="font-bold">Clothing Boutique</h3><p class="text-slate-400 text-sm">Catalog & payments</p></div></div>
-  </div>
-</section>
+    </section>
 
-<!-- PROCESS -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl md:text-4xl font-bold mb-3">How It Works</h2>
-    <p class="text-slate-400">From idea to live site in 4 simple steps.</p>
-  </div>
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-    <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-blue-600 flex items-center justify-center font-bold mb-3">1</div><h3 class="font-bold mb-1">Choose Plan</h3><p class="text-slate-400 text-sm">Pick Plus, Pro or Premium.</p></div>
-    <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-blue-600 flex items-center justify-center font-bold mb-3">2</div><h3 class="font-bold mb-1">Share Content</h3><p class="text-slate-400 text-sm">Send logo, text & photos.</p></div>
-    <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-blue-600 flex items-center justify-center font-bold mb-3">3</div><h3 class="font-bold mb-1">We Build</h3><p class="text-slate-400 text-sm">Review & request changes.</p></div>
-    <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-emerald-500 flex items-center justify-center font-bold mb-3">4</div><h3 class="font-bold mb-1">Go Live</h3><p class="text-slate-400 text-sm">Live in 48 hours.</p></div>
-  </div>
-</section>
+    <section class="section shell" aria-labelledby="process-title">
+      <div class="section-heading reveal"><div><p class="eyebrow">How we work</p><h2 id="process-title">A clear path to launch.</h2></div><p>Agree on scope and priorities up front, then see and test the work before it goes live.</p></div>
+      <ol class="process-steps">
+        <li class="reveal"><h3>Scope the project</h3><p>Define your audience, features and launch requirements.</p></li>
+        <li class="reveal"><h3>Design &amp; build</h3><p>Review the design, try the working preview and share feedback.</p></li>
+        <li class="reveal"><h3>Test &amp; launch</h3><p>Check key flows, approve publication and agree on ongoing support.</p></li>
+      </ol>
+    </section>
 
-<!-- TESTIMONIALS -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl md:text-4xl font-bold mb-3">What Clients Say</h2>
-  </div>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-6"><p class="text-slate-300 text-sm mb-4">"Sales doubled in a month after going online!"</p><div class="font-bold text-sm">Ramesh K.</div><div class="text-slate-500 text-xs">Kirana Store</div></div>
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-6"><p class="text-slate-300 text-sm mb-4">"Beautiful site, delivered in 2 days. Highly recommended."</p><div class="font-bold text-sm">Priya S.</div><div class="text-slate-500 text-xs">Salon Owner</div></div>
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-6"><p class="text-slate-300 text-sm mb-4">"WhatsApp orders increased 3x. Great support."</p><div class="font-bold text-sm">Amit V.</div><div class="text-slate-500 text-xs">Restaurant</div></div>
-  </div>
-</section>
+    <section class="shell section commercial" aria-labelledby="commercial-title">
+      <div class="commercial-copy reveal"><p class="eyebrow">Plan your build</p><h2 id="commercial-title">Start with a package or get a custom quote.</h2><p>Compare what’s included, see add-on prices and tell us where you need something different.</p><div class="actions"><a class="button button-primary" href="pricing.html" data-asm-track="compare-pricing">Compare packages</a><a class="button button-ghost" href="/contact.html?intent=consultation" data-asm-track="book-consultation">Book a free consultation</a></div></div>
+      <div class="faq-mini reveal"><h3>Before you start</h3><details><summary>Can you redesign my existing website?</summary><p>Yes. Share the current site and which pages or workflows need improvement so we can assess the scope.</p></details><details><summary>What should I bring to a consultation?</summary><p>A link to your current site if you have one, your goals, must-have features and any target launch date.</p></details><details><summary>Can I try a demo first?</summary><p>Yes. Try the restaurant order walkthrough or request a demo for a specific project.</p><a href="/studio/apna-baithak-demo.html">Try the Apna Baithak demo</a></details></div>
+    </section>
 
-<!-- FAQ -->
-<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-12">
-    <h2 class="text-3xl md:text-4xl font-bold mb-3">FAQ</h2>
-  </div>
-  <div class="space-y-3">
-    <details class="rounded-xl bg-slate-800/60 border border-slate-700 p-4"><summary class="cursor-pointer font-semibold">How long does delivery take?</summary><p class="text-slate-400 text-sm mt-2">Usually within 48 hours after receiving your content.</p></details>
-    <details class="rounded-xl bg-slate-800/60 border border-slate-700 p-4"><summary class="cursor-pointer font-semibold">Do I need technical knowledge?</summary><p class="text-slate-400 text-sm mt-2">No, we handle everything. You just share content.</p></details>
-    <details class="rounded-xl bg-slate-800/60 border border-slate-700 p-4"><summary class="cursor-pointer font-semibold">Is hosting included?</summary><p class="text-slate-400 text-sm mt-2">Premium includes 1 year free hosting. Others can add.</p></details>
-    <details class="rounded-xl bg-slate-800/60 border border-slate-700 p-4"><summary class="cursor-pointer font-semibold">Can I update content later?</summary><p class="text-slate-400 text-sm mt-2">Yes, we offer easy updates on request.</p></details>
-  </div>
-</section>
+    <section class="section shell accounts" aria-label="Referral and newsletter">
+      <div class="account-panel"><p class="eyebrow">Referrals</p><h2>Share your referral link</h2><p>Your friend gets ₹1,000 off their first eligible website order.</p><p id="userInfo" class="hidden account-status"></p><div class="inline-form"><input id="refCode" aria-label="Referral code" readonly placeholder="Sign in for your code"><button id="copyRef" class="button button-ghost" type="button" disabled>Copy link</button></div><button id="refSignIn" class="auth-open-btn text-button" type="button">Sign in to get your link</button><p id="referralStatus" role="status"></p></div>
+      <div class="account-panel"><p class="eyebrow">Newsletter</p><h2>Get updates from ASM</h2><form id="newsletterForm" class="inline-form"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Email address" required><button class="button button-ghost" type="submit">Subscribe</button></form><p id="newsletter-status" role="status"></p></div>
+    </section>
+  </main>
 
-<!-- NEWSLETTER -->
-<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-  <h2 class="text-2xl font-bold mb-3">Get Tips & Offers</h2>
-  <p class="text-slate-400 text-sm mb-6">Subscribe to our newsletter.</p>
-  <form id="newsletterForm" class="flex flex-col sm:flex-row gap-3">
-    <input required type="email" name="email" placeholder="your@email.com" class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-    <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold transition">Subscribe</button>
-  </form>
-</section>
+  <footer class="asm-footer">
+    <div class="shell footer-frame"><div><a class="asm-brand" href="/"><img src="/assets/asm-logo.svg" width="38" height="38" alt=""><span>ASM<span> Technologies</span></span></a><p>Websites, applications and business systems.</p></div><nav aria-label="Footer navigation"><a href="/services.html">Services</a><a href="/work.html">Work</a><a href="/studio/index.html">Studio</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav><div class="footer-contact"><a href="mailto:abhigyansingh7676@gmail.com">Email ASM Technologies</a><a href="https://wa.me/917081548181">WhatsApp</a><a href="/admin.html">Admin sign-in</a></div></div>
+  </footer>
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-  <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to go digital?</h2>
-  <p class="text-slate-400 mb-8">Pick a plan or talk to us today.</p>
-  <div class="flex flex-col sm:flex-row gap-4 justify-center">
-    <a href="pricing.html" class="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold shadow-lg hover:scale-105 transition">See Pricing</a>
-    <a href="contact.html" class="px-8 py-4 rounded-xl border border-slate-600 text-white font-semibold hover:bg-slate-800 transition">Contact Us</a>
-  </div>
-</section>
-
-
-<!-- TRUST BADGES -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="flex flex-wrap items-center justify-center gap-6 text-slate-400 text-sm">
-    <span class="px-4 py-2 rounded-full border border-slate-700">🔒 Secure Payments</span>
-    <span class="px-4 py-2 rounded-full border border-slate-700">⚡ 48h Fast Delivery</span>
-    <span class="px-4 py-2 rounded-full border border-slate-700">💬 WhatsApp Support</span>
-    <span class="px-4 py-2 rounded-full border border-slate-700">✅ 500+ Happy Clients</span>
-    <span class="px-4 py-2 rounded-full border border-slate-700">🇮🇳 Made in India</span>
-  </div>
-</section>
-
-<!-- REFERRAL -->
-<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-  <h2 class="text-2xl font-bold mb-3">Refer & Earn</h2>
-  <p class="text-slate-400 text-sm mb-6">Share your personal referral link. Your friend gets ₹1,000 off their first website order with your code.</p>
-  <div class="flex flex-col sm:flex-row gap-3 justify-center">
-    <input id="refCode" aria-label="Your referral code" readonly placeholder="Sign in for your code" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-center" />
-    <button id="copyRef" type="button" disabled class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold transition">Copy referral link</button>
-  </div>
-  <button id="refSignIn" type="button" class="auth-open-btn mt-3 text-blue-300 underline">Sign in to get your link</button>
-  <p id="referralStatus" class="text-slate-300 mt-2" role="status"></p>
-</section>
-
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12" aria-labelledby="baithak-demo-title">
-  <div class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-amber-500/40 bg-slate-800 p-6 md:p-8">
-    <div>
-      <h2 id="baithak-demo-title" class="text-2xl font-bold text-amber-100">Try the Apna Baithak platform</h2>
-      <p class="mt-1 text-slate-300">Follow one sample order through the Customer, Admin and Rider views.</p>
-    </div>
-    <a href="/studio/apna-baithak-demo.html" class="rounded-xl bg-amber-300 px-5 py-3 font-semibold text-slate-900 hover:bg-amber-200">Open guided demo <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
-<footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-  © 2026 Make Websites · make-websites.apnabaithak.com · <a href="admin.html" class="text-slate-600 hover:text-slate-400">Admin</a>
-  <div class="mt-3 flex justify-center gap-4 text-slate-400">
-    <a href="https://wa.me/917081548181" target="_blank" rel="noopener" class="hover:text-white">WhatsApp</a>
-    <a href="mailto:abhigyansingh7676@gmail.com" class="hover:text-white">Email</a>
-    <a href="tel:+917081548181" class="hover:text-white">Call</a>
-  </div>
-</footer>
-
-<!-- Back to top -->
-<button id="backToTop" class="hidden fixed bottom-6 right-6 w-11 h-11 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-500 transition z-40">↑</button>
-
-<!-- Cookie banner -->
-<div id="cookieBanner" class="hidden fixed bottom-0 inset-x-0 bg-slate-800 border-t border-slate-700 p-4 z-50">
-  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-    <p class="text-slate-300">We use cookies to improve your experience.</p>
-    <div class="flex gap-2">
-      <button id="cookieAccept" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">Accept</button>
-      <button id="cookieDecline" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition">Decline</button>
+  <div id="authModal" class="legacy-modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-card"><button class="modal-close" id="authClose" type="button" aria-label="Close sign-in">×</button><h2 id="auth-title">Your ASM account</h2>
+      <div class="auth-tabs"><button class="button button-ghost bg-blue-600" id="loginTab" type="button">Sign in</button><button class="button button-ghost" id="registerTab" type="button">Create account</button></div>
+      <form id="loginForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button button-primary" type="submit">Sign in</button></form>
+      <form id="registerForm" class="hidden"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="button button-primary" type="submit">Create account</button></form>
     </div>
   </div>
-</div>
-
-<!-- Live chat widget -->
-<div id="chatWidget" class="fixed bottom-6 left-6 z-40">
-  <button id="chatToggle" class="w-12 h-12 rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-500 transition">💬</button>
-  <div id="chatBox" class="hidden absolute bottom-16 left-0 w-72 rounded-2xl bg-slate-800 border border-slate-700 shadow-2xl overflow-hidden">
-    <div class="bg-emerald-600 px-4 py-3 font-semibold">Live Chat</div>
-    <div class="p-4 text-sm text-slate-300">Hi! 👋 Need a website? WhatsApp us or leave a message.</div>
-    <a href="https://wa.me/917081548181" target="_blank" rel="noopener" class="block m-4 text-center py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">Chat on WhatsApp</a>
-  </div>
-</div>
-
-
-<!-- AUTH MODAL -->
-<div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="flex gap-2 mb-4">
-      <button id="loginTab" class="flex-1 py-2 rounded-lg bg-blue-600 text-white font-semibold">Login</button>
-      <button id="registerTab" class="flex-1 py-2 rounded-lg bg-slate-700 text-white font-semibold">Register</button>
-    </div>
-    <form id="loginForm" class="space-y-3">
-      <input required name="email" type="email" placeholder="Email" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="password" type="password" placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition">Login</button>
-    </form>
-    <form id="registerForm" class="space-y-3 hidden">
-      <input required name="name" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="email" type="email" placeholder="Email" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="phone" type="tel" placeholder="Phone" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="password" type="password" placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition">Register</button>
-    </form>
-    <button id="skipLoginBtn" class="w-full mt-3 py-2 text-slate-400 text-sm hover:text-white">Continue as Guest</button>
-    <button id="authClose" class="w-full mt-2 py-2 text-slate-400 text-sm hover:text-white">Close</button>
-  </div>
-</div>
-
-<div id="popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="text-center mb-4"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-3xl">✅</div></div>
-    <h3 class="text-2xl font-bold text-center mb-2">Request Received!</h3>
-    <p id="popupMsg" class="text-slate-300 text-center mb-6"></p>
-    <button id="popupClose" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Close</button>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
-<script>
-  // Scroll progress + back-to-top
-  const bar = document.getElementById('progressBar');
-  const btt = document.getElementById('backToTop');
-  window.addEventListener('scroll', () => {
-    const h = document.documentElement;
-    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
-    bar.style.width = pct + '%';
-    btt.classList.toggle('hidden', h.scrollTop < 300);
-  });
-  btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  // Counters
-  const counters = document.querySelectorAll('.counter');
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        const el = e.target; const target = +el.dataset.target; let cur = 0;
-        const step = Math.ceil(target / 60);
-        const t = setInterval(() => { cur += step; if (cur >= target) { cur = target; clearInterval(t); } el.textContent = cur + (target === 99 ? '%' : target === 24 ? '/7' : '+'); }, 30);
-        obs.unobserve(el);
-      }
-    });
-  }, { threshold: 0.4 });
-  counters.forEach(c => obs.observe(c));
-
-  // Cookie banner
-  if (!localStorage.getItem('cookieChoice')) document.getElementById('cookieBanner').classList.remove('hidden');
-  document.getElementById('cookieAccept').addEventListener('click', () => { localStorage.setItem('cookieChoice','accepted'); document.getElementById('cookieBanner').classList.add('hidden'); });
-  document.getElementById('cookieDecline').addEventListener('click', () => { localStorage.setItem('cookieChoice','declined'); document.getElementById('cookieBanner').classList.add('hidden'); });
-
-  // Chat toggle
-  document.getElementById('chatToggle').addEventListener('click', () => document.getElementById('chatBox').classList.toggle('hidden'));
-
-  // Newsletter
-  document.getElementById('newsletterForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const email = e.target.email.value.trim();
-    const list = JSON.parse(localStorage.getItem('mw_newsletter') || '[]');
-    if (!list.includes(email)) list.push(email);
-    localStorage.setItem('mw_newsletter', JSON.stringify(list));
-    alert('Subscribed: ' + email);
-    e.target.reset();
-  });
-</script>
-
-<!-- Exit-intent popup -->
-<div id="exitPopup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl text-center">
-    <h3 class="text-2xl font-bold mb-2">Wait! Get 10% Off 🎉</h3>
-    <p class="text-slate-300 mb-4">Use code <span class="font-bold text-emerald-400">WELCOME10</span> on your first order.</p>
-    <a href="pricing.html" class="block w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition mb-3">Claim Discount</a>
-    <button id="exitClose" class="text-slate-400 text-sm hover:text-white">No thanks</button>
-  </div>
-</div>
-
-<!-- Social proof toast -->
-<div id="socialToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 shadow-2xl text-sm z-50">
-  <span id="toastMsg"></span>
-</div>
-
-<script>
-  // Exit intent
-  let exitShown = false;
-  document.addEventListener('mouseleave', e => {
-    if (e.clientY < 10 && !exitShown && !sessionStorage.getItem('exitShown')) {
-      exitShown = true; sessionStorage.setItem('exitShown','1');
-      document.getElementById('exitPopup').classList.remove('hidden');
-    }
-  });
-  document.getElementById('exitClose').addEventListener('click', () => document.getElementById('exitPopup').classList.add('hidden'));
-
-  // Social proof toast
-  const msgs = ['Ramesh from Delhi just ordered Pro plan','Priya from Mumbai subscribed to newsletter','Amit from Jaipur upgraded to Premium','Sunita from Lucknow requested consultation'];
-  let ti = 0;
-  function showToast() {
-    const t = document.getElementById('socialToast');
-    document.getElementById('toastMsg').textContent = msgs[ti % msgs.length];
-    t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 4000);
-    ti++;
-  }
-  setTimeout(() => { showToast(); setInterval(showToast, 12000); }, 5000);
-</script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}</script></body>
+</body>
 </html>

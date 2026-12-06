@@ -1,7 +1,8 @@
 import { requireAdmin } from './_admin.js';
+import { activeCustomerId, customerProfile } from './_customer-auth.js';
 import { getSql, initDb, initReferrals } from './_db.js';
 
-import { quotePlan, REFERRER_CREDIT } from './_referral.js';
+import { normalizePhone, quotePlan, REFERRER_CREDIT } from './_referral.js';
 
 export default async function handler(req, res) {
   if (["GET", "PATCH", "DELETE"].includes(req.method)) {
@@ -21,8 +22,18 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    res.setHeader('Cache-Control', 'no-store');
     const b = { ...(req.body || {}) };
-    const planOrder = (b.type || 'Plan Order') === 'Plan Order';
+    b.type ||= 'Plan Order';
+    const planOrder = b.type === 'Plan Order';
+    if (!planOrder && b.type !== 'Consultation') {
+      return res.status(400).json({ ok: false, msg: 'Choose a valid order type.' });
+    }
+    b.userId = await activeCustomerId(sql, req);
+    b.name = typeof b.name === 'string' ? b.name.trim() : '';
+    if (b.action !== 'quote' && (b.name.length < 2 || b.name.length > 100)) {
+      return res.status(400).json({ ok: false, msg: 'Enter your full name.' });
+    }
     if (planOrder || b.action === 'quote') {
       const quote = await quotePlan(sql, b);
       if (quote.error) return res.status(400).json({ ok: false, msg: quote.error });
@@ -33,7 +44,13 @@ export default async function handler(req, res) {
         referralPhone: quote.referrerId ? quote.phone : null
       });
     } else {
-      Object.assign(b, { referrerId: null, referralPhone: null, coupon: '', discount: 0 });
+      b.phone = normalizePhone(b.phone);
+      b.business = typeof b.business === 'string' ? b.business.trim() : '';
+      b.plan = typeof b.plan === 'string' ? b.plan.trim() : '';
+      if (!/^\d{6,15}$/.test(b.phone) || b.business.length > 300 || b.plan.length > 100) {
+        return res.status(400).json({ ok: false, msg: 'Enter a valid phone number and consultation details.' });
+      }
+      Object.assign(b, { total: '', addons: [], referrerId: null, referralPhone: null, coupon: '', discount: 0 });
     }
     await initReferrals(sql);
     const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
@@ -56,10 +73,7 @@ export default async function handler(req, res) {
     let user = null;
     if (b.userId) {
       const rows = await sql`SELECT id,name,email,phone,referral_code,credits,orders FROM users WHERE id = ${b.userId}`;
-      if (rows.length) {
-        const r = rows[0];
-        user = { id: r.id, name: r.name, email: r.email, phone: r.phone, referralCode: r.referral_code, credits: r.credits, orders: r.orders };
-      }
+      if (rows.length) user = customerProfile(rows[0]);
     }
     return res.status(200).json({ ok: true, id, user, total: b.total, discount: b.discount || 0 });
   }

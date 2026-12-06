@@ -1,9 +1,15 @@
 {
-  "name": "Make Websites",
-  "short_name": "MakeWebsites",
+  "name": "ASM Technologies",
+  "short_name": "ASM Technologies",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#3b82f6",
-  "icons": []
+  "background_color": "#080b16",
+  "theme_color": "#080b16",
+  "icons": [
+    {
+      "src": "/assets/asm-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

@@ -1,105 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>About — Make Websites</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-  html { scroll-behavior: smooth; }
-  .gradient-text { background: linear-gradient(to right, #3b82f6, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }
-</style>
-<link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c18">
+  <title>About Our Development Studio | ASM Technologies</title>
+  <meta name="description" content="Learn how ASM Technologies scopes, builds and launches business websites, restaurant platforms and custom web applications.">
+  <link rel="canonical" href="https://asm-technologies.vercel.app/about.html">
+  <meta property="og:url" content="https://asm-technologies.vercel.app/about.html">
 
-<meta name="description" content="We help local shops and small businesses get online fast and affordably." />
-<meta name="keywords" content="website design, small business website, shop website India, affordable website" />
-<link rel="canonical" href="https://make-websites.apnabaithak.com/about.html" />
-<meta property="og:title" content="About — Make Websites" />
-<meta property="og:description" content="We help local shops and small businesses get online fast and affordably." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://make-websites.apnabaithak.com/about.html" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="About — Make Websites" />
-<meta name="twitter:description" content="We help local shops and small businesses get online fast and affordably." />
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About Our Development Studio | ASM Technologies">
+  <meta property="og:description" content="Learn how ASM Technologies scopes, builds and launches business websites, restaurant platforms and custom web applications.">
+  <meta property="og:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <meta property="og:image:alt" content="ASM Technologies digital development studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About Our Development Studio | ASM Technologies">
+  <meta name="twitter:description" content="Learn how ASM Technologies scopes, builds and launches business websites, restaurant platforms and custom web applications.">
+  <meta name="twitter:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <link rel="icon" href="/assets/asm-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/asm.css">
+  <link rel="stylesheet" href="/business.css">
+  <script type="module" src="/asm.js"></script>
+  <script>document.documentElement.classList.add("has-js")</script>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased">
-
-<header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-    <a href="index.html" class="text-2xl font-extrabold tracking-tight gradient-text">Make Websites</a>
-    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-      <a href="index.html" class="hover:text-white transition">Home</a>
-      <a href="pricing.html" class="hover:text-white transition">Pricing</a>
-      <a href="about.html" class="hover:text-white transition">About</a>
-      <a href="contact.html" class="hover:text-white transition">Contact</a>
-      <a href="tel:+917081548181" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">Call Now</a>
-    </nav>
-    <button id="menuBtn" class="md:hidden text-slate-300" aria-label="Menu">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-  </div>
-  <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 flex flex-col gap-2 text-slate-300">
-    <a href="index.html" class="py-2">Home</a>
-    <a href="pricing.html" class="py-2">Pricing</a>
-    <a href="about.html" class="py-2">About</a>
-    <a href="contact.html" class="py-2">Contact</a>
-    <button class="auth-open-btn py-2 text-left text-blue-400">Login / Register</button>
-    <button class="logout-btn hidden py-2 text-left text-red-400">Logout</button>
-    <a href="tel:+917081548181" class="py-2 text-blue-400">Call Now</a>
-  </div>
-</header>
-
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-14">
-    <h1 class="text-3xl md:text-4xl font-bold mb-3">About Make Websites</h1>
-    <p class="text-slate-400 max-w-2xl mx-auto">We help local shops and small businesses get online fast, affordably, and beautifully.</p>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-8">
-      <h2 class="text-xl font-bold mb-3">Our Mission</h2>
-      <p class="text-slate-300 text-sm leading-relaxed">To give every shop owner a professional digital presence without technical headaches or high costs. Your business deserves to be found online.</p>
+<body class="business-page">
+  <a class="business-skip" href="#main-content">Skip to content</a>
+  <header class="asm-header">
+    <div class="shell header-frame">
+      <a class="asm-brand" href="/"><img src="/assets/asm-logo.svg" alt="" width="38" height="38"><span>ASM<span> Technologies</span></span></a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+      <nav class="asm-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/work.html">Work</a>
+        <a href="/services.html">Services</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/about.html" aria-current="page">About</a>
+        <a href="/contact.html">Contact</a>
+        <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Start a project</a>
+      </nav>
     </div>
-    <div class="rounded-2xl bg-slate-800/60 border border-slate-700 p-8">
-      <h2 class="text-xl font-bold mb-3">How We Work</h2>
-      <ol class="text-slate-300 text-sm space-y-2 list-decimal list-inside">
-        <li>Choose a plan & add-ons</li>
-        <li>Share your content & logo</li>
-        <li>We build & you review</li>
-        <li>Go live in 48 hours</li>
+  </header>
+  <main id="main-content">
+<section class="page-hero">
+      <div class="shell business-intro">
+        <div>
+          <p class="eyebrow">About ASM Technologies</p>
+          <h1>Software for the work your business does.</h1>
+          <p class="business-lead">We build websites and web applications around the job they need to do. That might mean helping customers place an order, bringing enquiries into one place, or teaching a subject online.</p>
+          <div class="actions"><a class="button button-primary" href="/work.html">Explore our work</a><a class="button button-ghost" href="/contact.html?intent=consultation#enquiry">Book a free consultation</a></div>
+        </div>
+        <div class="scope-card mission-card"><p class="eyebrow">Our mission</p><h2>Make useful software accessible to smaller teams.</h2><p>We start with the workflow your business needs, then use it to guide what we design, build and support.</p></div>
+      </div>
+    </section>
+
+    <section class="shell section business-section" aria-labelledby="capability-title">
+      <div class="business-section-intro"><p class="eyebrow">Capabilities</p><h2 id="capability-title">From your public site to the tools behind it</h2></div>
+      <div class="business-pair capability-pair">
+        <article class="business-panel" data-reveal><h3>Public websites</h3><p>Responsive sites for businesses, schools and independent professionals, with content organised around what visitors come to find.</p><a class="text-link" href="/work.html#digital-pathshala">See Digital Pathshala</a></article>
+        <article class="business-panel" data-reveal><h3>Operational web applications</h3><p>Ordering interfaces, staff dashboards, delivery workflows and integrations for the teams behind a service.</p><a class="text-link" href="/studio/apna-baithak-demo.html">Try the Apna Baithak workflow</a></article>
+      </div>
+    </section>
+
+    <section class="shell section business-section" aria-labelledby="process-title">
+      <div class="business-section-intro"><p class="eyebrow">Our process</p><h2 id="process-title">How a project gets built</h2></div>
+      <ol class="process-list">
+        <li><h3>Discovery</h3><p>Tell us what you need, who will use it and what you want visitors to do.</p></li>
+        <li><h3>Scope and estimate</h3><p>Agree on deliverables, delivery timing, pricing and responsibilities for content, domains and external services.</p></li>
+        <li><h3>Build and review</h3><p>Review a working preview and give feedback against the agreed scope.</p></li>
+        <li><h3>Launch and handover</h3><p>Confirm the release, verify core flows and agree on any support you need after launch.</p></li>
       </ol>
-    </div>
-  </div>
+    </section>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6">
-      <div class="text-3xl font-extrabold gradient-text">500+</div>
-      <div class="text-slate-400 text-sm mt-1">Shops Launched</div>
-    </div>
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6">
-      <div class="text-3xl font-extrabold gradient-text">48h</div>
-      <div class="text-slate-400 text-sm mt-1">Avg. Delivery</div>
-    </div>
-    <div class="rounded-2xl bg-slate-800/40 border border-slate-700 p-6">
-      <div class="text-3xl font-extrabold gradient-text">4.9★</div>
-      <div class="text-slate-400 text-sm mt-1">Client Rating</div>
-    </div>
-  </div>
-</section>
+    <section class="shell section business-section" aria-labelledby="about-faq">
+      <div class="business-section-intro"><p class="eyebrow">Frequently asked questions</p><h2 id="about-faq">Before we get started</h2></div>
+      <div class="business-faq">
+        <details><summary>What should I bring to a consultation?</summary><p>A short description of your business, your current website if you have one, and an example of what you would like to improve. An approximate budget and target date help shape the scope.</p></details>
+        <details><summary>Can you redesign an existing website?</summary><p>Yes. Share the current URL and explain which content or workflows are important to keep. We'll assess the scope and integrations before quoting.</p></details>
+        <details><summary>How long will my project take?</summary><p>Published website packages have estimates based on scope and when content is ready. Custom applications and integrations are scheduled when we agree on your requirements.</p></details>
+        <details><summary>What about domain, hosting and maintenance?</summary><p>Premium includes custom domain setup and the first year of hosting. Your quote can itemise domain registration, renewals and ongoing support.</p></details>
+      </div>
+    </section>
 
-<footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-  © 2026 Make Websites · make-websites.apnabaithak.com · <a href="admin.html" class="text-slate-600 hover:text-slate-400">Admin</a>
-</footer>
+    <section class="shell section business-section" aria-labelledby="about-contact">
+      <article class="business-panel contact-panel" data-reveal>
+        <div><p class="eyebrow">Talk to ASM Technologies</p><h2 id="about-contact">Walk us through your project.</h2><p>Share your requirements or speak to us directly.</p></div>
+        <div class="actions"><a class="button button-primary" href="/contact.html?intent=quote#enquiry">Get a free quote</a><a class="button button-ghost" href="https://wa.me/917081548181">WhatsApp</a><a class="text-link" href="mailto:abhigyansingh7676@gmail.com">Email ASM Technologies</a><a class="text-link" href="tel:+917081548181">+91 70815 48181</a></div>
+      </article>
+    </section>
+  </main>
+  <footer class="asm-footer">
+    <div class="shell business-footer">
+      <p>© ASM Technologies</p>
+      <nav aria-label="Footer">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Project terms</a>
+        <a href="mailto:abhigyansingh7676@gmail.com">Email</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
+    </div>
+  </footer>
 
-<div id="popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="text-center mb-4"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-3xl">✅</div></div>
-    <h3 class="text-2xl font-bold text-center mb-2">Request Received!</h3>
-    <p id="popupMsg" class="text-slate-300 text-center mb-6"></p>
-    <button id="popupClose" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Close</button>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
 </body>
 </html>

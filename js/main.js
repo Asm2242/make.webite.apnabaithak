@@ -1,10 +1,24 @@
 (function () {
-  const SESSION_KEY = 'mw_session_user';
+  let account = null;
+  let accountRevision = 0;
 
-  function currentUser() {
-    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
-  }
-  function setCurrentUser(u) { if (u) localStorage.setItem(SESSION_KEY, JSON.stringify(u)); else localStorage.removeItem(SESSION_KEY); }
+  function currentUser() { return account; }
+  function setCurrentUser(user) { account = user; accountRevision++; }
+
+  // Old offline accounts were never synchronized. Keep their non-secret records
+  // and retire the credentials and unsigned session from the browser.
+  try {
+    localStorage.removeItem('mw_session_user');
+    const stored = localStorage.getItem('mw_users');
+    if (stored) {
+      let users;
+      try { users = JSON.parse(stored); } catch { users = null; }
+      if (Array.isArray(users)) {
+        const profiles = users.filter(user => user && typeof user === 'object').map(({ password, password_hash, ...user }) => user);
+        localStorage.setItem('mw_users', JSON.stringify(profiles));
+      } else localStorage.removeItem('mw_users');
+    }
+  } catch { /* Browser storage may be disabled. */ }
 
   async function api(path, opts) {
     const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
@@ -13,50 +27,27 @@
     return data;
   }
 
-  async function registerUser(name, email, password, phone) {
+  async function accountAction(body) {
     try {
-      const r = await api('/api/users', { method: 'POST', body: JSON.stringify({ action: 'register', name, email, password, phone }) });
-      if (r.ok) { setCurrentUser(r.user); return r; }
-      return r;
+      const response = await api('/api/users', { method: 'POST', body: JSON.stringify(body) });
+      if (response.ok) setCurrentUser(response.user || null);
+      return response;
     } catch (e) {
-      // fallback localStorage
-      const users = JSON.parse(localStorage.getItem('mw_users') || '[]');
-      if (users.find(u => u.email === email)) return { ok: false, msg: 'Email already registered' };
-      const u = { id: Date.now() + '-' + Math.random().toString(36).slice(2,6), name, email, password, phone, referralCode: 'REF-' + Math.random().toString(36).slice(2,8).toUpperCase(), credits: 0, orders: 0 };
-      users.push(u); localStorage.setItem('mw_users', JSON.stringify(users)); setCurrentUser(u);
-      return { ok: true, user: u };
+      return { ok: false, msg: e.message || 'Account services are temporarily unavailable.' };
     }
   }
 
-  async function loginUser(email, password) {
-    try {
-      const r = await api('/api/users', { method: 'POST', body: JSON.stringify({ action: 'login', email, password }) });
-      if (r.ok) { setCurrentUser(r.user); return r; }
-      return r;
-    } catch (e) {
-      const users = JSON.parse(localStorage.getItem('mw_users') || '[]');
-      const u = users.find(x => x.email === email && x.password === password);
-      if (!u) return { ok: false, msg: 'Invalid credentials' };
-      setCurrentUser(u); return { ok: true, user: u };
-    }
+  function registerUser(name, email, password, phone) {
+    return accountAction({ action: 'register', name, email, password, phone });
   }
 
-  function logoutUser() { setCurrentUser(null); }
+  function loginUser(email, password) { return accountAction({ action: 'login', email, password }); }
+  function logoutUser() { return accountAction({ action: 'logout' }); }
 
   async function addOrder(order) {
-    const u = currentUser();
-    const payload = Object.assign({}, order, { userId: u ? u.id : null });
-    try {
-      const r = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
-      if (r.user) setCurrentUser(r.user);
-      return r;
-    } catch (e) {
-      if (order.type === 'Plan Order') throw e;
-      const list = JSON.parse(localStorage.getItem('mw_orders') || '[]');
-      const o = Object.assign({}, order, { id: Date.now() + '-' + Math.random().toString(36).slice(2,7), date: new Date().toLocaleString(), status: 'New' });
-      list.unshift(o); localStorage.setItem('mw_orders', JSON.stringify(list));
-      return { ok: true, id: o.id };
-    }
+    const r = await api('/api/orders', { method: 'POST', body: JSON.stringify(order) });
+    if (r.user) setCurrentUser(r.user);
+    return r;
   }
 
   async function loadOrders() {
@@ -64,20 +55,15 @@
   }
 
   async function loadUsers() {
-    try { return await api('/api/users'); } catch (e) { return JSON.parse(localStorage.getItem('mw_users') || '[]'); }
+    return api('/api/users');
   }
 
   async function loadNewsletter() {
     try { return await api('/api/newsletter'); } catch (e) { return (JSON.parse(localStorage.getItem('mw_newsletter') || '[]')).map(e => ({ email: e })); }
   }
 
-  async function saveNewsletter(email) {
-    try { await api('/api/newsletter', { method: 'POST', body: JSON.stringify({ email }) }); }
-    catch (e) {
-      const list = JSON.parse(localStorage.getItem('mw_newsletter') || '[]');
-      if (!list.includes(email)) list.push(email);
-      localStorage.setItem('mw_newsletter', JSON.stringify(list));
-    }
+  function saveNewsletter(email) {
+    return api('/api/newsletter', { method: 'POST', body: JSON.stringify({ email }) });
   }
 
   // UI
@@ -103,21 +89,39 @@
 
   if (loginForm) loginForm.addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target;
+    const submit = f.querySelector('[type="submit"]');
+    if (submit?.disabled) return;
+    if (submit) submit.disabled = true;
     const r = await loginUser(f.email.value.trim(), f.password.value);
+    if (submit) submit.disabled = false;
+    f.password.value = '';
     if (r.ok) { closeAuth(); updateAuthUI(); alert('Welcome ' + r.user.name); }
     else alert(r.msg);
   });
   if (registerForm) registerForm.addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target;
-    const r = await registerUser(f.name.value.trim(), f.email.value.trim(), f.password.value, f.phone.value.trim());
+    const submit = f.querySelector('[type="submit"]');
+    if (submit?.disabled) return;
+    if (submit) submit.disabled = true;
+    const r = await registerUser(f.elements.name.value.trim(), f.elements.email.value.trim(), f.elements.password.value, f.elements.phone.value.trim());
+    if (submit) submit.disabled = false;
+    f.elements.password.value = '';
     if (r.ok) { closeAuth(); updateAuthUI(); alert('Account created. Your referral code: ' + r.user.referralCode); }
     else alert(r.msg);
   });
   const skipLoginBtn = document.getElementById('skipLoginBtn');
   if (skipLoginBtn) skipLoginBtn.addEventListener('click', () => { closeAuth(); alert('Continuing as guest'); });
 
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) logoutBtn.addEventListener('click', () => { logoutUser(); updateAuthUI(); });
+  document.querySelectorAll('#logoutBtn, .logout-btn').forEach(logoutBtn => {
+    logoutBtn.addEventListener('click', async () => {
+      if (logoutBtn.disabled) return;
+      logoutBtn.disabled = true;
+      const result = await logoutUser();
+      logoutBtn.disabled = false;
+      if (result.ok) updateAuthUI();
+      else alert(result.msg);
+    });
+  });
 
   function updateAuthUI() {
     const u = currentUser();
@@ -140,12 +144,22 @@
     }
   }
   updateAuthUI();
+  if (authModal || document.getElementById('refCode') || document.querySelector('.plan-card')) {
+    const revision = accountRevision;
+    api('/api/users?action=session').then(({ user }) => {
+      if (revision !== accountRevision) return;
+      setCurrentUser(user || null);
+      updateAuthUI();
+    }).catch(() => {});
+  }
 
   const referralParam = new URLSearchParams(location.search).get('ref')?.trim().toUpperCase() || '';
   const referralCode = /^REF-[A-Z0-9]{1,30}$/.test(referralParam) ? referralParam : '';
   if (referralCode) {
-    document.querySelectorAll('a[href="pricing.html"]').forEach((link) => {
-      link.href = 'pricing.html?ref=' + encodeURIComponent(referralCode);
+    document.querySelectorAll('a[href="pricing.html"], a[href="/pricing.html"]').forEach((link) => {
+      const target = new URL(link.getAttribute('href'), location.href);
+      target.searchParams.set('ref', referralCode);
+      link.href = target.href;
     });
   }
   const referralStatus = document.getElementById('referralStatus');
@@ -238,7 +252,7 @@
     try {
       const r = await api('/api/orders', {
         method: 'POST', body: JSON.stringify({
-          ...orderPayload('', orderForm.elements.phone.value), action: 'quote', userId: currentUser()?.id || null
+          ...orderPayload('', orderForm.elements.phone.value), action: 'quote'
         })
       });
       if (revision !== quoteRevision) return;
@@ -304,9 +318,13 @@
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
-      await addOrder({ type: 'Consultation', name: f.name.value.trim(), phone: f.phone.value.trim(), business: f.business.value.trim(), plan: f.plan.value });
-      showPopup(`Thank you ${f.name.value.trim()}!<br/>We'll call you at ${f.phone.value.trim()} shortly.<br/>Business: ${f.business.value.trim()}<br/>Plan: ${f.plan.value}<br/><span class="text-emerald-400">Saved to database.</span>`);
-      f.reset();
+      try {
+        await addOrder({ type: 'Consultation', name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim(), business: f.elements.business.value.trim(), plan: f.elements.plan.value });
+        showPopup('Thank you. Your consultation request has been received.');
+        f.reset();
+      } catch (error) {
+        alert(error.message);
+      }
     });
   }
 
@@ -314,10 +332,22 @@
   const nf = document.getElementById('newsletterForm');
   if (nf) nf.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = e.target.email.value.trim();
-    await saveNewsletter(email);
-    alert('Subscribed: ' + email);
-    e.target.reset();
+    const email = nf.elements.email.value.trim();
+    const submit = nf.querySelector('[type="submit"]');
+    const status = document.getElementById('newsletter-status');
+    const report = message => { if (status) status.textContent = message; else alert(message); };
+    if (submit?.disabled) return;
+    if (submit) submit.disabled = true;
+    try {
+      const result = await saveNewsletter(email);
+      if (!result.ok) throw new Error(result.msg || 'Could not subscribe. Please try again.');
+      report('You’re subscribed.');
+      nf.reset();
+    } catch (error) {
+      report(error.message || 'Could not subscribe. Please try again.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
   });
 
   window.showPopup = function (msg) {

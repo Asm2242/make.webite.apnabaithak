@@ -1,18 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>404 — Make Websites</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>.gradient-text { background: linear-gradient(to right, #3b82f6, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }</style>
-<link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c18">
+  <title>Page Not Found | ASM Technologies</title>
+  <meta name="description" content="Find your way back to ASM Technologies, view recent projects or get in touch about your website.">
+
+  <meta name="robots" content="noindex,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Page Not Found | ASM Technologies">
+  <meta property="og:description" content="Find your way back to ASM Technologies, view recent projects or get in touch about your website.">
+  <meta property="og:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <meta property="og:image:alt" content="ASM Technologies digital development studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Page Not Found | ASM Technologies">
+  <meta name="twitter:description" content="Find your way back to ASM Technologies, view recent projects or get in touch about your website.">
+  <meta name="twitter:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <link rel="icon" href="/assets/asm-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/asm.css">
+  <link rel="stylesheet" href="/business.css">
+  <script type="module" src="/asm.js"></script>
+  <script>document.documentElement.classList.add("has-js")</script>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased min-h-screen flex items-center justify-center">
-  <div class="text-center px-4">
-    <h1 class="text-8xl font-extrabold gradient-text mb-4">404</h1>
-    <p class="text-slate-400 mb-6">Page not found.</p>
-    <a href="index.html" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold transition">Go Home</a>
-  </div>
+<body class="business-page">
+  <a class="business-skip" href="#main-content">Skip to content</a>
+  <header class="asm-header">
+    <div class="shell header-frame">
+      <a class="asm-brand" href="/"><img src="/assets/asm-logo.svg" alt="" width="38" height="38"><span>ASM<span> Technologies</span></span></a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+      <nav class="asm-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/work.html">Work</a>
+        <a href="/services.html">Services</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+        <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Start a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content">
+<section class="page-hero">
+      <div class="shell business-intro business-intro-single"><p class="eyebrow">Page unavailable</p><h1>We couldn’t find that page.</h1><p class="business-lead">Continue to our portfolio, check our website packages or tell us what you’re looking for.</p>
+        <div class="actions"><a class="button button-primary" href="/">Go home</a><a class="button button-ghost" href="/work.html">View our work</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="asm-footer">
+    <div class="shell business-footer">
+      <p>© ASM Technologies</p>
+      <nav aria-label="Footer">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Project terms</a>
+        <a href="mailto:abhigyansingh7676@gmail.com">Email</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
+    </div>
+  </footer>
+
 </body>
 </html>

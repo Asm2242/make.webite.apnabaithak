@@ -1,210 +1,240 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Pricing — Make Websites</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
-  html { scroll-behavior: smooth; }
-  .gradient-text { background: linear-gradient(to right, #3b82f6, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent; }
-</style>
-<link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c18">
+  <title>Website Packages &amp; Pricing | ASM Technologies</title>
+  <meta name="description" content="Compare published ASM Technologies website packages from ₹2,999, configure add-ons and request a quote for your website or restaurant platform.">
+  <link rel="canonical" href="https://asm-technologies.vercel.app/pricing.html">
+  <meta property="og:url" content="https://asm-technologies.vercel.app/pricing.html">
 
-<meta name="description" content="Transparent pricing plans for your business website: Plus, Pro, Premium with customizable add-ons." />
-<meta name="keywords" content="website design, small business website, shop website India, affordable website" />
-<link rel="canonical" href="https://make-websites.apnabaithak.com/pricing.html" />
-<meta property="og:title" content="Pricing — Make Websites" />
-<meta property="og:description" content="Transparent pricing plans for your business website: Plus, Pro, Premium with customizable add-ons." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://make-websites.apnabaithak.com/pricing.html" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Pricing — Make Websites" />
-<meta name="twitter:description" content="Transparent pricing plans for your business website: Plus, Pro, Premium with customizable add-ons." />
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Website Packages &amp; Pricing | ASM Technologies">
+  <meta property="og:description" content="Compare published ASM Technologies website packages from ₹2,999, configure add-ons and request a quote for your website or restaurant platform.">
+  <meta property="og:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <meta property="og:image:alt" content="ASM Technologies digital development studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Website Packages &amp; Pricing | ASM Technologies">
+  <meta name="twitter:description" content="Compare published ASM Technologies website packages from ₹2,999, configure add-ons and request a quote for your website or restaurant platform.">
+  <meta name="twitter:image" content="https://asm-technologies.vercel.app/assets/asm-social.png">
+  <link rel="icon" href="/assets/asm-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/asm.css">
+  <link rel="stylesheet" href="/business.css">
+  <script type="module" src="/asm.js"></script>
+  <script>document.documentElement.classList.add("has-js")</script>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased">
-
-<header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-    <a href="index.html" class="text-2xl font-extrabold tracking-tight gradient-text">Make Websites</a>
-    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-      <a href="index.html" class="hover:text-white transition">Home</a>
-      <a href="pricing.html" class="hover:text-white transition">Pricing</a>
-      <a href="about.html" class="hover:text-white transition">About</a>
-      <a href="contact.html" class="hover:text-white transition">Contact</a>
-      <span id="userInfo" class="hidden text-xs text-emerald-400"></span>
-      <button id="authOpenBtn" class="px-4 py-2 rounded-full bg-slate-700 hover:bg-slate-600 text-white transition">Login</button>
-      <button id="logoutBtn" class="hidden px-4 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white transition">Logout</button>
-      <a href="tel:+917081548181" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">Call Now</a>
-    </nav>
-    <button id="menuBtn" class="md:hidden text-slate-300" aria-label="Menu">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-  </div>
-  <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 flex flex-col gap-2 text-slate-300">
-    <a href="index.html" class="py-2">Home</a>
-    <a href="pricing.html" class="py-2">Pricing</a>
-    <a href="about.html" class="py-2">About</a>
-    <a href="contact.html" class="py-2">Contact</a>
-    <button id="authOpenBtn" class="py-2 text-left text-blue-400">Login / Register</button>
-    <button class="auth-open-btn py-2 text-left text-blue-400">Login / Register</button>
-    <button class="logout-btn hidden py-2 text-left text-red-400">Logout</button>
-    <a href="tel:+917081548181" class="py-2 text-blue-400">Call Now</a>
-  </div>
-</header>
-
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-  <div class="text-center mb-14">
-    <h1 class="text-3xl md:text-4xl font-bold mb-3">Choose Your Plan</h1>
-    <p class="text-slate-400">Choose a plan. A valid referral code gives you ₹1,000 off your first website order.</p>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-
-    <div class="plan-card rounded-2xl bg-slate-800/60 border border-slate-700 p-7 flex flex-col" data-plan="Plus" data-base="2999">
-      <h3 class="text-xl font-bold mb-1">Plus</h3>
-      <p class="text-slate-400 text-sm mb-4">Perfect for small shops getting online.</p>
-      <div class="mb-6"><span class="text-4xl font-extrabold">₹2,999</span><span class="text-slate-400 text-sm"> / one-time</span></div>
-      <ul class="space-y-2 text-sm text-slate-300 mb-6">
-        <li>✓ 1-page responsive website</li>
-        <li>✓ WhatsApp chat button</li>
-        <li>✓ Basic SEO setup</li>
-        <li>✓ Delivery in 48 hours</li>
-      </ul>
-      <div class="addons space-y-3 mb-6 border-t border-slate-700 pt-4">
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="999" /> Add Fast Delivery Support — 24-hour delivery (+₹999)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="1499" /> Add Custom Logo Design (+₹1,499)</label>
-      </div>
-      <div class="mt-auto">
-        <div class="flex items-center justify-between mb-4"><span class="text-slate-400 text-sm">Total</span><span class="total text-2xl font-bold text-emerald-400">₹2,999</span></div>
-        <button class="order-btn w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Order Plus</button>
-      </div>
+<body class="business-page">
+  <a class="business-skip" href="#main-content">Skip to content</a>
+  <header class="asm-header">
+    <div class="shell header-frame">
+      <a class="asm-brand" href="/"><img src="/assets/asm-logo.svg" alt="" width="38" height="38"><span>ASM<span> Technologies</span></span></a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+      <nav class="asm-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/work.html">Work</a>
+        <a href="/services.html">Services</a>
+        <a href="/pricing.html" aria-current="page">Pricing</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+        <button class="button button-ghost" id="authOpenBtn" type="button">Sign in</button>
+        <button class="button button-ghost hidden" id="logoutBtn" type="button">Sign out</button>
+        <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Start a project</a>
+      </nav>
     </div>
-
-    <div class="plan-card rounded-2xl bg-slate-800 border-2 border-blue-500 p-7 flex flex-col relative shadow-xl shadow-blue-900/30 scale-[1.02]" data-plan="Pro" data-base="5999">
-      <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 text-xs font-bold">Most Popular</span>
-      <h3 class="text-xl font-bold mb-1">Pro</h3>
-      <p class="text-slate-400 text-sm mb-4">Best for growing businesses.</p>
-      <div class="mb-6"><span class="text-4xl font-extrabold">₹5,999</span><span class="text-slate-400 text-sm"> / one-time</span></div>
-      <ul class="space-y-2 text-sm text-slate-300 mb-6">
-        <li>✓ 5-page website</li>
-        <li>✓ Contact & inquiry form</li>
-        <li>✓ Google Maps integration</li>
-        <li>✓ Delivery in 2-3 days</li>
-        <li>✓ 24-hour priority support</li>
-      </ul>
-      <div class="addons space-y-3 mb-6 border-t border-slate-700 pt-4">
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="999" /> Add Fast Delivery Support — 48-hour delivery (+₹999)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="1499" /> Add Custom Logo Design (+₹1,499)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="1999" /> Add SEO Boost Package (+₹1,999)</label>
+  </header>
+  <main id="main-content">
+<section class="page-hero">
+      <div class="shell business-intro">
+        <div>
+          <p class="eyebrow">Website packages</p>
+          <h1>Start with a scope that fits.</h1>
+          <p class="business-lead">Compare published packages, choose optional add-ons and see the total before sending your order request.</p>
+          <div class="actions"><a class="button button-primary" href="#packages" data-asm-track="compare-packages">Compare packages</a><a class="button button-ghost" href="/contact.html?intent=quote#enquiry" data-asm-track="custom-quote">Request a custom quote</a></div>
+        </div>
+        <div class="scope-card">
+          <p class="eyebrow">How pricing works</p>
+          <dl>
+            <div><dt>Base prices</dt><dd>One-time project fees in INR</dd></div>
+            <div><dt>Add-ons</dt><dd>Optional and reflected in your total</dd></div>
+            <div><dt>Custom work</dt><dd>Scope and delivery agreed in writing</dd></div>
+          </dl>
+        </div>
       </div>
-      <div class="mt-auto">
-        <div class="flex items-center justify-between mb-4"><span class="text-slate-400 text-sm">Total</span><span class="total text-2xl font-bold text-emerald-400">₹5,999</span></div>
-        <button class="order-btn w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold shadow-lg hover:scale-105 transition">Order Pro</button>
+    </section>
+    <section id="packages" class="shell section business-section" aria-labelledby="plan-title">
+      <div class="business-section-intro"><p class="eyebrow">Standard plans</p><h2 id="plan-title">Choose your starting point</h2><p>Delivery estimates start once project scope and content are ready. We'll confirm timing before work begins.</p></div>
+      <div class="plan-grid">
+        <article class="plan-card" data-plan="Plus" data-base="2999" data-reveal>
+          <h3>Plus</h3>
+          <p class="plan-summary">A one-page launch for shops and small businesses.</p>
+          <p class="plan-price"><strong>₹2,999</strong> <span>one-time base price</span></p>
+          <ul class="plan-features">
+            <li>One responsive page</li>
+            <li>WhatsApp chat button</li>
+            <li>Basic SEO setup</li>
+            <li>Estimated delivery in 48 hours</li>
+          </ul>
+          <fieldset class="plan-addons">
+            <legend>Optional add-ons</legend>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="999"> <span>Fast delivery, estimated 24 hours (+₹999)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="1499"> <span>Custom logo design (+₹1,499)</span></label>
+          </fieldset>
+          <div class="plan-checkout">
+            <p>Selected total <output class="total" aria-live="polite">₹2,999</output></p>
+            <button type="button" class="button button-ghost order-btn" data-asm-track="request-plus">Request Plus</button>
+          </div>
+        </article>
+        <article class="plan-card plan-featured" data-plan="Pro" data-base="5999" data-reveal>
+          <h3>Pro</h3>
+          <p class="plan-summary">A multi-page website for service businesses and teams.</p>
+          <p class="plan-price"><strong>₹5,999</strong> <span>one-time base price</span></p>
+          <ul class="plan-features">
+            <li>Five pages</li>
+            <li>Contact and enquiry form</li>
+            <li>Google Maps integration</li>
+            <li>Estimated delivery in 2–3 days</li>
+            <li>24-hour priority support</li>
+          </ul>
+          <fieldset class="plan-addons">
+            <legend>Optional add-ons</legend>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="999"> <span>Fast delivery, estimated 48 hours (+₹999)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="1499"> <span>Custom logo design (+₹1,499)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="1999"> <span>SEO boost package (+₹1,999)</span></label>
+          </fieldset>
+          <div class="plan-checkout">
+            <p>Selected total <output class="total" aria-live="polite">₹5,999</output></p>
+            <button type="button" class="button button-primary order-btn" data-asm-track="request-pro">Request Pro</button>
+          </div>
+        </article>
+        <article class="plan-card" data-plan="Premium" data-base="9999" data-reveal>
+          <h3>Premium</h3>
+          <p class="plan-summary">An e-commerce-ready site for a growing catalogue or brand.</p>
+          <p class="plan-price"><strong>₹9,999</strong> <span>one-time base price</span></p>
+          <ul class="plan-features">
+            <li>Unlimited pages</li>
+            <li>E-commerce-ready setup</li>
+            <li>Custom domain setup</li>
+            <li>Estimated delivery in 6–7 days</li>
+            <li>First year of hosting included</li>
+          </ul>
+          <fieldset class="plan-addons">
+            <legend>Optional add-ons</legend>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="999"> <span>Fast delivery, estimated 2–3 days (+₹999)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="1499"> <span>Custom logo design (+₹1,499)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="1999"> <span>SEO boost package (+₹1,999)</span></label>
+            <label class="addon-option"><input type="checkbox" class="addon" data-price="2499"> <span>WhatsApp store integration (+₹2,499)</span></label>
+          </fieldset>
+          <div class="plan-checkout">
+            <p>Selected total <output class="total" aria-live="polite">₹9,999</output></p>
+            <button type="button" class="button button-ghost order-btn" data-asm-track="request-premium">Request Premium</button>
+          </div>
+        </article>
       </div>
+      <noscript><p>To request an order or use a referral code, enable JavaScript or <a href="/contact.html?intent=quote#enquiry">contact us for a quote</a>.</p></noscript>
+    </section>
+    <section class="shell section business-section" id="compare" aria-labelledby="compare-title">
+      <div class="business-section-intro"><p class="eyebrow">Scope comparison</p><h2 id="compare-title">What each package covers</h2></div>
+      <dl class="comparison">
+        <div><dt>Pages and storefront</dt><dd><p><strong>Plus</strong><span>One responsive page.</span></p><p><strong>Pro</strong><span>Five pages with an enquiry form and Maps integration.</span></p><p><strong>Premium</strong><span>Unlimited pages with an e-commerce-ready setup.</span></p></dd></div>
+        <div><dt>Hosting and domain</dt><dd><p><strong>Plus</strong><span>Hosting can be quoted separately.</span></p><p><strong>Pro</strong><span>Hosting can be quoted separately.</span></p><p><strong>Premium</strong><span>First year of hosting and custom domain setup included.</span></p></dd></div>
+        <div><dt>Estimated delivery</dt><dd><p><strong>Plus</strong><span>48 hours. Optional 24-hour delivery.</span></p><p><strong>Pro</strong><span>2–3 days. Optional 48-hour delivery.</span></p><p><strong>Premium</strong><span>6–7 days. Optional 2–3-day delivery.</span></p></dd></div>
+      </dl>
+      <p class="business-note">Ask us to itemise domain registration, renewals, third-party service costs and any ongoing support in your quote. Maintenance scope and billing can be discussed with your project requirements.</p>
+    </section>
+    <section class="shell section business-section" id="apna-baithak" aria-labelledby="restaurant-title">
+      <article class="plan-card restaurant-plan" data-plan="Apna Baithak Restaurant Platform" data-base="50000" data-fixed-price="true" data-reveal>
+        <div><p class="eyebrow">Restaurant ordering</p><h2 id="restaurant-title">Apna Baithak Restaurant Platform</h2><p>Launch branded restaurant ordering with customer, restaurant staff and rider workflows.</p>
+          <ul class="plan-features">
+            <li>Customer menu, cart, checkout, coupons and reviews</li>
+            <li>Restaurant dashboard for menu updates and dispatch</li>
+            <li>Rider workspace and live delivery tracking</li>
+          </ul>
+          <a class="text-link" href="/studio/apna-baithak-demo.html">Try the guided platform demo</a>
+          <a class="text-link" href="https://apnabaithak.com/">See Apna Baithak live</a>
+        </div>
+        <div class="plan-checkout">
+          <p>One-time base price <output class="total">₹50,000</output></p>
+          <button type="button" class="button button-primary order-btn" data-asm-track="request-restaurant-platform">Request restaurant platform</button>
+        </div>
+      </article>
+    </section>
+    <section class="shell section business-section" id="referral" aria-labelledby="referral-title">
+      <div class="business-pair">
+        <article class="business-panel">
+          <p class="eyebrow">Referrals</p><h2 id="referral-title">Share your referral link</h2>
+          <p>A valid referral code gives your friend ₹1,000 off their first website order. Enter it when requesting a package to check eligibility.</p>
+          <div class="input-actions"><label for="refCode">Your referral code</label><input id="refCode" readonly placeholder="Sign in for your code"><button id="copyRef" class="button button-ghost" type="button" disabled>Copy referral link</button></div>
+          <button id="refSignIn" class="auth-open-btn button button-ghost" type="button">Sign in for your link</button>
+          <p id="referralStatus" role="status"></p>
+        </article>
+        <article class="business-panel custom-panel">
+          <p class="eyebrow">Custom projects</p><h2>Need a different scope?</h2>
+          <p>Request a written estimate for a web application, dashboard, integration or redesign. We can also discuss ongoing maintenance.</p>
+          <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Get a free quote</a>
+          <a class="text-link" href="/contact.html?intent=consultation#enquiry">Book a free consultation</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="asm-footer">
+    <div class="shell business-footer">
+      <p>© ASM Technologies</p>
+      <nav aria-label="Footer">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Project terms</a>
+        <a href="mailto:abhigyansingh7676@gmail.com">Email</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
     </div>
-
-    <div class="plan-card rounded-2xl bg-slate-800/60 border border-slate-700 p-7 flex flex-col" data-plan="Premium" data-base="9999">
-      <h3 class="text-xl font-bold mb-1">Premium</h3>
-      <p class="text-slate-400 text-sm mb-4">Full-featured store & brand.</p>
-      <div class="mb-6"><span class="text-4xl font-extrabold">₹9,999</span><span class="text-slate-400 text-sm"> / one-time</span></div>
-      <ul class="space-y-2 text-sm text-slate-300 mb-6">
-        <li>✓ Unlimited pages</li>
-        <li>✓ E-commerce ready</li>
-        <li>✓ Custom domain setup</li>
-        <li>✓ Delivery in 6-7 days</li>
-        <li>✓ 1-year free hosting</li>
-      </ul>
-      <div class="addons space-y-3 mb-6 border-t border-slate-700 pt-4">
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="999" /> Add Fast Delivery Support — 2-3 day delivery (+₹999)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="1499" /> Add Custom Logo Design (+₹1,499)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="1999" /> Add SEO Boost Package (+₹1,999)</label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" class="addon" data-price="2499" /> Add WhatsApp Store Integration (+₹2,499)</label>
-      </div>
-      <div class="mt-auto">
-        <div class="flex items-center justify-between mb-4"><span class="text-slate-400 text-sm">Total</span><span class="total text-2xl font-bold text-emerald-400">₹9,999</span></div>
-        <button class="order-btn w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Order Premium</button>
-      </div>
+  </footer>
+<div id="orderModal" class="business-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <div class="business-dialog">
+      <div class="dialog-heading"><h2 id="order-title">Request your package</h2><button type="button" class="button button-ghost dialog-close" id="orderModalClose" aria-label="Close order request">Close</button></div>
+      <p class="dialog-note">We'll use your details to respond to this order request and confirm the scope.</p>
+      <p id="userInfo" class="hidden dialog-note"></p>
+      <form id="orderDetailsForm" class="business-form">
+        <label>Full name<input required name="name" autocomplete="name" maxlength="100"></label>
+        <label>Indian mobile number<input required name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="+91"></label>
+        <div class="input-actions"><label for="couponInput">Coupon or referral code</label><input name="coupon" id="couponInput" type="text" maxlength="40"><button type="button" id="applyCouponBtn" class="button button-ghost">Apply</button></div>
+        <p id="couponStatus" role="status"></p>
+        <div class="dialog-total"><p id="discountDisplay">Discount: ₹0</p><p id="orderTotalDisplay">Total: ₹0</p></div>
+        <label class="consent-option"><input type="checkbox" name="consent" required><span>I agree to be contacted about this order request. <a href="/privacy.html">Read the privacy notice</a>.</span></label>
+        <button type="submit" class="button button-primary">Submit order request</button>
+      </form>
     </div>
+  </div>
 
-    <div id="apna-baithak" class="plan-card rounded-2xl bg-slate-800 border-2 border-emerald-500 p-7 flex flex-col md:col-span-3 scroll-mt-24" data-plan="Apna Baithak Restaurant Platform" data-base="50000" data-fixed-price="true">
-      <h3 class="text-2xl font-bold mb-2">Apna Baithak Restaurant Platform</h3>
-      <p class="text-slate-300 mb-4">An ordering website like Apna Baithak for your own restaurant and branding.</p>
-      <ul class="space-y-2 text-sm text-slate-300 mb-5">
-        <li>Customer menu, cart, checkout, coupons and reviews</li>
-        <li>Restaurant dashboard for menu updates and dispatch</li>
-        <li>Rider workspace and live delivery tracking</li>
-      </ul>
-      <div class="flex flex-wrap items-center gap-4">
-        <span class="total text-3xl font-extrabold text-emerald-400">₹50,000</span>
-        <button type="button" class="order-btn px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold">Order restaurant platform</button>
-        <a href="https://apnabaithak.com" class="text-emerald-300 underline">See Apna Baithak live</a>
+  <div id="authModal" class="business-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="business-dialog">
+      <div class="dialog-heading"><h2 id="auth-title">Your account</h2><button type="button" class="button button-ghost dialog-close" id="authClose" aria-label="Close sign-in">Close</button></div>
+      <div class="dialog-tabs" aria-label="Account options">
+        <button id="loginTab" class="button button-ghost bg-blue-600" type="button" aria-controls="loginForm">Sign in</button>
+        <button id="registerTab" class="button button-ghost" type="button" aria-controls="registerForm">Register</button>
       </div>
+      <form id="loginForm" class="business-form">
+        <label>Email<input required name="email" type="email" autocomplete="email"></label>
+        <label>Password<input required name="password" type="password" autocomplete="current-password"></label>
+        <button type="submit" class="button button-primary">Sign in</button>
+      </form>
+      <form id="registerForm" class="business-form hidden">
+        <label>Full name<input required name="name" autocomplete="name" maxlength="100"></label>
+        <label>Email<input required name="email" type="email" autocomplete="email"></label>
+        <label>Mobile number<input required name="phone" type="tel" autocomplete="tel" maxlength="20"></label>
+        <label>Password<input required name="password" type="password" autocomplete="new-password"></label>
+        <button type="submit" class="button button-primary">Create an account</button>
+      </form>
+      <button id="skipLoginBtn" type="button" class="button button-ghost">Continue as guest</button>
     </div>
-
   </div>
-</section>
 
-<footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-  © 2026 Make Websites · make-websites.apnabaithak.com · <a href="admin.html" class="text-slate-600 hover:text-slate-400">Admin</a>
-</footer>
-
-<!-- ORDER DETAILS MODAL -->
-<div id="orderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <h3 class="text-xl font-bold mb-4 text-center">Enter Your Details</h3>
-    <div id="userInfo" class="hidden text-sm text-emerald-400 mb-3 text-center"></div>
-    <form id="orderDetailsForm" class="space-y-4">
-      <input required name="name" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="phone" type="tel" placeholder="Phone Number" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <div class="flex gap-2">
-        <input name="coupon" id="couponInput" type="text" placeholder="Coupon / Referral code" class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-        <button type="button" id="applyCouponBtn" class="px-4 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white transition">Apply</button>
-      </div>
-      <p id="couponStatus" class="text-sm text-slate-300" role="status"></p>
-      <p id="discountDisplay" class="text-sm text-emerald-400">Discount: ₹0</p>
-      <p id="orderTotalDisplay" class="text-lg font-bold">Total: ₹0</p>
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition">Confirm Order</button>
-      <button type="button" id="skipOrderLogin" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Skip Login (Guest)</button>
-      <button type="button" id="orderModalClose" class="w-full py-3 rounded-xl bg-slate-600 hover:bg-slate-500 text-white font-semibold transition">Cancel</button>
-    </form>
-  </div>
-</div>
-
-
-<!-- AUTH MODAL -->
-<div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="flex gap-2 mb-4">
-      <button id="loginTab" class="flex-1 py-2 rounded-lg bg-blue-600 text-white font-semibold">Login</button>
-      <button id="registerTab" class="flex-1 py-2 rounded-lg bg-slate-700 text-white font-semibold">Register</button>
+  <div id="popup" class="business-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="order-saved">
+    <div class="business-dialog">
+      <h2 id="order-saved">Order request received</h2>
+      <p id="popupMsg"></p>
+      <button id="popupClose" class="button button-primary" type="button">Close</button>
     </div>
-    <form id="loginForm" class="space-y-3">
-      <input required name="email" type="email" placeholder="Email" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="password" type="password" placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition">Login</button>
-    </form>
-    <form id="registerForm" class="space-y-3 hidden">
-      <input required name="name" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="email" type="email" placeholder="Email" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="phone" type="tel" placeholder="Phone" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <input required name="password" type="password" placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-blue-500 focus:outline-none text-white" />
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold transition">Register</button>
-    </form>
-    <button id="skipLoginBtn" class="w-full mt-3 py-2 text-slate-400 text-sm hover:text-white">Continue as Guest</button>
-    <button id="authClose" class="w-full mt-2 py-2 text-slate-400 text-sm hover:text-white">Close</button>
   </div>
-</div>
-
-<div id="popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-8 shadow-2xl">
-    <div class="text-center mb-4"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-3xl">✅</div></div>
-    <h3 class="text-2xl font-bold text-center mb-2">Request Received!</h3>
-    <p id="popupMsg" class="text-slate-300 text-center mb-6"></p>
-    <button id="popupClose" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">Close</button>
-  </div>
-</div>
-
-<script src="js/main.js"></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/pricing-access.js" defer></script>
 </body>
 </html>

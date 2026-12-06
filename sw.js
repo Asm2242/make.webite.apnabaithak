@@ -1,5 +1,5 @@
-const CACHE = 'make-websites-v2';
-const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js', '/studio/index.html', '/studio/studio.js', '/studio/studio.css'];
+const CACHE = 'asm-technologies-v3';
+const ASSETS = ['/', '/index.html', '/pricing.html', '/about.html', '/contact.html', '/js/main.js', '/asm.css', '/asm.js', '/assets/asm-logo.svg', '/assets/manrope.woff2', '/services.html', '/work.html', '/studio/index.html', '/studio/studio.js', '/studio/studio.css'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -12,7 +12,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith('make-websites-') && key !== CACHE) await caches.delete(key);
+      if ((key.startsWith('make-websites-') || key.startsWith('asm-technologies-')) && key !== CACHE) await caches.delete(key);
     }
     await self.clients.claim();
   })());

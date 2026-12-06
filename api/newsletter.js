@@ -9,8 +9,10 @@ export default async function handler(req, res) {
   await initDb(sql);
 
   if (req.method === 'POST') {
-    const email = (req.body && req.body.email) || '';
-    if (!email) return res.status(400).json({ ok: false, msg: 'email required' });
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
+      return res.status(400).json({ ok: false, msg: 'Enter a valid email address.' });
+    }
     await sql`INSERT INTO newsletter (email) VALUES (${email}) ON CONFLICT (email) DO NOTHING`;
     return res.status(200).json({ ok: true });
   }
