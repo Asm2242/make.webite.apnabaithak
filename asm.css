@@ -230,3 +230,37 @@ button:disabled { opacity: .5; cursor: default; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal[data-reveal-pending] { opacity: 1; transform: none; }
 }
+
+.asm-intro { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .asm-intro {
+    display: grid; position: fixed; inset: 0; z-index: 30; place-items: center; pointer-events: none;
+    background: radial-gradient(ellipse at center, #221a53 0%, #0c0a24 56%, #080914 100%);
+    animation: asm-intro-exit 1.4s both;
+  }
+  .asm-intro-mark {
+    position: relative; isolation: isolate; width: clamp(8.5rem, 24vw, 13rem);
+    animation: asm-intro-mark .88s cubic-bezier(.18, .8, .24, 1) both;
+  }
+  .asm-intro-mark img { width: 100%; height: auto; border-radius: 50%; }
+  .asm-intro-mark::before, .asm-intro-mark::after {
+    content: ""; position: absolute; z-index: -1; inset: -11%; border: 1px solid #98b6ffb0;
+    border-radius: 50%; box-shadow: 0 0 25px #8068ff77;
+    animation: asm-intro-ring 1.1s ease-out both;
+  }
+  .asm-intro-mark::after { animation-delay: .12s; }
+  .asm-intro:focus-within, body:has(a:focus-visible, button:focus-visible) .asm-intro { display: none; }
+}
+@keyframes asm-intro-exit {
+  0%, 63% { opacity: 1; visibility: visible; }
+  99% { opacity: 0; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes asm-intro-mark {
+  from { opacity: 0; transform: scale(.76); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes asm-intro-ring {
+  from { transform: scale(.9); opacity: .85; }
+  to { transform: scale(1.34); opacity: 0; }
+}
