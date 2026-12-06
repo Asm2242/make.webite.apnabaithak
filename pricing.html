@@ -211,6 +211,11 @@
         <button id="loginTab" class="button button-ghost bg-blue-600" type="button" aria-controls="loginForm">Sign in</button>
         <button id="registerTab" class="button button-ghost" type="button" aria-controls="registerForm">Register</button>
       </div>
+      <div class="google-signin">
+        <button class="button button-ghost" id="loadGoogleSignIn" type="button">Continue with Google</button>
+        <div id="googleSignInButton"></div>
+        <p id="googleSignInStatus" role="status"></p>
+      </div>
       <form id="loginForm" class="business-form">
         <label>Email<input required name="email" type="email" autocomplete="email"></label>
         <label>Password<input required name="password" type="password" autocomplete="current-password"></label>

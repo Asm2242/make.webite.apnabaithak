@@ -116,7 +116,7 @@
     </section>
 
     <section class="section shell accounts" aria-label="Referral and newsletter">
-      <div class="account-panel"><p class="eyebrow">Referrals</p><h2>Share your referral link</h2><p>Your friend gets ₹1,000 off their first eligible website order.</p><p id="userInfo" class="hidden account-status"></p><div class="inline-form"><input id="refCode" aria-label="Referral code" readonly placeholder="Sign in for your code"><button id="copyRef" class="button button-ghost" type="button" disabled>Copy link</button></div><button id="refSignIn" class="auth-open-btn text-button" type="button">Sign in to get your link</button><p id="referralStatus" role="status"></p></div>
+      <div class="account-panel"><p class="eyebrow">Referrals</p><h2>Share your referral link</h2><p>Your friend gets ₹1,000 off their first eligible website order.</p><p id="userInfo" class="hidden account-status"></p><button id="connectGoogle" class="text-button hidden" type="button">Connect Google</button><div class="inline-form"><input id="refCode" aria-label="Referral code" readonly placeholder="Sign in for your code"><button id="copyRef" class="button button-ghost" type="button" disabled>Copy link</button></div><button id="refSignIn" class="auth-open-btn text-button" type="button">Sign in to get your link</button><p id="referralStatus" role="status"></p></div>
       <div class="account-panel"><p class="eyebrow">Newsletter</p><h2>Get updates from ASM</h2><form id="newsletterForm" class="inline-form"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Email address" required><button class="button button-ghost" type="submit">Subscribe</button></form><p id="newsletter-status" role="status"></p></div>
     </section>
   </main>
@@ -128,6 +128,11 @@
   <div id="authModal" class="legacy-modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="auth-card"><button class="modal-close" id="authClose" type="button" aria-label="Close sign-in">×</button><h2 id="auth-title">Your ASM account</h2>
       <div class="auth-tabs"><button class="button button-ghost bg-blue-600" id="loginTab" type="button">Sign in</button><button class="button button-ghost" id="registerTab" type="button">Create account</button></div>
+      <div class="google-signin">
+        <button class="button button-ghost" id="loadGoogleSignIn" type="button">Continue with Google</button>
+        <div id="googleSignInButton"></div>
+        <p id="googleSignInStatus" role="status"></p>
+      </div>
       <form id="loginForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button button-primary" type="submit">Sign in</button></form>
       <form id="registerForm" class="hidden"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="button button-primary" type="submit">Create account</button></form>
     </div>

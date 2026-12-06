@@ -264,3 +264,7 @@ button:disabled { opacity: .5; cursor: default; }
   from { transform: scale(.9); opacity: .85; }
   to { transform: scale(1.34); opacity: 0; }
 }
+
+.google-signin { margin-block: .65rem; }
+.google-signin [role="status"] { margin: .3rem 0; color: var(--muted); font-size: .88rem; }
+.google-signin [role="status"]:empty { display: none; }

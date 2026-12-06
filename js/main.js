@@ -80,6 +80,57 @@
   if (authClose) authClose.addEventListener('click', closeAuth);
   if (authModal) authModal.addEventListener('click', e => { if (e.target.id === 'authModal') closeAuth(); });
 
+  const googleTrigger = document.getElementById('loadGoogleSignIn');
+  const googleButton = document.getElementById('googleSignInButton');
+  const googleStatus = document.getElementById('googleSignInStatus');
+  const connectGoogle = document.getElementById('connectGoogle');
+  let googleScript;
+  function loadGoogleScript() {
+    if (window.google?.accounts?.id) return Promise.resolve();
+    googleScript ??= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => { googleScript = null; script.remove(); reject(new Error('Google Sign-In could not load.')); };
+      document.head.append(script);
+    });
+    return googleScript;
+  }
+  async function showGoogle() {
+    googleTrigger.disabled = true;
+    googleStatus.textContent = 'Loading Google Sign-In…';
+    try {
+      const [config] = await Promise.all([api('/api/users', {
+        method: 'POST', body: JSON.stringify({ action: 'google-start' }),
+      }), loadGoogleScript()]);
+      window.google.accounts.id.initialize({
+        client_id: config.clientId, nonce: config.nonce, ux_mode: 'popup',
+        callback: async ({ credential }) => {
+          googleStatus.textContent = 'Verifying your Google account…';
+          const result = await accountAction({ action: 'google', credential });
+          if (result.ok) { closeAuth(); updateAuthUI(); }
+          else {
+            googleStatus.textContent = result.msg;
+            googleButton.replaceChildren();
+            googleTrigger.classList.remove('hidden');
+          }
+        },
+      });
+      googleButton.replaceChildren();
+      window.google.accounts.id.renderButton(googleButton, { theme: 'outline', text: 'continue_with', size: 'large' });
+      googleStatus.textContent = '';
+      googleTrigger.classList.add('hidden');
+      googleButton.querySelector('iframe')?.focus();
+    } catch (error) {
+      googleStatus.textContent = error.message || 'Google Sign-In is temporarily unavailable.';
+    } finally {
+      googleTrigger.disabled = false;
+    }
+  }
+  googleTrigger?.addEventListener('click', showGoogle);
+  connectGoogle?.addEventListener('click', () => { openAuth(); showGoogle(); });
+
   const loginTab = document.getElementById('loginTab');
   const registerTab = document.getElementById('registerTab');
   const loginForm = document.getElementById('loginForm');
@@ -125,6 +176,7 @@
 
   function updateAuthUI() {
     const u = currentUser();
+    connectGoogle?.classList.toggle('hidden', !u);
     const codeField = document.getElementById('refCode');
     const copyButton = document.getElementById('copyRef');
     if (codeField) codeField.value = u?.referralCode || '';

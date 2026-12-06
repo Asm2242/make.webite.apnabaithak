@@ -1,3 +1,4 @@
+import { OAuth2Client } from 'google-auth-library';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { requireAdmin } from './_admin.js';
 import { getSql, initDb } from './_db.js';
@@ -45,6 +46,59 @@ async function userById(sql, id) {
   const [row] = await sql`SELECT id,name,email,phone,referral_code,credits,orders
     FROM users WHERE id = ${id}`;
   return row ? customerProfile(row) : null;
+}
+
+const googleClientId = '798376145681-q8pjqll2osee73akc8h7lmhboa9hi02e.apps.googleusercontent.com';
+const google = new OAuth2Client(googleClientId);
+const googleNonceCookie = '__Host-asm_google_nonce';
+
+async function googleLogin(sqlClient, init, req, res, credential) {
+  const nonce = (req.headers.cookie || '').split(';').map(value => value.trim())
+    .find(value => value.startsWith(googleNonceCookie + '='))?.slice(googleNonceCookie.length + 1);
+  if (!nonce || typeof credential !== 'string' || credential.length > 8192) {
+    return fail(res, 400, 'Reopen Google Sign-In and try again.');
+  }
+  let profile;
+  try {
+    profile = (await google.verifyIdToken({ idToken: credential, audience: googleClientId })).getPayload();
+  } catch {
+    return fail(res, 401, 'Google could not verify this login.');
+  }
+  if (!profile?.email_verified || !EMAIL.test(profile.email || '') || !profile.sub ||
+      !equalSecrets(profile.nonce, nonce)) return fail(res, 401, 'Google could not verify this login.');
+
+  const sql = sqlClient();
+  await init(sql);
+  await initCustomerAuth(sql);
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_subject TEXT`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS users_google_subject_unique ON users (google_subject)`;
+  const [linked] = await sql`SELECT id,name,email,phone,referral_code,credits,orders
+    FROM users WHERE google_subject = ${profile.sub}`;
+  let row = linked;
+  if (!row) {
+    const email = profile.email.toLowerCase();
+    const existing = await sql`SELECT id FROM users WHERE LOWER(email) = ${email} LIMIT 2`;
+    if (existing.length) {
+      const activeId = await activeCustomerId(sql, req);
+      if (existing.length !== 1 || activeId !== existing[0].id) {
+        return fail(res, 409, 'Sign in with your ASM password first, then connect Google.');
+      }
+      [row] = await sql`UPDATE users SET google_subject = ${profile.sub}
+        WHERE id = ${activeId} AND google_subject IS NULL
+        RETURNING id,name,email,phone,referral_code,credits,orders`;
+    } else {
+      const name = String(profile.name || email.split('@')[0]).slice(0, 100);
+      const code = 'REF-' + randomBytes(8).toString('hex').toUpperCase();
+      [row] = await sql`INSERT INTO users (id,name,email,google_subject,referral_code,credits,orders)
+        VALUES (${randomUUID()},${name},${email},${profile.sub},${code},0,0)
+        ON CONFLICT DO NOTHING RETURNING id,name,email,phone,referral_code,credits,orders`;
+    }
+  }
+  if (!row) return fail(res, 409, 'Account changed. Open Google Sign-In again.');
+  await openCustomerSession(sql, req, res, row.id);
+  const session = res.getHeader('Set-Cookie');
+  res.setHeader('Set-Cookie', [...(Array.isArray(session) ? session : [session]), googleNonceCookie + '=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0']);
+  return res.status(200).json({ ok: true, user: customerProfile(row) });
 }
 
 async function register(sql, req, res, body, email) {
@@ -136,6 +190,13 @@ export function makeUsersHandler({ sqlClient = getSql, init = initDb } = {}) {
       }
       if (!allowedOrigin(req)) return fail(res, 403, 'Use the account form on this site.');
       const body = req.body && !Array.isArray(req.body) && typeof req.body === 'object' ? req.body : {};
+      if (body.action === 'google-start' || body.action === 'google') {
+        if (!allowAttempt(req, 'google')) return fail(res, 429, 'Too many attempts. Try again later.');
+        if (body.action === 'google') return await googleLogin(sqlClient, init, req, res, body.credential);
+        const nonce = randomBytes(24).toString('hex');
+        res.setHeader('Set-Cookie', googleNonceCookie + '=' + nonce + '; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=300');
+        return res.status(200).json({ ok: true, clientId: googleClientId, nonce });
+      }
       if (body.action === 'logout') {
         const sql = customerToken(req) ? sqlClient() : null;
         if (sql) {
