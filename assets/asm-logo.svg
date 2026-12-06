@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs><linearGradient id="finish" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8af4ef"/><stop offset="1" stop-color="#a99dff"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="17" fill="#101427" stroke="#343a58" stroke-width="2"/>
-  <path d="M13 45 28 16h4L47 45h-8l-3-7H24l-4 7Zm14-13h6l-3-7Z" fill="url(#finish)"/>
-  <path d="M40 19h10v6h-7z" fill="#91f5ed"/>
-  <circle cx="48" cy="44" r="3" fill="#a99dff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#241d4b"/><stop offset=".62" stop-color="#0b1230"/><stop offset="1" stop-color="#132b54"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d0bbff"/><stop offset=".56" stop-color="#5456b3"/><stop offset="1" stop-color="#50bcff"/></linearGradient>
+    <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="18" y1="58" x2="56" y2="20"><stop stop-color="#8f66ff"/><stop offset=".53" stop-color="#c4b5ff"/><stop offset="1" stop-color="#ecedff"/></linearGradient>
+    <linearGradient id="orbit" gradientUnits="userSpaceOnUse" x1="43" y1="58" x2="69" y2="30"><stop stop-color="#5774ff"/><stop offset="1" stop-color="#69d6ff"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="76" height="76" rx="21" fill="url(#case)" stroke="url(#edge)" stroke-width="1.6"/>
+  <path d="M14 58 32.5 24.7Q35 20 40.5 20h3.3L64 58H52.4l-4.2-8H29.9l-4.1 8zm20-16.5h9.9L39 31.9z" fill="url(#ribbon)" fill-rule="evenodd"/>
+  <path d="m51 36 6.6-12h10.2L56 45zM33.5 55.2l2.1-4.2h10.2l-4.9 9H30.8z" fill="url(#orbit)"/>
+  <path d="M22 67h14m21-54h3" fill="none" stroke="#adbaff" stroke-opacity=".65" stroke-linecap="round"/>
 </svg>

@@ -1,11 +1,28 @@
 const canvas = document.querySelector("#hero-canvas");
 const visual = document.querySelector("[data-hero-visual]");
 const hero = visual?.closest(".home-hero");
-const context = canvas?.getContext("2d", { alpha: true });
+const canDraw = canvas && "ResizeObserver" in window;
+const context = canDraw ? canvas.getContext("2d", { alpha: true }) : null;
 
-if (hero && visual && context && "ResizeObserver" in window) {
+if (hero && visual) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const motionControl = visual.querySelector(".motion-toggle");
+  const picker = hero.querySelector(".scene-picker");
+  const motionControl = picker.querySelector(".motion-toggle");
+  const sceneKey = "asm-hero-scene";
+  const motionKey = "asm-hero-paused";
+  function preference(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch { /* The controls also work without persistent storage. */ }
+    return null;
+  }
+  const savedScene = preference(sceneKey);
+  if (["aurora", "orbit", "grid"].includes(savedScene)) {
+    hero.dataset.scene = savedScene;
+    picker.querySelector(`input[value="${savedScene}"]`).checked = true;
+  }
+  picker.hidden = false;
   const lowPower = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 5) ||
     matchMedia("(max-width: 44rem)").matches;
@@ -22,7 +39,7 @@ if (hero && visual && context && "ResizeObserver" in window) {
   let lastFrame = 0;
   let angle = .32;
   let visible = true;
-  let paused = false;
+  let paused = preference(motionKey) === "true";
   let ready = false;
 
   for (let index = 0; index < count; index++) {
@@ -47,7 +64,7 @@ if (hero && visual && context && "ResizeObserver" in window) {
   }
 
   function render() {
-    if (!canvasWidth || !canvasHeight || motion.matches) return;
+    if (!context || hero.dataset.scene !== "orbit" || !canvasWidth || !canvasHeight || motion.matches) return;
     const cx = canvasWidth / 2;
     const cy = canvasHeight / 2;
     const size = Math.min(cx, cy) * .73;
@@ -116,7 +133,7 @@ if (hero && visual && context && "ResizeObserver" in window) {
 
   function tick(time) {
     frameId = 0;
-    if (paused || !visible || document.hidden || motion.matches) return;
+    if (paused || !visible || document.hidden || motion.matches || hero.dataset.scene !== "orbit") return;
     if (time - lastFrame >= (lowPower ? 42 : 24)) {
       const elapsed = lastFrame ? Math.min(time - lastFrame, 52) : 16;
       lastFrame = time;
@@ -129,9 +146,8 @@ if (hero && visual && context && "ResizeObserver" in window) {
   }
 
   function syncAnimation() {
-    hero.classList.toggle("motion-off", paused || motion.matches);
+    hero.classList.toggle("motion-off", paused || motion.matches || !visible || document.hidden);
     motionControl.hidden = motion.matches;
-    motionControl.setAttribute("aria-pressed", String(paused));
     motionControl.textContent = paused ? "Resume animation" : "Pause animation";
     if (motion.matches) {
       visual.classList.remove("canvas-ready");
@@ -142,10 +158,12 @@ if (hero && visual && context && "ResizeObserver" in window) {
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     lastFrame = 0;
-    if (!paused && visible && !document.hidden && !motion.matches) frameId = requestAnimationFrame(tick);
+    if (context && hero.dataset.scene === "orbit" && !paused && visible && !document.hidden && !motion.matches) {
+      frameId = requestAnimationFrame(tick);
+    }
   }
 
-  new ResizeObserver(([entry]) => {
+  if (context) new ResizeObserver(([entry]) => {
     canvasWidth = entry.contentRect.width;
     canvasHeight = entry.contentRect.height;
     const ratio = Math.min(devicePixelRatio || 1, lowPower ? 1.2 : 1.65);
@@ -173,7 +191,17 @@ if (hero && visual && context && "ResizeObserver" in window) {
     hero.style.setProperty("--cursor-y", `${y * 100}%`);
   });
   hero.addEventListener("pointerleave", () => { pointer.x = 0; pointer.y = 0; });
-  motionControl.addEventListener("click", () => { paused = !paused; syncAnimation(); });
+  picker.addEventListener("change", event => {
+    if (event.target.name !== "hero-scene") return;
+    hero.dataset.scene = event.target.value;
+    preference(sceneKey, event.target.value);
+    syncAnimation();
+  });
+  motionControl.addEventListener("click", () => {
+    paused = !paused;
+    preference(motionKey, String(paused));
+    syncAnimation();
+  });
   motion.addEventListener("change", syncAnimation);
   document.addEventListener("visibilitychange", syncAnimation);
   syncAnimation();
