@@ -80,8 +80,14 @@ async function googleLogin(sqlClient, init, req, res, credential) {
     const existing = await sql`SELECT id FROM users WHERE LOWER(email) = ${email} LIMIT 2`;
     if (existing.length) {
       const activeId = await activeCustomerId(sql, req);
-      if (existing.length !== 1 || activeId !== existing[0].id) {
-        return fail(res, 409, 'Sign in with your ASM password first, then connect Google.');
+      if (existing.length !== 1) {
+        return fail(res, 409, 'This email matches multiple ASM accounts. Contact support to connect Google.');
+      }
+      if (activeId !== existing[0].id) {
+        return res.status(409).json({
+          ok: false, code: 'google_link_password_required', email,
+          msg: 'This Google email already has an ASM account. Enter your ASM password to link it.',
+        });
       }
       [row] = await sql`UPDATE users SET google_subject = ${profile.sub}
         WHERE id = ${activeId} AND google_subject IS NULL

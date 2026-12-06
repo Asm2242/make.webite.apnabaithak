@@ -23,7 +23,14 @@
   async function api(path, opts) {
     const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
     const data = await res.json();
-    if (!res.ok) throw new Error(data.msg || 'Request failed. Please try again.');
+    if (!res.ok) {
+      const error = new Error(data.msg || 'Request failed. Please try again.');
+      if (data.code === 'google_link_password_required') {
+        error.code = data.code;
+        error.email = data.email;
+      }
+      throw error;
+    }
     return data;
   }
 
@@ -33,7 +40,7 @@
       if (response.ok) setCurrentUser(response.user || null);
       return response;
     } catch (e) {
-      return { ok: false, msg: e.message || 'Account services are temporarily unavailable.' };
+      return { ok: false, msg: e.message || 'Account services are temporarily unavailable.', code: e.code, email: e.email };
     }
   }
 
@@ -91,6 +98,14 @@
   let googleScript;
   let googlePreparing = false;
   let googleReadyUntil = 0;
+  let pendingGoogle = null;
+  if (authModal && googleButton) {
+    new MutationObserver(() => {
+      if (!authModal.classList.contains('hidden') || !pendingGoogle) return;
+      pendingGoogle = null;
+      googleStatus.textContent = '';
+    }).observe(authModal, { attributes: true, attributeFilter: ['class'] });
+  }
   function loadGoogleScript() {
     if (window.google?.accounts?.id) return Promise.resolve();
     googleScript ??= new Promise((resolve, reject) => {
@@ -104,7 +119,7 @@
     return googleScript;
   }
   async function showGoogle() {
-    if (!googleTrigger || googlePreparing) return;
+    if (!googleTrigger || googlePreparing || pendingGoogle) return;
     if (googleButton.childElementCount && Date.now() < googleReadyUntil) return;
     googlePreparing = true;
     googleButton.replaceChildren();
@@ -123,10 +138,17 @@
           googleStatus.textContent = 'Verifying your Google account…';
           const result = await accountAction({ action: 'google', credential });
           if (result.ok) { closeAuth(); updateAuthUI(); }
-          else {
+          else if (!authModal.classList.contains('hidden')) {
             googleStatus.textContent = result.msg;
             googleButton.replaceChildren();
-            googleTrigger.classList.remove('hidden');
+            if (result.code === 'google_link_password_required' && loginForm && result.email) {
+              pendingGoogle = { credential, email: result.email };
+              loginTab.click();
+              loginForm.elements.email.value = result.email;
+              loginForm.elements.password.focus();
+            } else {
+              googleTrigger.classList.remove('hidden');
+            }
           }
         },
       });
@@ -161,11 +183,34 @@
     const submit = f.querySelector('[type="submit"]');
     if (submit?.disabled) return;
     if (submit) submit.disabled = true;
-    const r = await loginUser(f.email.value.trim(), f.password.value);
-    if (submit) submit.disabled = false;
+    const email = f.email.value.trim();
+    if (pendingGoogle && email.toLowerCase() !== pendingGoogle.email.toLowerCase()) {
+      pendingGoogle = null;
+      googleStatus.textContent = '';
+      googleTrigger.classList.remove('hidden');
+    }
+    const link = pendingGoogle;
+    const r = await loginUser(email, f.password.value);
     f.password.value = '';
-    if (r.ok) { closeAuth(); updateAuthUI(); alert('Welcome ' + r.user.name); }
-    else alert(r.msg);
+    if (r.ok && link && pendingGoogle === link) {
+      pendingGoogle = null;
+      googleStatus.textContent = 'Connecting Google to your ASM account…';
+      const result = await accountAction({ action: 'google', credential: link.credential });
+      updateAuthUI();
+      if (result.ok) closeAuth();
+      else {
+        googleStatus.textContent = 'Signed in successfully. Google link did not finish. ' + result.msg;
+        googleTrigger.classList.remove('hidden');
+      }
+    } else if (r.ok) {
+      closeAuth();
+      updateAuthUI();
+      alert('Welcome ' + r.user.name);
+    } else if (link) {
+      googleStatus.textContent = r.msg;
+      f.elements.password.focus();
+    } else alert(r.msg);
+    if (submit) submit.disabled = false;
   });
   if (registerForm) registerForm.addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target;
