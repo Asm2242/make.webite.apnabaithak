@@ -268,3 +268,16 @@ button:disabled { opacity: .5; cursor: default; }
 .google-signin { margin-block: .65rem; }
 .google-signin [role="status"] { margin: .3rem 0; color: var(--muted); font-size: .88rem; }
 .google-signin [role="status"]:empty { display: none; }
+
+.asm-nav .account-launch {
+  border-color: #9c89f0; color: #f7f0ff; background: linear-gradient(115deg, #392563, #24366c);
+  box-shadow: 0 3px 15px #6051c332; border-radius: 999px; padding-inline: .95rem 1.1rem;
+}
+.asm-nav .account-launch:hover { background: linear-gradient(115deg, #4c337e, #304686); color: #fff; }
+.auth-card { max-height: calc(100dvh - 1.4rem); overflow: auto; }
+.auth-card form button[type="submit"], #authModal .business-form button[type="submit"] { width: 100%; margin-top: .25rem; }
+.google-signin { margin-block: .85rem .35rem; text-align: center; }
+.google-divider { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .84rem; margin-bottom: .8rem; }
+.google-divider::before, .google-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+#googleSignInButton { display: grid; justify-items: center; min-height: 40px; }
+#googleSignInButton:empty { min-height: 0; }

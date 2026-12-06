@@ -36,7 +36,7 @@
         <a href="/pricing.html" aria-current="page">Pricing</a>
         <a href="/about.html">About</a>
         <a href="/contact.html">Contact</a>
-        <button class="button button-ghost" id="authOpenBtn" type="button">Sign in</button>
+        <button class="button button-primary account-launch" id="authOpenBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/></svg>Sign in</button>
         <button class="button button-ghost hidden" id="logoutBtn" type="button">Sign out</button>
         <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Start a project</a>
       </nav>
@@ -211,11 +211,6 @@
         <button id="loginTab" class="button button-ghost bg-blue-600" type="button" aria-controls="loginForm">Sign in</button>
         <button id="registerTab" class="button button-ghost" type="button" aria-controls="registerForm">Register</button>
       </div>
-      <div class="google-signin">
-        <button class="button button-ghost" id="loadGoogleSignIn" type="button">Continue with Google</button>
-        <div id="googleSignInButton"></div>
-        <p id="googleSignInStatus" role="status"></p>
-      </div>
       <form id="loginForm" class="business-form">
         <label>Email<input required name="email" type="email" autocomplete="email"></label>
         <label>Password<input required name="password" type="password" autocomplete="current-password"></label>
@@ -228,6 +223,12 @@
         <label>Password<input required name="password" type="password" autocomplete="new-password"></label>
         <button type="submit" class="button button-primary">Create an account</button>
       </form>
+      <div class="google-signin">
+        <div class="google-divider"><span>or</span></div>
+        <div id="googleSignInButton"></div>
+        <p id="googleSignInStatus" role="status"></p>
+        <button class="button button-ghost hidden" id="loadGoogleSignIn" type="button">Retry Google sign-in</button>
+      </div>
       <button id="skipLoginBtn" type="button" class="button button-ghost">Continue as guest</button>
     </div>
   </div>

@@ -3,7 +3,7 @@
   if (!overlays.length) return;
 
   const background = [...document.querySelectorAll('body > main, body > header, body > footer, .business-skip')];
-  const focusable = 'a[href], button, input, select, textarea, [tabindex]';
+  const focusable = 'a[href], button, input, select, textarea, iframe, [tabindex]';
   const closeButtons = {
     authModal: 'authClose',
     orderModal: 'orderModalClose',

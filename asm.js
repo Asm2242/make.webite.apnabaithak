@@ -99,7 +99,7 @@ if (homeAuth) {
       return;
     }
     if (event.key !== "Tab") return;
-    const controls = [...homeAuth.querySelectorAll("button, input, a[href]")].filter(control => !control.disabled && control.getClientRects().length);
+    const controls = [...homeAuth.querySelectorAll("button, input, a[href], iframe")].filter(control => !control.disabled && control.getClientRects().length);
     const first = controls[0];
     const last = controls.at(-1);
     if (event.shiftKey && document.activeElement === first) {

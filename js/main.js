@@ -72,7 +72,11 @@
   if (menuBtn && mobileMenu) menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
 
   const authModal = document.getElementById('authModal');
-  function openAuth() { if (authModal) authModal.classList.remove('hidden'); }
+  function openAuth() {
+    if (!authModal) return;
+    authModal.classList.remove('hidden');
+    showGoogle();
+  }
   function closeAuth() { if (authModal) authModal.classList.add('hidden'); }
   const authOpenBtns = document.querySelectorAll('#authOpenBtn, .auth-open-btn');
   authOpenBtns.forEach(b => b.addEventListener('click', openAuth));
@@ -85,6 +89,8 @@
   const googleStatus = document.getElementById('googleSignInStatus');
   const connectGoogle = document.getElementById('connectGoogle');
   let googleScript;
+  let googlePreparing = false;
+  let googleReadyUntil = 0;
   function loadGoogleScript() {
     if (window.google?.accounts?.id) return Promise.resolve();
     googleScript ??= new Promise((resolve, reject) => {
@@ -98,15 +104,22 @@
     return googleScript;
   }
   async function showGoogle() {
+    if (!googleTrigger || googlePreparing) return;
+    if (googleButton.childElementCount && Date.now() < googleReadyUntil) return;
+    googlePreparing = true;
+    googleButton.replaceChildren();
+    googleTrigger.classList.add('hidden');
     googleTrigger.disabled = true;
     googleStatus.textContent = 'Loading Google Sign-In…';
     try {
       const [config] = await Promise.all([api('/api/users', {
         method: 'POST', body: JSON.stringify({ action: 'google-start' }),
       }), loadGoogleScript()]);
+      if (authModal.classList.contains('hidden')) return;
       window.google.accounts.id.initialize({
         client_id: config.clientId, nonce: config.nonce, ux_mode: 'popup',
         callback: async ({ credential }) => {
+          googleReadyUntil = 0;
           googleStatus.textContent = 'Verifying your Google account…';
           const result = await accountAction({ action: 'google', credential });
           if (result.ok) { closeAuth(); updateAuthUI(); }
@@ -118,18 +131,23 @@
         },
       });
       googleButton.replaceChildren();
-      window.google.accounts.id.renderButton(googleButton, { theme: 'outline', text: 'continue_with', size: 'large' });
+      window.google.accounts.id.renderButton(googleButton, {
+        theme: 'outline', text: 'continue_with', size: 'large', shape: 'pill', logo_alignment: 'left',
+        width: Math.min(400, Math.floor(googleButton.getBoundingClientRect().width)),
+      });
+      googleReadyUntil = Date.now() + 270000;
       googleStatus.textContent = '';
       googleTrigger.classList.add('hidden');
-      googleButton.querySelector('iframe')?.focus();
     } catch (error) {
       googleStatus.textContent = error.message || 'Google Sign-In is temporarily unavailable.';
+      googleTrigger.classList.remove('hidden');
     } finally {
+      googlePreparing = false;
       googleTrigger.disabled = false;
     }
   }
   googleTrigger?.addEventListener('click', showGoogle);
-  connectGoogle?.addEventListener('click', () => { openAuth(); showGoogle(); });
+  connectGoogle?.addEventListener('click', openAuth);
 
   const loginTab = document.getElementById('loginTab');
   const registerTab = document.getElementById('registerTab');

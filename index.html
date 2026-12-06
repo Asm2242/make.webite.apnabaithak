@@ -37,7 +37,7 @@
       <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
       <nav class="asm-nav" id="site-nav" aria-label="Main navigation">
         <a href="/services.html">Services</a><a href="/work.html">Work</a><a href="pricing.html">Pricing</a><a href="/about.html">About</a>
-        <button class="nav-account" id="authOpenBtn" type="button">Sign in</button><button class="nav-account hidden" id="logoutBtn" type="button">Sign out</button>
+        <button class="button button-primary account-launch" id="authOpenBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/></svg>Sign in</button><button class="nav-account hidden" id="logoutBtn" type="button">Sign out</button>
         <a class="button button-primary" data-asm-track="start-project" href="/contact.html?intent=quote">Start a project</a>
       </nav>
     </div>
@@ -128,13 +128,14 @@
   <div id="authModal" class="legacy-modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="auth-card"><button class="modal-close" id="authClose" type="button" aria-label="Close sign-in">×</button><h2 id="auth-title">Your ASM account</h2>
       <div class="auth-tabs"><button class="button button-ghost bg-blue-600" id="loginTab" type="button">Sign in</button><button class="button button-ghost" id="registerTab" type="button">Create account</button></div>
-      <div class="google-signin">
-        <button class="button button-ghost" id="loadGoogleSignIn" type="button">Continue with Google</button>
-        <div id="googleSignInButton"></div>
-        <p id="googleSignInStatus" role="status"></p>
-      </div>
       <form id="loginForm"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button button-primary" type="submit">Sign in</button></form>
       <form id="registerForm" class="hidden"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="button button-primary" type="submit">Create account</button></form>
+      <div class="google-signin">
+        <div class="google-divider"><span>or</span></div>
+        <div id="googleSignInButton"></div>
+        <p id="googleSignInStatus" role="status"></p>
+        <button class="button button-ghost hidden" id="loadGoogleSignIn" type="button">Retry Google sign-in</button>
+      </div>
     </div>
   </div>
 </body>
