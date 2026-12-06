@@ -7,6 +7,7 @@ const response = document.querySelector('#enquiry-result');
 const params = new URLSearchParams(location.search);
 const cases = {
   'apna-baithak': ['Apna Baithak', 'https://apnabaithak.com/'],
+  'anandi-devi': ['Anandi Devi School', 'https://anandi-svmic.vercel.app/'],
   'digital-pathshala': ['Digital Pathshala', 'https://digitalpathshalastp.vercel.app/'],
   physics: ['Physics with Mr. Rajpoot', 'https://shivdatt-rajpoot-physics.vercel.app/'],
   'asm-electronics': ['ASM Electronics', 'https://asm-technologies-store.vercel.app/'],

@@ -148,7 +148,7 @@ button:disabled { opacity: .5; cursor: default; }
 .service-tile:hover .service-symbol svg { transform: translateY(-3px) rotate(-5deg); }
 
 .work-band { background: #0c1020; border-block: 1px solid #26304a; }
-.home-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: .75rem; }
+.home-projects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: .75rem; }
 .project-tile { overflow: hidden; transition: border-color .2s; }
 .project-tile:hover { border-color: #76a1b9; }
 .project-tile > a:first-child { display: block; text-decoration: none; }
@@ -213,12 +213,15 @@ button:disabled { opacity: .5; cursor: default; }
   .hero-copy { align-self: center; }
   .scene-picker { justify-content: space-between; padding: .48rem .7rem .55rem; border: 1px solid #645585; border-radius: .6rem; background: #11112acc; }
 }
+@media (max-width: 68rem) {
+  .home-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 44rem) {
   .hero-grid { grid-template-areas: "copy" "picker" "visual"; }
   .hero-grid, .commercial { grid-template-columns: minmax(0, 1fr); }
   .hero-visual { max-width: 26rem; justify-self: center; }
   .home-hero { padding-block: 2.6rem 2rem; }
-  .home-services, .home-projects, .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-services, .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 33rem) {
   .home-services, .home-projects, .process-steps, .accounts { grid-template-columns: minmax(0, 1fr); }
