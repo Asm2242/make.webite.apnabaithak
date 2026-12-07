@@ -36,7 +36,8 @@
         <a href="/pricing.html" aria-current="page">Pricing</a>
         <a href="/about.html">About</a>
         <a href="/contact.html">Contact</a>
-        <button class="button button-primary account-launch" id="authOpenBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/></svg>Sign in</button>
+        <span class="nav-account" id="accountChecking" role="status">Checking sign-in…</span>
+        <button class="button button-primary account-launch hidden" id="authOpenBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/></svg>Sign in</button>
         <button class="button button-ghost hidden" id="logoutBtn" type="button">Sign out</button>
         <a class="button button-primary" href="/contact.html?intent=quote#enquiry">Start a project</a>
       </nav>
@@ -164,7 +165,7 @@
           <p class="eyebrow">Referrals</p><h2 id="referral-title">Share your referral link</h2>
           <p>A valid referral code gives your friend ₹1,000 off their first website order. Enter it when requesting a package to check eligibility.</p>
           <div class="input-actions"><label for="refCode">Your referral code</label><input id="refCode" readonly placeholder="Sign in for your code"><button id="copyRef" class="button button-ghost" type="button" disabled>Copy referral link</button></div>
-          <button id="refSignIn" class="auth-open-btn button button-ghost" type="button">Sign in for your link</button>
+          <button id="refSignIn" class="auth-open-btn hidden button button-ghost" type="button">Sign in for your link</button>
           <p id="referralStatus" role="status"></p>
         </article>
         <article class="business-panel custom-panel">

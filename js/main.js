@@ -1,9 +1,15 @@
 (function () {
   let account = null;
   let accountRevision = 0;
+  let sessionChecked = false;
+  let sessionRestore;
 
   function currentUser() { return account; }
-  function setCurrentUser(user) { account = user; accountRevision++; }
+  function setCurrentUser(user) {
+    account = user;
+    sessionChecked = true;
+    accountRevision++;
+  }
 
   // Old offline accounts were never synchronized. Keep their non-secret records
   // and retire the credentials and unsigned session from the browser.
@@ -21,7 +27,7 @@
   } catch { /* Browser storage may be disabled. */ }
 
   async function api(path, opts) {
-    const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+    const res = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
     const data = await res.json();
     if (!res.ok) {
       const error = new Error(data.msg || 'Request failed. Please try again.');
@@ -34,11 +40,32 @@
     return data;
   }
 
+  async function readCustomerSession() {
+    const requestSession = async () => {
+      const data = await api('/api/users?action=session', {
+        cache: 'no-store', signal: AbortSignal.timeout?.(4000),
+      });
+      if (!data.ok || !Object.hasOwn(data, 'user')) throw new Error('Could not check your sign-in. Try again.');
+      return data.user;
+    };
+    try {
+      return await requestSession();
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return requestSession();
+    }
+  }
+
   async function accountAction(body) {
     try {
       const response = await api('/api/users', { method: 'POST', body: JSON.stringify(body) });
-      if (response.ok) setCurrentUser(response.user || null);
-      return response;
+      if (!response.ok) return response;
+      const user = body.action === 'google' ? await readCustomerSession() : response.user || null;
+      if (body.action === 'google' && (!user || user.id !== response.user?.id)) {
+        throw new Error('Your browser did not save your sign-in. Allow cookies for this site and try again.');
+      }
+      setCurrentUser(user);
+      return { ...response, user };
     } catch (e) {
       return { ok: false, msg: e.message || 'Account services are temporarily unavailable.', code: e.code, email: e.email };
     }
@@ -86,7 +113,10 @@
   }
   function closeAuth() { if (authModal) authModal.classList.add('hidden'); }
   const authOpenBtns = document.querySelectorAll('#authOpenBtn, .auth-open-btn');
-  authOpenBtns.forEach(b => b.addEventListener('click', openAuth));
+  authOpenBtns.forEach(b => b.addEventListener('click', async () => {
+    if (!sessionChecked) await restoreCustomerSession();
+    if (!currentUser()) openAuth();
+  }));
   const authClose = document.getElementById('authClose');
   if (authClose) authClose.addEventListener('click', closeAuth);
   if (authModal) authModal.addEventListener('click', e => { if (e.target.id === 'authModal') closeAuth(); });
@@ -239,12 +269,16 @@
 
   function updateAuthUI() {
     const u = currentUser();
+    const checking = !sessionChecked && Boolean(sessionRestore);
+    document.getElementById('accountChecking')?.classList.toggle('hidden', !checking);
     connectGoogle?.classList.toggle('hidden', !u);
     const codeField = document.getElementById('refCode');
     const copyButton = document.getElementById('copyRef');
-    if (codeField) codeField.value = u?.referralCode || '';
+    if (codeField) {
+      codeField.value = u?.referralCode || '';
+      codeField.placeholder = checking ? 'Checking sign-in…' : 'Sign in for your code';
+    }
     if (copyButton) copyButton.disabled = !u?.referralCode;
-    document.getElementById('refSignIn')?.classList.toggle('hidden', Boolean(u));
     const openBtns = document.querySelectorAll('#authOpenBtn, .auth-open-btn');
     const lbs = document.querySelectorAll('#logoutBtn, .logout-btn');
     const userInfo = document.getElementById('userInfo');
@@ -253,19 +287,34 @@
       lbs.forEach(b => b.classList.remove('hidden'));
       if (userInfo) { userInfo.classList.remove('hidden'); userInfo.textContent = u.name + ' (Credits: ₹' + (u.credits||0) + ', Code: ' + u.referralCode + ')'; }
     } else {
-      openBtns.forEach(b => b.classList.remove('hidden'));
+      openBtns.forEach(b => b.classList.toggle('hidden', checking));
       lbs.forEach(b => b.classList.add('hidden'));
       if (userInfo) userInfo.classList.add('hidden');
     }
   }
-  updateAuthUI();
-  if (authModal || document.getElementById('refCode') || document.querySelector('.plan-card')) {
+  function restoreCustomerSession() {
+    if (sessionRestore) return sessionRestore;
     const revision = accountRevision;
-    api('/api/users?action=session').then(({ user }) => {
-      if (revision !== accountRevision) return;
-      setCurrentUser(user || null);
+    sessionRestore = readCustomerSession().then(user => {
+      if (revision === accountRevision) setCurrentUser(user);
+    }).catch(() => {
+      // A failed request says nothing about whether the session is valid.
+    }).finally(() => {
+      sessionRestore = null;
       updateAuthUI();
-    }).catch(() => {});
+    });
+    updateAuthUI();
+    return sessionRestore;
+  }
+
+  if (authModal || document.getElementById('refCode') || document.querySelector('.plan-card')) {
+    restoreCustomerSession();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) restoreCustomerSession();
+    });
+    window.addEventListener('online', restoreCustomerSession);
+  } else {
+    updateAuthUI();
   }
 
   const referralParam = new URLSearchParams(location.search).get('ref')?.trim().toUpperCase() || '';

@@ -52,27 +52,27 @@ export function customerToken(req) {
   return /^[a-f0-9]{64}$/.test(raw) ? digest(raw).toString('hex') : null;
 }
 
-function setCookie(res, token, age = MAX_AGE) {
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`);
+function setCookie(res, token, age, expiresAt) {
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; Max-Age=${age}; Expires=${expiresAt.toUTCString()}; HttpOnly; Secure; SameSite=Lax`);
 }
 
 export async function openCustomerSession(sql, req, res, userId) {
   const token = randomBytes(32).toString('hex');
   const hash = digest(token).toString('hex');
   const previous = customerToken(req);
-  const expiresAt = new Date(Date.now() + MAX_AGE * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + MAX_AGE * 1000);
   await sql`WITH expired AS (
     DELETE FROM asm_customer_sessions WHERE expires_at <= NOW() OR token_hash = ${previous}
   )
   INSERT INTO asm_customer_sessions (token_hash, user_id, expires_at)
-  VALUES (${hash}, ${userId}, ${expiresAt})`;
-  setCookie(res, token);
+  VALUES (${hash}, ${userId}, ${expiresAt.toISOString()})`;
+  setCookie(res, token, MAX_AGE, expiresAt);
 }
 
 export async function closeCustomerSession(sql, req, res) {
   const token = customerToken(req);
   if (token) await sql`DELETE FROM asm_customer_sessions WHERE token_hash = ${token}`;
-  setCookie(res, '', 0);
+  setCookie(res, '', 0, new Date(0));
 }
 
 export async function activeCustomerId(sql, req) {
