@@ -1,4 +1,4 @@
-const CACHE = 'asm-counter-v1';
+const CACHE = 'asm-counter-v2';
 const BASE = '/studio/pos/';
 const ASSETS = [BASE, ...['counter.css', 'counter.js', 'model.js', 'cloud.js', 'language.js', 'manifest.webmanifest', 'icon-512.png'].map(path => BASE + path), '/assets/asm-logo-icon.png', '/assets/manrope.woff2'];
 

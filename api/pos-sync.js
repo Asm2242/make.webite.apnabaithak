@@ -2,16 +2,32 @@ import { activeCustomerId, customerToken } from './_customer-auth.js';
 import { getSql } from './_db.js';
 import { counterSummary, initPos, isPosSnapshot } from './_pos-store.js';
 
+const POS_ORIGIN = 'https://pos.asmtechnologies.in';
+const ACCOUNT_HOST = 'www.asmtechnologies.in';
+
 function fail(res, code, msg) { return res.status(code).json({ ok: false, msg }); }
 
 export function makePosSyncHandler({ sqlClient = getSql, ownerFor = activeCustomerId } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Vary', 'Origin');
+    const { origin, host } = req.headers;
+    const fromPos = host === ACCOUNT_HOST && origin === POS_ORIGIN;
+    if (fromPos) {
+      res.setHeader('Access-Control-Allow-Origin', POS_ORIGIN);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+    }
+    if (req.method === 'OPTIONS' && fromPos) {
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      return res.status(204).end();
+    }
     if (!['GET', 'POST'].includes(req.method)) {
       res.setHeader('Allow', 'GET, POST');
       return fail(res, 405, 'Method not allowed.');
     }
-    if (req.method === 'POST' && (req.headers['sec-fetch-site'] === 'cross-site' || req.headers.origin !== `https://${req.headers.host}`)) {
+    const allowedOrigin = fromPos || origin === `https://${host}`;
+    if ((origin && !allowedOrigin) || (req.method === 'POST' && (!allowedOrigin || req.headers['sec-fetch-site'] === 'cross-site'))) {
       return fail(res, 403, 'Use cloud backup from the POS app.');
     }
     if (!customerToken(req)) return fail(res, 401, 'Sign in on ASM Technologies to use cloud backup.');

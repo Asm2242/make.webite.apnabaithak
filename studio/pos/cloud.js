@@ -1,15 +1,18 @@
 import { t } from './language.js';
 
 const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const backupEndpoint = location.hostname === 'pos.asmtechnologies.in'
+  ? 'https://www.asmtechnologies.in/api/pos-sync'
+  : '/api/pos-sync';
 
 async function request(body) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch('/api/pos-sync', body ? {
-      method: 'POST', cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
+    const response = await fetch(backupEndpoint, body ? {
+      method: 'POST', cache: 'no-store', credentials: 'include', signal: controller.signal,
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    } : { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
+    } : { cache: 'no-store', credentials: 'include', signal: controller.signal });
     const data = await response.json();
     if (!response.ok) {
       const error = new Error(data.msg || 'Cloud backup is unavailable.');
