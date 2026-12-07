@@ -1,8 +1,11 @@
 import { backupEndpoint } from './cloud.js';
 import { t } from './language.js';
+import { newId } from './model.js';
 
 const ownerKey = 'asm-counter-desktop-owner';
 const profiles = 'asm-counter-desktop-pin:';
+const staffPrefix = 'asm-counter-staff:';
+const ownerProfile = { id: 'owner', name: 'Owner', role: 'owner' };
 const iterations = 160000;
 const login = 'https://www.asmtechnologies.in/?signin=pos';
 
@@ -20,29 +23,112 @@ async function pinHash(pin, salt) {
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+async function makePin(pin) {
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+  return { salt, hash: await pinHash(pin, salt), failures: 0, blockedUntil: 0 };
+}
+
 export async function enterFullscreen() {
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
     try { await document.documentElement.requestFullscreen(); } catch { /* The counter stays usable in the app window. */ }
   }
 }
 
-export function setupDesktop(el, startCounter) {
+export function setupDesktop(el, startCounter, updateOperator) {
   const pinForm = el('desktop-pin-form');
   const businessForm = el('desktop-business-form');
   const message = el('desktop-message');
   let owner, profile, busy = false, started = false, polling, waitingForSignin = false;
+  let activeOperator, selected = ownerProfile.id;
+  const staffForm = el('staff-form');
+  const removeForm = el('staff-remove-form');
+  let pendingRemoval;
+
+  const staffKey = () => staffPrefix + owner;
+  const staffRoster = () => JSON.parse(localStorage.getItem(staffKey()) || '[]');
+  const attemptKey = id => `${staffKey()}:attempts:${id}`;
+  const canManage = () => activeOperator?.role === 'owner';
+
+  function staffOperator(entry) {
+    return { id: entry.id, name: entry.name, role: 'employee' };
+  }
+
+  function renderProfiles() {
+    const available = [ownerProfile, ...staffRoster().map(staffOperator)];
+    if (!available.some(entry => entry.id === selected)) selected = ownerProfile.id;
+    const controls = available.map(entry => {
+      const label = document.createElement('label');
+      label.className = 'pin-profile';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'operator';
+      input.value = entry.id;
+      input.checked = entry.id === selected;
+      const name = document.createElement('strong');
+      name.textContent = t(entry.name);
+      const role = document.createElement('small');
+      role.textContent = t(entry.role === 'owner' ? 'Administrator' : 'Employee');
+      const copy = document.createElement('span');
+      copy.append(name, role);
+      label.append(input, copy);
+      return label;
+    });
+    el('desktop-profile-list').replaceChildren(...controls);
+  }
+
+  function renderTeam() {
+    if (!canManage()) { el('team-list').replaceChildren(); return; }
+    const rows = staffRoster().map(entry => {
+      const row = document.createElement('div');
+      row.className = 'record';
+      const name = document.createElement('strong');
+      name.textContent = entry.name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary';
+      remove.dataset.removeEmployee = entry.id;
+      remove.setAttribute('aria-label', `${t('Remove employee')} ${entry.name}`);
+      remove.textContent = t('Remove');
+      row.append(name, remove);
+      return row;
+    });
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = t('No employee profiles yet.');
+      rows.push(empty);
+    }
+    el('team-list').replaceChildren(...rows);
+  }
+
+  async function editRoster(operation) {
+    const manager = activeOperator;
+    if (!canManage()) throw new Error('Unlock the owner profile to change the team.');
+    const apply = async () => {
+      const latest = staffRoster();
+      const next = await operation(latest);
+      if (activeOperator !== manager) throw new Error('Unlock the owner profile to change the team.');
+      if (JSON.stringify(latest) !== JSON.stringify(staffRoster())) throw new Error('The team changed on another tab. Try again.');
+      localStorage.setItem(staffKey(), JSON.stringify(next));
+    };
+    if (navigator.locks) await navigator.locks.request(staffKey(), apply);
+    else await apply();
+    renderTeam();
+  }
 
   function setStage(stage) {
     const titles = { signin: 'Sign in to your counter', create: 'Create your 6-digit PIN', unlock: 'Enter your 6-digit PIN', business: 'Set up your business' };
     const descriptions = {
       signin: 'Use your ASM account in your browser. Return here after signing in.',
-      create: 'Use this PIN to unlock billing on this PC, including when you are offline.',
-      unlock: 'Use the PIN you created for this counter.',
+      create: 'Use this PIN to unlock the owner profile, including when offline.',
+      unlock: 'Choose your profile and enter its PIN.',
       business: 'Choose the category that matches your counter. Your first catalog starts empty.',
     };
     el('desktop-title').textContent = t(titles[stage]);
     el('desktop-help').textContent = t(descriptions[stage]);
     el('desktop-signin').hidden = stage !== 'signin';
+    el('desktop-profiles').hidden = stage !== 'unlock';
+    if (stage === 'unlock') renderProfiles();
     pinForm.hidden = stage !== 'create' && stage !== 'unlock';
     businessForm.hidden = stage !== 'business';
     el('desktop-pin-confirm').hidden = stage !== 'create';
@@ -96,13 +182,17 @@ export function setupDesktop(el, startCounter) {
     }
   }
 
-  async function openCounter(business) {
+  async function openCounter(operator, business) {
+    activeOperator = operator;
+    updateOperator(operator);
     if (!started) {
-      await startCounter(owner, business);
+      try { await startCounter(owner, business); }
+      catch (error) { activeOperator = null; updateOperator(null); throw error; }
       started = true;
     }
     document.documentElement.classList.remove('desktop-locked');
     await enterFullscreen();
+    renderTeam();
     el('page-title').focus();
   }
 
@@ -116,30 +206,36 @@ export function setupDesktop(el, startCounter) {
     try {
       if (!profile) {
         if (pin !== pinForm.elements.confirmPin.value) { message.textContent = t('The two PINs do not match.'); return; }
-        const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
-        profile = { salt, hash: await pinHash(pin, salt), failures: 0, blockedUntil: 0, configured: false };
+        profile = { ...await makePin(pin), configured: false };
         saveProfile();
         pinForm.reset();
         setStage('business');
         return;
       }
-      if (profile.blockedUntil > Date.now()) {
+      const id = selected;
+      const staff = id === ownerProfile.id ? null : staffRoster().find(entry => entry.id === id);
+      if (id !== ownerProfile.id && !staff) { setStage('unlock'); return; }
+      const credential = staff || readProfile(owner);
+      const attempt = staff ? JSON.parse(localStorage.getItem(attemptKey(id)) || '{"failures":0,"blockedUntil":0}') : credential;
+      if (attempt.blockedUntil > Date.now()) {
         message.textContent = t('Too many PIN attempts. Wait 30 seconds and try again.');
         return;
       }
-      if (await pinHash(pin, profile.salt) !== profile.hash) {
-        profile.failures += 1;
-        if (profile.failures >= 5) { profile.blockedUntil = Date.now() + 30000; profile.failures = 0; }
-        saveProfile();
+      const verified = await pinHash(pin, credential.salt) === credential.hash;
+      if (id !== selected || (staff && !staffRoster().some(entry => entry.id === id && entry.hash === staff.hash))) return;
+      if (!verified) {
+        attempt.failures += 1;
+        if (attempt.failures >= 5) { attempt.blockedUntil = Date.now() + 30000; attempt.failures = 0; }
+        if (staff) localStorage.setItem(attemptKey(id), JSON.stringify(attempt));
+        else { profile = attempt; saveProfile(); }
         message.textContent = t('Incorrect PIN. Try again.');
         pinForm.elements.pin.select();
         return;
       }
-      profile.failures = 0;
-      profile.blockedUntil = 0;
-      saveProfile();
+      if (staff) localStorage.removeItem(attemptKey(id));
+      else { profile = { ...credential, failures: 0, blockedUntil: 0 }; saveProfile(); }
       pinForm.reset();
-      if (profile.configured) await openCounter();
+      if (profile.configured) await openCounter(staff ? staffOperator(staff) : ownerProfile);
       else setStage('business');
     } catch {
       message.textContent = t('Could not open the counter. Check browser storage and try again.');
@@ -158,13 +254,73 @@ export function setupDesktop(el, startCounter) {
     if (!name || !Object.prototype.hasOwnProperty.call(businessTypes, kind)) { message.textContent = t('Enter a business name and choose a category.'); return; }
     busy = true;
     try {
-      await openCounter({ name, kind, address: fields.get('address').trim(), phone: fields.get('phone').trim() });
+      await openCounter(ownerProfile, { name, kind, address: fields.get('address').trim(), phone: fields.get('phone').trim() });
       profile.configured = true;
       saveProfile();
       businessForm.reset();
     } catch {
       message.textContent = t('Could not save the business details. Try again.');
     } finally { busy = false; }
+  });
+
+  el('desktop-profile-list').addEventListener('change', event => {
+    selected = event.target.value;
+    pinForm.reset();
+    message.textContent = '';
+    pinForm.elements.pin.focus();
+  });
+
+  el('add-employee').addEventListener('click', () => {
+    if (!canManage()) return;
+    staffForm.reset();
+    el('staff-error').textContent = '';
+    el('staff-dialog').showModal();
+  });
+
+  staffForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = staffForm.querySelector('[type=submit]');
+    if (!canManage() || submit.disabled) return;
+    const values = new FormData(staffForm);
+    const name = values.get('employeeName').trim();
+    const pin = values.get('employeePin');
+    submit.disabled = true;
+    try {
+      if (!name) throw new Error('Enter an employee name.');
+      if (!/^[0-9]{6}$/.test(pin) || pin !== values.get('employeeConfirm')) throw new Error('The two PINs do not match.');
+      await editRoster(async roster => {
+        if ([ownerProfile, ...roster].some(entry => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error('This profile name is already in use.');
+        const existing = [readProfile(owner), ...roster];
+        const matches = await Promise.all(existing.map(async entry => await pinHash(pin, entry.salt) === entry.hash));
+        if (matches.some(Boolean)) throw new Error('Use a PIN that another profile does not already use.');
+        return [...roster, { id: newId(), name, ...await makePin(pin) }];
+      });
+      staffForm.reset();
+      el('staff-dialog').close();
+    } catch (error) { el('staff-error').textContent = t(error.message); }
+    finally { submit.disabled = false; }
+  });
+
+  el('team-list').addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-employee]');
+    if (!canManage() || !button) return;
+    const employee = staffRoster().find(entry => entry.id === button.dataset.removeEmployee);
+    if (!employee) return;
+    pendingRemoval = employee.id;
+    el('staff-remove-message').textContent = `${t('Remove employee')} ${employee.name}? ${t('Their recorded bills will remain.')}`;
+    el('staff-remove-error').textContent = '';
+    el('staff-remove-dialog').showModal();
+  });
+
+  removeForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!canManage() || !pendingRemoval) return;
+    const target = pendingRemoval;
+    try {
+      await editRoster(roster => roster.filter(entry => entry.id !== target));
+      localStorage.removeItem(attemptKey(target));
+      el('staff-remove-dialog').close();
+    } catch (error) { el('staff-remove-error').textContent = t(error.message); }
   });
 
   el('desktop-login-link').href = login;
@@ -178,10 +334,20 @@ export function setupDesktop(el, startCounter) {
   window.addEventListener('focus', resumeSignin);
   window.addEventListener('online', resumeSignin);
   document.addEventListener('visibilitychange', resumeSignin);
-  el('desktop-lock').addEventListener('click', () => {
+  function lock() {
+    activeOperator = null;
+    updateOperator(null);
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     document.documentElement.classList.add('desktop-locked');
     pinForm.reset();
     setStage('unlock');
+  }
+  el('desktop-lock').addEventListener('click', lock);
+  window.addEventListener('storage', event => {
+    if (event.key !== staffKey()) return;
+    if (activeOperator?.role === 'employee' && !staffRoster().some(entry => entry.id === activeOperator.id)) lock();
+    if (!el('desktop-profiles').hidden) renderProfiles();
+    renderTeam();
   });
   try {
     owner = localStorage.getItem(ownerKey);

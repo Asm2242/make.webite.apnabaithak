@@ -22,6 +22,7 @@
       <h1 id="desktop-title">Sign in to your counter</h1>
       <p id="desktop-help"></p>
       <div id="desktop-signin" class="setup-actions" hidden><a class="primary" id="desktop-login-link" href="https://www.asmtechnologies.in/?signin=pos" target="_blank" rel="noopener">Sign in with ASM</a><button class="secondary" id="desktop-check" type="button">Check sign-in</button></div>
+      <fieldset class="pin-profiles" id="desktop-profiles" hidden><legend>Choose a profile</legend><div id="desktop-profile-list"></div></fieldset>
       <form id="desktop-pin-form" hidden>
         <label><span id="desktop-pin-label">6-digit PIN</span><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
         <label id="desktop-pin-confirm" hidden>Confirm PIN<input name="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"></label>
@@ -47,6 +48,7 @@
         <button type="button" data-view="register">Register</button>
         <button type="button" data-view="inventory">Inventory</button>
         <button type="button" data-view="sales">Sales</button>
+        <button type="button" data-view="team" hidden>Team</button>
         <button type="button" data-view="cloud">Cloud</button>
       </nav>
       <div class="sidebar-footer">
@@ -58,7 +60,7 @@
     </aside>
     <main id="main">
       <header class="topline">
-        <div><div class="meta"><span class="demo-tag">Demo store</span><span id="connection" aria-live="polite">Online</span><span id="store-chip" hidden></span><span id="sync-chip" hidden></span></div><h1 id="page-title" tabindex="-1">Billing counter</h1></div>
+        <div><div class="meta"><span class="demo-tag">Demo store</span><span id="connection" aria-live="polite">Online</span><span id="store-chip" hidden></span><span id="operator-chip" hidden></span><span id="sync-chip" hidden></span></div><h1 id="page-title" tabindex="-1">Billing counter</h1></div>
         <div class="top-controls"><label id="mode-label">Business mode<select id="mode"><option value="restaurant">Restaurant</option><option value="retail">Retail</option></select></label><label>Language<select id="language"><option value="en">English</option><option value="hi-Latn">Hinglish</option></select></label></div>
       </header>
       <p class="local-note">Sample catalog. Data stays in this browser until you enable cloud backup.</p>
@@ -90,6 +92,7 @@
             <label id="table-label" hidden>Table<input id="table-number" type="text" maxlength="16" placeholder="e.g. 4" autocomplete="off"></label>
           </div>
           <div id="cart-lines" class="cart-lines"></div>
+          <details class="bill-customer" id="bill-customer"><summary>Customer details <span>(optional)</span></summary><div class="fields"><label>Customer name<input id="customer-name" type="text" maxlength="60" autocomplete="off"></label><label>Phone number<input id="customer-phone" type="tel" inputmode="tel" maxlength="24" autocomplete="off"></label></div></details>
           <dl id="totals" class="totals"></dl>
           <form id="checkout-form">
             <div class="fields">
@@ -135,7 +138,7 @@
         <section id="raw-section" class="inventory-section" aria-labelledby="raw-title"><header class="panel-heading"><div><h2 id="raw-title">Ingredients</h2><p>Recipe quantities are deducted when you record a sale.</p></div><button type="button" class="secondary" data-action="add-ingredient">Add ingredient</button></header><div id="raw-list" class="record-list"></div><h3>Recent wastage</h3><div id="waste-list" class="record-list"></div></section>
       </section>
       <section id="view-sales" class="view panel" aria-labelledby="sales-title" hidden>
-        <header class="panel-heading"><div><h2 id="sales-title">Sales history</h2><p>View receipts and export recorded sales.</p></div><div class="inline-actions"><button type="button" class="secondary" data-action="export">Export CSV</button><button type="button" class="secondary" data-action="daily-report">Share daily report</button></div></header>
+        <header class="panel-heading"><div><h2 id="sales-title">Sales history</h2><p id="sales-description">View receipts and export recorded sales.</p></div><div class="inline-actions" id="sales-actions"><button type="button" class="secondary" data-action="export">Export CSV</button><button type="button" class="secondary" data-action="daily-report">Share daily report</button></div></header>
         <div class="filters sales-filters"><label>Find bill<input id="sales-search" type="search" placeholder="Bill number or table" autocomplete="off"></label><label>Period<select id="period"><option value="today">Today</option><option value="all">All time</option></select></label><label>Payment<select id="sales-payment"><option value="all">All payments</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option><option value="split">Split</option></select></label></div>
         <div id="sales-metrics" class="metrics"></div>
         <div id="sales-list" class="record-list"></div>
@@ -146,10 +149,31 @@
         <div class="inline-actions cloud-actions"><button type="button" class="primary" id="connect-cloud" data-action="connect-cloud">Connect ASM account</button><button type="button" class="primary" id="sync-now" data-action="sync-now" hidden>Sync now</button><button type="button" class="secondary" id="disconnect-cloud" data-action="disconnect-cloud" hidden>Disconnect backup</button><a href="https://www.asmtechnologies.in/" target="_blank" rel="noopener" id="cloud-signin" hidden>Open ASM sign-in ↗</a></div>
         <div id="cloud-metrics" class="record-list"></div><div id="cloud-devices" class="record-list"></div>
       </section>
+      <section id="view-team" class="view panel" aria-labelledby="team-title" hidden>
+        <header class="panel-heading"><div><h2 id="team-title">Counter team</h2><p>Employees can take orders and view their own receipts. The owner manages profiles and settings on this device.</p></div><button type="button" class="primary" id="add-employee">Add employee</button></header>
+        <div id="team-list" class="record-list"></div>
+      </section>
     </main>
   </div>
   <button type="button" id="jump-bill" class="primary jump" data-action="jump" hidden></button>
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <dialog id="staff-dialog" aria-labelledby="staff-dialog-title">
+    <form id="staff-form">
+      <header class="panel-heading"><h2 id="staff-dialog-title">Add employee</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+      <label>Employee name<input name="employeeName" type="text" maxlength="40" autocomplete="off" required></label>
+      <label>6-digit PIN<input name="employeePin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
+      <label>Confirm PIN<input name="employeeConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
+      <p id="staff-error" class="hint" role="status"></p>
+      <button type="submit" class="primary">Save employee</button>
+    </form>
+  </dialog>
+  <dialog id="staff-remove-dialog" aria-labelledby="staff-remove-title">
+    <form id="staff-remove-form">
+      <header class="panel-heading"><h2 id="staff-remove-title">Remove employee</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+      <p id="staff-remove-message"></p><p id="staff-remove-error" class="hint" role="status"></p>
+      <button type="submit" class="primary">Remove employee</button>
+    </form>
+  </dialog>
   <dialog id="shift-dialog" aria-labelledby="shift-dialog-title">
     <form id="shift-form">
       <header class="panel-heading"><h2 id="shift-dialog-title">Open shift</h2><button type="button" class="secondary" data-action="close">Close</button></header>

@@ -50,6 +50,17 @@ const hinglish = {
   'Save PIN': 'PIN save karein', 'Unlock counter': 'Counter kholein', 'Lock counter': 'Counter lock karein',
   'Set up your business': 'Apni dukaan ka setup karein', 'Choose the category that matches your counter. Your first catalog starts empty.': 'Apni dukaan ki category chunein. Nayi item list khaali hogi.',
   'Business address': 'Dukaan ka pata', 'Contact phone': 'Phone number', 'Open counter': 'Counter kholein',
+  'Choose a profile': 'Profile chunein', 'Owner': 'Owner', 'Administrator': 'Admin', 'Employee': 'Employee',
+  'Team': 'Team', 'Counter team': 'Counter ki team', 'Add employee': 'Employee add karein', 'Employee name': 'Employee ka naam',
+  'Save employee': 'Employee save karein', 'Remove employee': 'Employee hataayein', 'Remove': 'Hataayein',
+  'No employee profiles yet.': 'Abhi koi employee profile nahi hai.', 'Their recorded bills will remain.': 'Unke purane bills save rahenge.',
+  'Choose your profile and enter its PIN.': 'Apni profile chunein aur uska PIN daalein.',
+  'Use this PIN to unlock the owner profile, including when offline.': 'Offline bhi owner profile kholne ke liye yahi PIN use karein.',
+  'Use a PIN that another profile does not already use.': 'Aisa PIN daalein jo kisi aur profile mein use na ho.',
+  'Customer details': 'Customer ki details', 'Customer name': 'Customer ka naam', 'Phone number': 'Phone number',
+  'Customer': 'Customer', 'Served by': 'Cashier', 'Item': 'Item', 'Amount': 'Rakam', 'each': 'per item',
+  'View the receipts you recorded.': 'Apne banaye bills ki raseed dekhein.',
+  'Enter a valid phone number or leave it empty.': 'Sahi phone number daalein, ya field khaali chhodein.',
 };
 
 let language = 'en';

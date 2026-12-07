@@ -16,7 +16,7 @@ export function registerTotals(shift, allSales) {
   return { bills: sales.length, sales: payments.Cash + payments.UPI + payments.Card, payments, cashIn, cashOut, expected };
 }
 
-export function registerController({ el, getState, change, money, dateText, html, empty, metric, notify, print }) {
+export function registerController({ el, getState, canManage, change, money, dateText, html, empty, metric, notify, print }) {
   const form = el('shift-form');
   const dialog = el('shift-dialog');
   let action, reviewedShift, reviewedExpected, saving = false;
@@ -71,6 +71,7 @@ export function registerController({ el, getState, change, money, dateText, html
   }
 
   el('view-register').addEventListener('click', event => {
+    if (!canManage()) return;
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.shift) open(button.dataset.shift);
@@ -89,7 +90,7 @@ export function registerController({ el, getState, change, money, dateText, html
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !canManage()) return;
     const mode = action;
     const shiftId = reviewedShift;
     const expected = reviewedExpected;
@@ -134,6 +135,7 @@ export function registerController({ el, getState, change, money, dateText, html
 
   el('receipt-settings-form').addEventListener('submit', async event => {
     event.preventDefault();
+    if (!canManage()) return;
     const businessName = event.target.elements.businessName.value.trim();
     try {
       await change(next => { next.businessName = businessName; });

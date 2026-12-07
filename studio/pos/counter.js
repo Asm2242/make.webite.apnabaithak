@@ -14,9 +14,15 @@ const rupees = value => Math.round(Number(value) * 100);
 const empty = message => `<p class="empty">${html(t(message))}</p>`;
 const metric = (label, value) => `<div class="metric"><small>${html(t(label))}</small><strong>${html(value)}</strong></div>`;
 let state, activeView = 'billing', category = '', draftId, noticeTimer, installPrompt, editingItem, editingMode;
-let peers;
+let peers, operator;
+const employeeViews = new Set(['billing', 'held', 'sales']);
+const employeeActions = new Set(['category', 'add', 'minus', 'hold', 'resume', 'jump', 'kot', 'receipt', 'print', 'fullscreen']);
+const isUnlocked = () => !desktopMode || Boolean(operator);
+const canManage = () => !desktopMode || operator?.role === 'owner';
+const canSeeReceipt = sale => canManage() || operator?.id === sale.operatorId;
+const canOpen = view => view === 'team' ? operator?.role === 'owner' : canManage() || employeeViews.has(view);
 const cloud = createCloudSync(el, () => state, notify);
-const register = registerController({ el, getState: () => state, change, money, dateText, html, empty, metric, notify, print: showPrintable });
+const register = registerController({ el, getState: () => state, canManage, change, money, dateText, html, empty, metric, notify, print: showPrintable });
 
 function notify(message) {
   el('notice').textContent = t(message);
@@ -26,7 +32,7 @@ function notify(message) {
 
 const currentBill = () => state.bills[state.mode];
 const itemsInMode = () => state.items.filter(item => item.mode === state.mode);
-const soldInMode = () => state.sales.filter(sale => sale.mode === state.mode);
+const soldInMode = () => state.sales.filter(sale => sale.mode === state.mode && canSeeReceipt(sale));
 const today = timestamp => new Date(timestamp).toDateString() === new Date().toDateString();
 const lowStock = item => item.stock <= 5;
 
@@ -45,13 +51,18 @@ function billLabel(bill) {
 }
 
 function switchView(view) {
+  if (!isUnlocked() || !canOpen(view)) return;
   activeView = view;
   render();
   el('page-title').focus();
 }
 
 async function change(update, syncDelay) {
-  const { state: saved, result } = await updateState(update);
+  const session = operator;
+  const { state: saved, result } = await updateState(next => {
+    if (!isUnlocked() || session !== operator) throw new Error('Unlock the counter to continue.');
+    return update(next);
+  });
   state = saved;
   peers?.postMessage('changed');
   cloud.schedule(syncDelay);
@@ -73,7 +84,7 @@ function catalog() {
   el('catalog-title').textContent = t(businessTypes[state.businessType]?.catalog || (state.mode === 'restaurant' ? 'Menu' : 'Products'));
   el('search').placeholder = t(state.businessType === 'retail' ? 'Scan barcode or search SKU' : 'Search name or scan barcode');
   el('catalog-count').textContent = `${results.length} ${t('items')}`;
-  el('first-item').hidden = items.length > 0;
+  el('first-item').hidden = items.length > 0 || !canManage();
   el('categories').innerHTML = ['', ...categories].map(value => `<button type="button" data-action="category" data-category="${html(value)}" aria-pressed="${value === category}">${html(value || t('All items'))}</button>`).join('');
   el('products').innerHTML = results.map(item => `<button type="button" class="product" data-action="add" data-id="${html(item.id)}" ${item.stock <= 0 ? 'disabled' : ''}>
     <span><small class="product-category">${html(item.category)}</small><strong>${html(item.name)}</strong><small>${html(item.sku)}</small></span>
@@ -89,11 +100,14 @@ function renderBill() {
     el('payment').value = 'Cash';
     el('cash').value = '';
     el('cash-received').value = '';
+    el('bill-customer').open = Boolean(bill.customerName || bill.customerPhone);
   }
   el('restaurant-options').hidden = state.mode !== 'restaurant';
   el('fulfillment').value = bill.fulfillment;
   el('table-label').hidden = bill.fulfillment !== 'dine-in';
   if (document.activeElement !== el('table-number')) el('table-number').value = bill.table;
+  if (document.activeElement !== el('customer-name')) el('customer-name').value = bill.customerName || '';
+  if (document.activeElement !== el('customer-phone')) el('customer-phone').value = bill.customerPhone || '';
   el('bill-count').textContent = `${count} ${t('items')}`;
   el('cart-lines').innerHTML = bill.lines.map(line => `<div class="cart-item"><div><strong>${html(line.name)}</strong><small>${money(line.price * line.qty)}</small></div>
     <div class="qty"><button type="button" class="secondary" data-action="minus" data-id="${html(line.id)}" aria-label="${html(t('Remove one') + ' ' + line.name)}">−</button><span>${line.qty}</span><button type="button" class="secondary" data-action="add" data-id="${html(line.id)}" aria-label="${html(t('Add one') + ' ' + line.name)}">+</button></div></div>`).join('') || empty('Add an item to start a bill.');
@@ -149,7 +163,7 @@ function renderSales() {
   const total = sales.reduce((sum, sale) => sum + sale.total, 0);
   const totals = paymentTotals(sales);
   el('sales-metrics').innerHTML = [metric('Total sales', money(total)), metric('Bills', sales.length), metric('Cash recorded', money(totals.Cash))].join('');
-  el('sales-list').innerHTML = sales.map(sale => `<div class="record"><div><strong>${html(sale.number)} · ${money(sale.total)}</strong><small>${html(dateText(sale.time))} · ${html(billLabel(sale))} · ${html(sale.payments.map(payment => payment.method).join(' + '))}</small></div><button type="button" class="secondary" data-action="receipt" data-id="${html(sale.id)}">${html(t('Receipt'))}</button></div>`).join('') || empty('No sales for this period.');
+  el('sales-list').innerHTML = sales.map(sale => `<div class="record"><div><strong>${html(sale.number)} · ${money(sale.total)}</strong><small>${html(dateText(sale.time))} · ${html(billLabel(sale))} · ${html(sale.payments.map(payment => payment.method).join(' + '))}${sale.operatorName ? ` · ${html(sale.operatorName)}` : ''}</small></div><button type="button" class="secondary" data-action="receipt" data-id="${html(sale.id)}">${html(t('Receipt'))}</button></div>`).join('') || empty('No sales for this period.');
 }
 
 function renderOverview() {
@@ -177,12 +191,18 @@ function render() {
   el('install-app').hidden = Boolean(state.businessType);
   document.querySelector('.demo-tag').textContent = t(businessTypes[state.businessType]?.label || 'Demo store');
   document.querySelector('.local-note').textContent = t(state.businessType ? 'Bills are saved on this PC and backed up to your ASM account when online.' : 'Sample catalog. Data stays in this browser until you enable cloud backup.');
-  const headings = { overview: 'Counter overview', billing: 'Billing counter', held: 'Held bills', register: 'Register', inventory: 'Inventory', sales: 'Sales', cloud: 'Cloud backup' };
+  const headings = { overview: 'Counter overview', billing: 'Billing counter', held: 'Held bills', register: 'Register', inventory: 'Inventory', sales: 'Sales', team: 'Team', cloud: 'Cloud backup' };
   el('page-title').textContent = t(headings[activeView]);
   el('store-chip').textContent = state.businessName || '';
   el('store-chip').hidden = !state.businessName;
+  el('operator-chip').hidden = !operator;
+  el('operator-chip').textContent = operator ? t(operator.name) : '';
+  el('sales-actions').hidden = !canManage();
+  el('sales-description').textContent = t(canManage() ? 'View receipts and export recorded sales.' : 'View the receipts you recorded.');
   for (const button of buttons) {
-    const visible = button.dataset.view === activeView;
+    const allowed = isUnlocked() && canOpen(button.dataset.view);
+    const visible = allowed && button.dataset.view === activeView;
+    button.hidden = !allowed;
     if (visible) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
     el(`view-${button.dataset.view}`).hidden = !visible;
@@ -191,10 +211,17 @@ function render() {
   el('jump-bill').hidden = true;
   if (activeView === 'billing') { catalog(); renderBill(); }
   if (activeView === 'overview') renderOverview();
-  if (activeView === 'register') register.render();
-  if (activeView === 'inventory') renderInventory();
+  if (activeView === 'register' && canManage()) register.render();
+  if (activeView === 'inventory' && canManage()) renderInventory();
   if (activeView === 'sales') renderSales();
   if (activeView === 'cloud') cloud.render();
+}
+
+function updateOperator(next) {
+  operator = next;
+  if (!canOpen(activeView)) activeView = 'billing';
+  if (!next) el('print-content').replaceChildren();
+  render();
 }
 
 function restoreFocus(action, id) {
@@ -229,14 +256,26 @@ function requireTable(bill, table) {
   bill.table = table;
 }
 
+function customerFields() {
+  const customerName = el('customer-name').value.trim();
+  const customerPhone = el('customer-phone').value.trim();
+  if (customerPhone && (!/^\+?[\d\s().-]+$/.test(customerPhone) || !/^\d{7,15}$/.test(customerPhone.replace(/\D/g, '')))) {
+    el('bill-customer').open = true;
+    el('customer-phone').focus();
+    throw new Error('Enter a valid phone number or leave it empty.');
+  }
+  return { customerName, customerPhone };
+}
+
 async function holdBill() {
   const { id, mode } = currentBill();
   const table = el('table-number').value.trim();
+  const customer = customerFields();
   await change(next => {
     const bill = matchingBill(next, id, mode);
     if (!bill.lines.length) return;
     requireTable(bill, table);
-    next.holds.push({ ...bill, heldAt: Date.now() });
+    next.holds.push({ ...bill, ...customer, heldAt: Date.now() });
     next.bills[mode] = newBill(mode, businessTypes[next.businessType]?.fulfillment);
   });
   notify('Bill held.');
@@ -259,6 +298,7 @@ async function completeSale() {
   const { id, mode, lines, fulfillment } = currentBill();
   if (!lines.length) return;
   const table = el('table-number').value.trim();
+  const customer = customerFields();
   const payment = el('payment').value;
   const cash = rupees(el('cash').value);
   const received = payment === 'Cash' && el('cash-received').value !== '' ? rupees(el('cash-received').value) : undefined;
@@ -285,24 +325,30 @@ async function completeSale() {
     }
     const payments = payment === 'split' ? [{ method: 'Cash', amount: cash }, { method: 'UPI', amount: totals.total - cash }] : [{ method: payment, amount: totals.total }];
     next.sequence += 1;
-    const sale = { ...bill, ...totals, payments, time: Date.now(), number: `ASM-${String(next.sequence).padStart(4, '0')}`,
+    const sale = { ...bill, ...customer, ...totals, payments, time: Date.now(), number: `ASM-${String(next.sequence).padStart(4, '0')}`,
+      operatorId: operator?.id, operatorName: operator?.name,
       shiftId: next.register.active?.id, businessName: next.businessName, businessDetails: next.businessDetails, workSale: Boolean(next.businessType),
       cashReceived: received, changeDue: received === undefined ? undefined : received - totals.total };
     next.sales.push(sale);
     next.bills[mode] = newBill(mode, businessTypes[next.businessType]?.fulfillment);
     return sale;
   }, 0);
-  showPrint(sale);
+  if (isUnlocked() && canSeeReceipt(sale)) showPrint(sale);
 }
 
 function showPrint(record, kitchen = false) {
   const heading = kitchen ? 'Kitchen order ticket' : record.workSale ? 'Receipt' : 'Demo receipt';
   const branding = (kitchen ? state.businessName : record.businessName) || 'ASMs POS';
-  const lines = record.lines.map(line => `<div class="print-line"><span>${line.qty} × ${html(line.name)}</span>${kitchen ? '' : `<span>${money(line.qty * line.price)}</span>`}</div>`).join('');
+  const lines = record.lines.map(line => `<div class="print-line receipt-line"><span>${line.qty} × ${html(line.name)}${kitchen ? '' : `<small>${money(line.price)} ${html(t('each'))}</small>`}</span>${kitchen ? '' : `<span>${money(line.qty * line.price)}</span>`}</div>`).join('');
   const tender = record.cashReceived === undefined ? '' : `<div class="print-line"><span>${html(t('Cash received'))}</span><span>${money(record.cashReceived)}</span></div><div class="print-line"><span>${html(t('Change due'))}</span><span>${money(record.changeDue)}</span></div>`;
-  const payment = kitchen ? '' : `<hr><div class="print-line"><span>GST</span><span>${money(record.tax)}</span></div><div class="print-line"><strong>${html(t('Total'))}</strong><strong>${money(record.total)}</strong></div><p>${html(record.payments.map(payment => `${t(payment.method)} ${money(payment.amount)}`).join(' + '))}</p>${tender}${record.workSale ? '' : `<hr><small>${html(t('Demo only. No payment was processed.'))}</small>`}`;
+  const payment = kitchen ? '' : `<section class="receipt-total"><div class="print-line"><span>${html(t('Subtotal'))}</span><span>${money(record.subtotal)}</span></div><div class="print-line"><span>GST</span><span>${money(record.tax)}</span></div><div class="print-line receipt-grand"><strong>${html(t('Total'))}</strong><strong>${money(record.total)}</strong></div></section><p class="receipt-payments">${html(record.payments.map(payment => `${t(payment.method)} ${money(payment.amount)}`).join(' + '))}</p>${tender}${record.workSale ? '' : `<small>${html(t('Demo only. No payment was processed.'))}</small>`}`;
   const business = kitchen ? '' : [record.businessDetails?.address, record.businessDetails?.phone].filter(Boolean).map(detail => `<p>${html(detail)}</p>`).join('');
-  showPrintable(kitchen ? heading : 'Receipt', `<h3>${html(branding)} · ${html(t(heading))}</h3>${business}<p>${html(record.number || record.id.slice(0, 6).toUpperCase())} · ${html(billLabel(record))}</p><p>${html(dateText(record.time || Date.now()))}</p><hr>${lines}${payment}`);
+  const customer = kitchen ? '' : [
+    record.customerName && `<p>${html(t('Customer'))} · ${html(record.customerName)}</p>`,
+    record.customerPhone && `<p>${html(t('Phone number'))} · ${html(record.customerPhone)}</p>`,
+  ].filter(Boolean).join('');
+  const operatorName = (kitchen ? operator?.name : record.operatorName);
+  showPrintable(kitchen ? heading : 'Receipt', `<article class="receipt"><header class="receipt-brand"><h3>${html(branding)} · ${html(t(heading))}</h3>${business}</header><div class="receipt-meta"><strong>${html(record.number || record.id.slice(0, 6).toUpperCase())} · ${html(billLabel(record))}</strong><p>${html(dateText(record.time || Date.now()))}</p>${operatorName ? `<p>${html(t('Served by'))} · ${html(operatorName)}</p>` : ''}${customer}</div><div class="receipt-items"><div class="print-line receipt-caption"><strong>${html(t('Item'))}</strong>${kitchen ? '' : `<strong>${html(t('Amount'))}</strong>`}</div>${lines}</div>${payment}</article>`);
 }
 
 function showPrintable(title, markup) {
@@ -331,6 +377,7 @@ function openItem(id) {
 
 el('item-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if (!canManage()) return;
   const fields = new FormData(event.currentTarget);
   const name = fields.get('itemName').trim(), category = fields.get('category').trim(), sku = fields.get('sku').trim();
   const price = rupees(fields.get('price')), tax = Number(fields.get('tax')), stock = Number(fields.get('stock'));
@@ -362,6 +409,7 @@ function openAdjustment(id) {
 
 el('ingredient-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if (!canManage()) return;
   const fields = new FormData(event.currentTarget);
   const name = fields.get('ingredientName').trim();
   const unit = fields.get('unit');
@@ -379,6 +427,7 @@ el('ingredient-form').addEventListener('submit', async event => {
 
 el('adjust-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if (!canManage()) return;
   const fields = new FormData(event.currentTarget);
   const qty = Number(fields.get('qty'));
   const kind = fields.get('kind');
@@ -440,8 +489,9 @@ document.addEventListener('click', event => {
     else el('install-dialog').showModal();
     return;
   }
-  if (!state) return;
+  if (!state || !isUnlocked()) return;
   if (view) { switchView(view); return; }
+  if (!canManage() && !employeeActions.has(action)) return;
   run(async () => {
     switch (action) {
       case 'category': category = button.dataset.category; catalog(); el('categories').querySelector('[aria-pressed="true"]')?.focus(); break;
@@ -456,7 +506,7 @@ document.addEventListener('click', event => {
         showPrint(bill, true);
         break;
       }
-      case 'receipt': { const sale = state.sales.find(record => record.id === id); if (sale) showPrint(sale); break; }
+      case 'receipt': { const sale = state.sales.find(record => record.id === id); if (sale && canSeeReceipt(sale)) showPrint(sale); break; }
       case 'print': window.print(); break;
       case 'fullscreen':
         if (document.fullscreenElement) await document.exitFullscreen();
@@ -486,6 +536,7 @@ document.addEventListener('click', event => {
 });
 
 el('mode').addEventListener('change', event => run(async () => {
+  if (state.businessType) return;
   const value = event.target.value;
   if (!Object.prototype.hasOwnProperty.call(modes, value)) return;
   category = '';
@@ -514,6 +565,13 @@ el('table-number').addEventListener('change', event => run(async () => {
   const table = event.target.value.trim();
   await change(next => { matchingBill(next, id, mode).table = table; });
 }));
+for (const [input, field] of [['customer-name', 'customerName'], ['customer-phone', 'customerPhone']]) {
+  el(input).addEventListener('change', event => run(async () => {
+    const { id, mode } = currentBill();
+    const value = event.target.value.trim();
+    await change(next => { matchingBill(next, id, mode)[field] = value; });
+  }));
+}
 el('payment').addEventListener('change', () => renderPayment());
 el('cash').addEventListener('input', () => renderPayment());
 el('cash-received').addEventListener('input', () => renderPayment());
@@ -571,5 +629,5 @@ async function startCounter(owner, business) {
   cloud.schedule(0);
 }
 
-if (desktopMode) setupDesktop(el, startCounter);
+if (desktopMode) setupDesktop(el, startCounter, updateOperator);
 else startCounter().catch(() => { el('startup').textContent = t('Local storage is unavailable. Allow site storage to use this demo.'); });

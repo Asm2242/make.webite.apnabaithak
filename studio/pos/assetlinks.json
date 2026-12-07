@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.asmtechnologies.pos",
+      "sha256_cert_fingerprints": [
+        "F8:74:11:67:6A:7B:BA:CA:AC:7D:11:F7:6A:A0:4F:F4:4C:7A:2B:E2:4F:AC:D8:3E:86:05:AA:C1:FE:D9:2B:4E"
+      ]
+    }
+  }
+]
