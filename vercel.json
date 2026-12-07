@@ -8,6 +8,13 @@
   }],
   "headers": [
     {
+      "source": "/studio/pos/downloads/ASMs-POS-Setup.exe",
+      "headers": [
+        {"key": "Content-Type", "value": "application/octet-stream"},
+        {"key": "Content-Disposition", "value": "attachment; filename=\"ASMs-POS-Setup.exe\""}
+      ]
+    },
+    {
       "source": "/studio/pos/downloads/ASM-Counter-Windows-x64.exe",
       "headers": [
         {"key": "Content-Type", "value": "application/octet-stream"},

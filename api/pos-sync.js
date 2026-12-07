@@ -35,6 +35,7 @@ export function makePosSyncHandler({ sqlClient = getSql, ownerFor = activeCustom
       const sql = sqlClient();
       const owner = await ownerFor(sql, req);
       if (!owner) return fail(res, 401, 'Sign in on ASM Technologies to use cloud backup.');
+      if (req.method === 'GET' && req.query?.action === 'desktop-session') return res.status(200).json({ ok: true, owner });
       await initPos(sql);
       if (req.method === 'GET') return res.status(200).json({ ok: true, owner, ...await counterSummary(sql, owner) });
       if (req.body?.owner !== owner) return fail(res, 403, 'Sign in with the ASM account connected to this counter.');
@@ -43,11 +44,29 @@ export function makePosSyncHandler({ sqlClient = getSql, ownerFor = activeCustom
       if (!json) return fail(res, 400, 'Backup is missing.');
       if (Buffer.byteLength(json) > 950000) return fail(res, 413, 'This counter has reached its demo backup limit. Export your sales to keep a copy.');
       if (!isPosSnapshot(snapshot)) return fail(res, 400, 'Backup format is invalid.');
-      await sql`INSERT INTO asm_pos_backups (owner_id, device_id, revision, snapshot)
+      if (req.body.append === true && ['restaurant', 'cafe', 'retail'].includes(snapshot.businessType)) {
+        await sql`INSERT INTO asm_pos_backups (owner_id, device_id, revision, snapshot)
+        VALUES (${owner}, ${snapshot.deviceId}::uuid, ${snapshot.revision}, ${json}::jsonb)
+        ON CONFLICT (owner_id, device_id) DO UPDATE SET
+          revision = GREATEST(asm_pos_backups.revision, EXCLUDED.revision), updated_at = NOW(),
+          snapshot = (CASE WHEN asm_pos_backups.revision <= EXCLUDED.revision THEN EXCLUDED.snapshot ELSE asm_pos_backups.snapshot END)
+            || (SELECT jsonb_object_agg(kind, entries) FROM (
+              SELECT kind, COALESCE(jsonb_agg(entry ORDER BY (entry->>'time')::bigint) FILTER (WHERE entry IS NOT NULL), '[]'::jsonb) AS entries
+              FROM (VALUES ('sales'), ('movements')) AS ledger(kind)
+              LEFT JOIN LATERAL (
+                SELECT DISTINCT ON (entry->>'id') entry
+                FROM jsonb_array_elements((asm_pos_backups.snapshot->kind) || (EXCLUDED.snapshot->kind)) WITH ORDINALITY AS records(entry, position)
+                ORDER BY entry->>'id', position
+              ) AS unique_record ON TRUE
+              GROUP BY kind
+            ) AS merged)`;
+      } else {
+        await sql`INSERT INTO asm_pos_backups (owner_id, device_id, revision, snapshot)
         VALUES (${owner}, ${snapshot.deviceId}::uuid, ${snapshot.revision}, ${json}::jsonb)
         ON CONFLICT (owner_id, device_id) DO UPDATE SET revision = EXCLUDED.revision,
           snapshot = EXCLUDED.snapshot, updated_at = NOW()
         WHERE asm_pos_backups.revision < EXCLUDED.revision`;
+      }
       return res.status(200).json({ ok: true, ...await counterSummary(sql, owner) });
     } catch (error) {
       console.error('ASM Counter backup:', error?.code || error?.name);

@@ -1,7 +1,7 @@
 {
   "id": "/studio/pos/",
-  "name": "ASM Counter · Point of Sale",
-  "short_name": "ASM Counter",
+  "name": "ASMs POS · Point of Sale",
+  "short_name": "ASMs POS",
   "start_url": "/studio/pos/",
   "scope": "/studio/pos/",
   "display": "standalone",

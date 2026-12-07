@@ -1,7 +1,7 @@
 import { t } from './language.js';
 
 const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
-const backupEndpoint = location.hostname === 'pos.asmtechnologies.in'
+export const backupEndpoint = location.hostname === 'pos.asmtechnologies.in'
   ? 'https://www.asmtechnologies.in/api/pos-sync'
   : '/api/pos-sync';
 
@@ -27,9 +27,13 @@ export function createCloudSync(el, getState, notify) {
   let timer, pending, synced = -1, status = '', devices = [], daily, authNeeded = false;
 
   function render() {
-    const connected = Boolean(getState()?.cloudOwner);
+    const state = getState();
+    const connected = Boolean(state?.cloudOwner);
+    const chip = el('sync-chip');
+    chip.hidden = !state?.businessType;
+    if (!chip.hidden) chip.textContent = t(authNeeded ? 'Sign in to sync' : pending ? 'Syncing' : state.revision === synced ? 'Synced' : 'Saved on this PC');
     el('connect-cloud').hidden = connected;
-    el('disconnect-cloud').hidden = !connected;
+    el('disconnect-cloud').hidden = !connected || Boolean(getState()?.businessType);
     el('sync-now').hidden = !connected;
     el('sync-now').disabled = Boolean(pending) || !navigator.onLine;
     el('cloud-signin').hidden = !authNeeded;
@@ -50,6 +54,7 @@ export function createCloudSync(el, getState, notify) {
     clearTimeout(timer);
     const active = getState();
     if (!active?.cloudOwner || active.revision === synced) return;
+    if (active.businessType) render();
     if (!navigator.onLine) {
       status = 'Waiting for internet to sync.';
       render();
@@ -68,7 +73,7 @@ export function createCloudSync(el, getState, notify) {
     pending = (async () => {
       let retry = 650;
       try {
-        const result = await request({ owner, snapshot });
+        const result = snapshot.businessType ? await uploadNewRecords(owner, snapshot) : await request({ owner, snapshot });
         if (getState().cloudOwner === owner) {
           synced = snapshot.revision;
           devices = result.devices;
@@ -89,6 +94,22 @@ export function createCloudSync(el, getState, notify) {
     })();
     render();
     return pending;
+  }
+
+  async function uploadNewRecords(owner, snapshot) {
+    const { sales, movements, ...register } = snapshot;
+    const key = `asms-pos-sync:${owner}:${snapshot.deviceId}`;
+    let sent = { sales: 0, movements: 0 };
+    try { sent = JSON.parse(localStorage.getItem(key)) || sent; } catch {}
+    let result;
+    do {
+      const saleBatch = sales.slice(sent.sales, sent.sales + 80);
+      const movementBatch = movements.slice(sent.movements, sent.movements + 80);
+      result = await request({ owner, append: true, snapshot: { ...register, sales: saleBatch, movements: movementBatch } });
+      sent = { sales: sent.sales + saleBatch.length, movements: sent.movements + movementBatch.length };
+      try { localStorage.setItem(key, JSON.stringify(sent)); } catch {}
+    } while (sent.sales < sales.length || sent.movements < movements.length);
+    return result;
   }
 
   async function connect(change) {

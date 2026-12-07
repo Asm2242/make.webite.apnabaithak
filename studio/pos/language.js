@@ -33,6 +33,23 @@ const hinglish = {
   'Connect your ASM account to back up this counter automatically when it is online.': 'Internet aate hi backup ke liye ASM account connect karein.',
   'Backups are off for this browser.': 'Is browser mein cloud backup band hai.', 'Waiting for internet to sync.': 'Net aate hi sync hoga.',
   'Syncing with your ASM account…': 'ASM account se sync ho raha hai…',
+  'Overview': 'Aaj ka hisaab', 'Counter overview': 'Counter ka hisaab', 'Register': 'Cash register',
+  'Cash register': 'Cash register', 'Cash in': 'Cash jama', 'Cash out': 'Cash nikala', 'Cash sales': 'Cash bikri',
+  'Cash received': 'Cash mila', 'Cash received (₹)': 'Cash mila (₹)', 'Change due': 'Wapas dene hain',
+  'Still due': 'Abhi dene hain', 'Cash received is below the bill total.': 'Cash bill se kam mila hai.',
+  'Open shift': 'Shift shuru karein', 'Close shift': 'Shift band karein', 'Shift open': 'Shift khuli hai',
+  'Opening cash': 'Shuru ka cash', 'Opening cash (₹)': 'Shuru ka cash (₹)', 'Counted cash (₹)': 'Gina hua cash (₹)',
+  'Expected cash': 'Hisaab ka cash', 'Counted cash': 'Gina hua cash', 'Difference': 'Fark', 'Cashier name': 'Cashier ka naam',
+  'Shift report': 'Shift ki report', 'Closed shifts': 'Band shifts', 'No closed shifts yet.': 'Koi shift band nahi hui.',
+  'Receipt settings': 'Raseed settings', 'Business name': 'Dukaan ka naam', 'Business category': 'Dukaan ki category',
+  'Sales today': 'Aaj ki bikri', 'Average bill': 'Average bill', 'Low stock': 'Kam stock',
+  'Recent bills': 'Haal ke bill', 'Review stock': 'Stock dekhein', 'Manage register': 'Cash register kholein',
+  'Find stock': 'Stock dhoondhein', 'Stock level': 'Stock ki maatra', 'Find bill': 'Bill dhoondhein', 'All payments': 'Sabhi payments',
+  'Sign in to your counter': 'Apne counter mein sign in karein', 'Sign in with ASM': 'ASM se sign in karein',
+  'Create your 6-digit PIN': 'Apna 6 digit PIN banayein', 'Enter your 6-digit PIN': 'Apna 6 digit PIN daalein',
+  'Save PIN': 'PIN save karein', 'Unlock counter': 'Counter kholein', 'Lock counter': 'Counter lock karein',
+  'Set up your business': 'Apni dukaan ka setup karein', 'Choose the category that matches your counter. Your first catalog starts empty.': 'Apni dukaan ki category chunein. Nayi item list khaali hogi.',
+  'Business address': 'Dukaan ka pata', 'Contact phone': 'Phone number', 'Open counter': 'Counter kholein',
 };
 
 let language = 'en';

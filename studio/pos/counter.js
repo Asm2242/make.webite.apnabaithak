@@ -1,6 +1,8 @@
-import { modes, newBill, newId, totalsFor, updateState } from './model.js';
+import { modes, newBill, newId, paymentTotals, selectDesktopStore, totalsFor, updateState } from './model.js';
 import { applyLanguage, t } from './language.js';
 import { createCloudSync } from './cloud.js';
+import { registerController, registerTotals } from './register.js';
+import { businessTypes, desktopMode, enterFullscreen, setupDesktop } from './desktop.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -10,9 +12,11 @@ const dateText = date => new Date(date).toLocaleString('en-IN');
 const html = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const rupees = value => Math.round(Number(value) * 100);
 const empty = message => `<p class="empty">${html(t(message))}</p>`;
+const metric = (label, value) => `<div class="metric"><small>${html(t(label))}</small><strong>${html(value)}</strong></div>`;
 let state, activeView = 'billing', category = '', draftId, noticeTimer, installPrompt, editingItem, editingMode;
-const peers = typeof BroadcastChannel === 'function' ? new BroadcastChannel('asm-counter') : null;
+let peers;
 const cloud = createCloudSync(el, () => state, notify);
+const register = registerController({ el, getState: () => state, change, money, dateText, html, empty, metric, notify, print: showPrintable });
 
 function notify(message) {
   el('notice').textContent = t(message);
@@ -24,7 +28,15 @@ const currentBill = () => state.bills[state.mode];
 const itemsInMode = () => state.items.filter(item => item.mode === state.mode);
 const soldInMode = () => state.sales.filter(sale => sale.mode === state.mode);
 const today = timestamp => new Date(timestamp).toDateString() === new Date().toDateString();
-const selectedSales = () => soldInMode().filter(sale => el('period').value === 'all' || today(sale.time)).reverse();
+const lowStock = item => item.stock <= 5;
+
+function selectedSales() {
+  const query = el('sales-search').value.trim().toLowerCase();
+  const method = el('sales-payment').value;
+  return soldInMode().filter(sale => (el('period').value === 'all' || today(sale.time)) &&
+    (method === 'all' || (method === 'split' ? sale.payments.length > 1 : sale.payments.some(payment => payment.method === method))) &&
+    (!query || [sale.number, sale.table, billLabel(sale)].some(value => (value || '').toLowerCase().includes(query)))).reverse();
+}
 
 function billLabel(bill) {
   if (bill.mode === 'retail') return t('Retail sale');
@@ -38,11 +50,11 @@ function switchView(view) {
   el('page-title').focus();
 }
 
-async function change(update) {
+async function change(update, syncDelay) {
   const { state: saved, result } = await updateState(update);
   state = saved;
   peers?.postMessage('changed');
-  cloud.schedule();
+  cloud.schedule(syncDelay);
   render();
   return result;
 }
@@ -58,12 +70,14 @@ function catalog() {
   if (!categories.includes(category)) category = '';
   const query = el('search').value.trim().toLocaleLowerCase();
   const results = items.filter(item => (!category || item.category === category) && [item.name, item.category, item.sku].some(value => value.toLocaleLowerCase().includes(query)));
-  el('catalog-title').textContent = t(state.mode === 'restaurant' ? 'Menu' : 'Products');
+  el('catalog-title').textContent = t(businessTypes[state.businessType]?.catalog || (state.mode === 'restaurant' ? 'Menu' : 'Products'));
+  el('search').placeholder = t(state.businessType === 'retail' ? 'Scan barcode or search SKU' : 'Search name or scan barcode');
   el('catalog-count').textContent = `${results.length} ${t('items')}`;
+  el('first-item').hidden = items.length > 0;
   el('categories').innerHTML = ['', ...categories].map(value => `<button type="button" data-action="category" data-category="${html(value)}" aria-pressed="${value === category}">${html(value || t('All items'))}</button>`).join('');
   el('products').innerHTML = results.map(item => `<button type="button" class="product" data-action="add" data-id="${html(item.id)}" ${item.stock <= 0 ? 'disabled' : ''}>
-    <span><strong>${html(item.name)}</strong><small>${html(item.category)} · ${html(item.sku)}</small></span>
-    <span><span class="amount">${money(item.price)}</span><small>${item.stock > 0 ? `${item.stock} ${html(t('in stock'))}` : html(t('Out of stock'))}</small></span>
+    <span><small class="product-category">${html(item.category)}</small><strong>${html(item.name)}</strong><small>${html(item.sku)}</small></span>
+    <span class="product-bottom"><span><span class="amount">${money(item.price)}</span><small class="${lowStock(item) ? 'stock-low' : ''}">${item.stock > 0 ? `${item.stock} ${html(t('in stock'))}` : html(t('Out of stock'))}</small></span><span class="product-add" aria-hidden="true">+</span></span>
   </button>`).join('') || empty('No matching items.');
 }
 
@@ -74,6 +88,7 @@ function renderBill() {
     draftId = bill.id;
     el('payment').value = 'Cash';
     el('cash').value = '';
+    el('cash-received').value = '';
   }
   el('restaurant-options').hidden = state.mode !== 'restaurant';
   el('fulfillment').value = bill.fulfillment;
@@ -88,16 +103,25 @@ function renderBill() {
   el('kot').hidden = state.mode !== 'restaurant';
   el('jump-bill').hidden = !count || activeView !== 'billing';
   el('jump-bill').textContent = `${t('View bill')} · ${money(totals.total)}`;
-  renderSplit(totals.total);
+  renderPayment(totals.total);
 }
 
-function renderSplit(total = totalsFor(currentBill().lines).total) {
-  const split = el('payment').value === 'split';
+function renderPayment(total = totalsFor(currentBill().lines).total) {
+  const method = el('payment').value;
+  const split = method === 'split';
   el('cash-label').hidden = !split;
   el('cash').required = split;
+  el('cash').disabled = !split;
   el('cash').max = Math.max(.01, (total - 1) / 100);
   el('split-note').hidden = !split;
   if (split) el('split-note').textContent = `${t('Remaining on UPI')} · ${money(Math.max(0, total - rupees(el('cash').value)))}`;
+  const cashTender = method === 'Cash' && total > 0;
+  el('cash-received-label').hidden = !cashTender;
+  el('cash-received').disabled = !cashTender;
+  const change = rupees(el('cash-received').value) - total;
+  el('change-due').hidden = !cashTender || el('cash-received').value === '';
+  el('change-due').classList.toggle('cash-short', change < 0);
+  el('change-due').textContent = `${t(change < 0 ? 'Still due' : 'Change due')} · ${money(Math.abs(change))}`;
 }
 
 function renderHeld() {
@@ -109,9 +133,12 @@ function renderHeld() {
 
 function renderInventory() {
   const items = itemsInMode();
-  const low = items.filter(item => item.stock <= 5).length;
-  el('stock-summary').textContent = `${items.length} ${t('items')} · ${low} ${t('low stock')}`;
-  el('inventory-list').innerHTML = items.map(item => `<div class="record"><div><strong>${html(item.name)}</strong><small>${html(item.category)} · ${html(item.sku)} · ${money(item.price)} + ${item.tax}% GST</small><small class="${item.stock <= 5 ? 'stock-low' : ''}">${item.stock} ${html(t('in stock'))}</small></div><button type="button" class="secondary" data-action="edit-product" data-id="${html(item.id)}">${html(t('Edit'))}</button></div>`).join('') || empty('No items yet.');
+  const query = el('stock-search').value.trim().toLowerCase();
+  const stock = el('stock-filter').value;
+  const results = items.filter(item => (stock === 'all' || (stock === 'low' ? lowStock(item) : item.stock === 0)) &&
+    [item.name, item.sku].some(value => value.toLowerCase().includes(query)));
+  el('stock-summary').textContent = `${results.length} / ${items.length} ${t('items')} · ${items.filter(lowStock).length} ${t('low stock')}`;
+  el('inventory-list').innerHTML = results.map(item => `<div class="record"><div><strong>${html(item.name)}</strong><small>${html(item.category)} · ${html(item.sku)} · ${money(item.price)} + ${item.tax}% GST</small><small class="${lowStock(item) ? 'stock-low' : ''}">${item.stock} ${html(t('in stock'))}</small></div><button type="button" class="secondary" data-action="edit-product" data-id="${html(item.id)}">${html(t('Edit'))}</button></div>`).join('') || empty('No matching items.');
   el('raw-section').hidden = state.mode !== 'restaurant';
   el('raw-list').innerHTML = state.ingredients.map(ingredient => `<div class="record"><div><strong>${html(ingredient.name)}</strong><small>${ingredient.stock} ${html(ingredient.unit)}</small></div><button type="button" class="secondary" data-action="adjust" data-id="${html(ingredient.id)}">${html(t('Adjust stock'))}</button></div>`).join('');
   el('waste-list').innerHTML = state.movements.filter(entry => entry.kind === 'waste').slice(-6).reverse().map(entry => `<div class="record"><div><strong>${html(entry.name)} · ${entry.qty} ${html(entry.unit)}</strong><small>${html(dateText(entry.time))}${entry.note ? ' · ' + html(entry.note) : ''}</small></div></div>`).join('') || empty('No wastage recorded.');
@@ -120,16 +147,40 @@ function renderInventory() {
 function renderSales() {
   const sales = selectedSales();
   const total = sales.reduce((sum, sale) => sum + sale.total, 0);
-  const cash = sales.flatMap(sale => sale.payments).filter(payment => payment.method === 'Cash').reduce((sum, payment) => sum + payment.amount, 0);
-  el('sales-metrics').innerHTML = [[t('Total sales'), money(total)], [t('Bills'), sales.length], [t('Cash recorded'), money(cash)]].map(([label, value]) => `<div class="metric"><small>${html(label)}</small><strong>${value}</strong></div>`).join('');
+  const totals = paymentTotals(sales);
+  el('sales-metrics').innerHTML = [metric('Total sales', money(total)), metric('Bills', sales.length), metric('Cash recorded', money(totals.Cash))].join('');
   el('sales-list').innerHTML = sales.map(sale => `<div class="record"><div><strong>${html(sale.number)} · ${money(sale.total)}</strong><small>${html(dateText(sale.time))} · ${html(billLabel(sale))} · ${html(sale.payments.map(payment => payment.method).join(' + '))}</small></div><button type="button" class="secondary" data-action="receipt" data-id="${html(sale.id)}">${html(t('Receipt'))}</button></div>`).join('') || empty('No sales for this period.');
+}
+
+function renderOverview() {
+  const sales = soldInMode().filter(sale => today(sale.time));
+  const total = sales.reduce((sum, sale) => sum + sale.total, 0);
+  const low = itemsInMode().filter(lowStock).sort((a, b) => a.stock - b.stock);
+  const shift = state.register.active;
+  el('overview-metrics').innerHTML = [metric('Sales today', money(total)), metric('Bills', sales.length), metric('Average bill', money(sales.length ? Math.round(total / sales.length) : 0)), metric('Low stock', low.length)].join('');
+  el('overview-tenders').innerHTML = Object.entries(paymentTotals(sales)).map(([method, value]) => {
+    const share = total ? Math.round(value * 100 / total) : 0;
+    return `<div class="tender-row"><div><strong>${html(t(method))}</strong><span>${money(value)}</span></div><meter min="0" max="100" value="${share}" aria-label="${html(t(method))}">${share}%</meter></div>`;
+  }).join('');
+  el('overview-shift').textContent = shift ? `${t('Shift open')} · ${t('Expected cash')} ${money(registerTotals(shift, state.sales).expected)}` : t('No cash shift open.');
+  el('overview-bills').innerHTML = soldInMode().slice(-5).reverse().map(sale => `<div class="record"><div><strong>${html(sale.number)} · ${money(sale.total)}</strong><small>${html(dateText(sale.time))} · ${html(billLabel(sale))}</small></div><button type="button" class="secondary" data-action="receipt" data-id="${html(sale.id)}">${html(t('Receipt'))}</button></div>`).join('') || empty('No sales for this period.');
+  el('overview-stock').innerHTML = low.slice(0, 5).map(item => `<div class="record"><strong>${html(item.name)}</strong><small class="stock-low">${item.stock} ${html(t('in stock'))}</small></div>`).join('') || empty('All items are above the low-stock threshold.');
 }
 
 function render() {
   if (!state) return;
   el('mode').value = state.mode;
-  const headings = { billing: 'Billing counter', held: 'Held bills', inventory: 'Inventory', sales: 'Sales', cloud: 'Cloud backup' };
+  document.documentElement.dataset.business = state.businessType || '';
+  el('mode-label').hidden = Boolean(state.businessType);
+  el('desktop-fullscreen').hidden = !state.businessType;
+  el('desktop-lock').hidden = !state.businessType;
+  el('install-app').hidden = Boolean(state.businessType);
+  document.querySelector('.demo-tag').textContent = t(businessTypes[state.businessType]?.label || 'Demo store');
+  document.querySelector('.local-note').textContent = t(state.businessType ? 'Bills are saved on this PC and backed up to your ASM account when online.' : 'Sample catalog. Data stays in this browser until you enable cloud backup.');
+  const headings = { overview: 'Counter overview', billing: 'Billing counter', held: 'Held bills', register: 'Register', inventory: 'Inventory', sales: 'Sales', cloud: 'Cloud backup' };
   el('page-title').textContent = t(headings[activeView]);
+  el('store-chip').textContent = state.businessName || '';
+  el('store-chip').hidden = !state.businessName;
   for (const button of buttons) {
     const visible = button.dataset.view === activeView;
     if (visible) button.setAttribute('aria-current', 'page');
@@ -139,6 +190,8 @@ function render() {
   renderHeld();
   el('jump-bill').hidden = true;
   if (activeView === 'billing') { catalog(); renderBill(); }
+  if (activeView === 'overview') renderOverview();
+  if (activeView === 'register') register.render();
   if (activeView === 'inventory') renderInventory();
   if (activeView === 'sales') renderSales();
   if (activeView === 'cloud') cloud.render();
@@ -184,7 +237,7 @@ async function holdBill() {
     if (!bill.lines.length) return;
     requireTable(bill, table);
     next.holds.push({ ...bill, heldAt: Date.now() });
-    next.bills[mode] = newBill(mode);
+    next.bills[mode] = newBill(mode, businessTypes[next.businessType]?.fulfillment);
   });
   notify('Bill held.');
 }
@@ -208,6 +261,7 @@ async function completeSale() {
   const table = el('table-number').value.trim();
   const payment = el('payment').value;
   const cash = rupees(el('cash').value);
+  const received = payment === 'Cash' && el('cash-received').value !== '' ? rupees(el('cash-received').value) : undefined;
   const sale = await change(next => {
     const bill = matchingBill(next, id, mode);
     const totals = totalsFor(bill.lines);
@@ -216,6 +270,7 @@ async function completeSale() {
     }
     requireTable(bill, table);
     if (payment === 'split' && !(cash > 0 && cash < totals.total)) throw new Error('Enter a cash amount smaller than the bill total.');
+    if (received !== undefined && received < totals.total) throw new Error('Cash received is below the bill total.');
     const use = new Map();
     for (const line of bill.lines) {
       const item = next.items.find(item => item.id === line.id);
@@ -230,17 +285,29 @@ async function completeSale() {
     }
     const payments = payment === 'split' ? [{ method: 'Cash', amount: cash }, { method: 'UPI', amount: totals.total - cash }] : [{ method: payment, amount: totals.total }];
     next.sequence += 1;
-    const sale = { ...bill, ...totals, payments, time: Date.now(), number: `ASM-${String(next.sequence).padStart(4, '0')}` };
+    const sale = { ...bill, ...totals, payments, time: Date.now(), number: `ASM-${String(next.sequence).padStart(4, '0')}`,
+      shiftId: next.register.active?.id, businessName: next.businessName, businessDetails: next.businessDetails, workSale: Boolean(next.businessType),
+      cashReceived: received, changeDue: received === undefined ? undefined : received - totals.total };
     next.sales.push(sale);
-    next.bills[mode] = newBill(mode);
+    next.bills[mode] = newBill(mode, businessTypes[next.businessType]?.fulfillment);
     return sale;
-  });
+  }, 0);
   showPrint(sale);
 }
 
 function showPrint(record, kitchen = false) {
-  el('print-title').textContent = t(kitchen ? 'Kitchen order ticket' : 'Receipt');
-  el('print-content').innerHTML = `<h3>ASM Counter · ${html(t(kitchen ? 'Kitchen order ticket' : 'Demo receipt'))}</h3><p>${html(record.number || record.id.slice(0, 6).toUpperCase())} · ${html(billLabel(record))}</p><p>${html(dateText(record.time || Date.now()))}</p><hr>${record.lines.map(line => `<div class="print-line"><span>${line.qty} × ${html(line.name)}</span>${kitchen ? '' : `<span>${money(line.qty * line.price)}</span>`}</div>`).join('')}${kitchen ? '' : `<hr><div class="print-line"><span>GST</span><span>${money(record.tax)}</span></div><div class="print-line"><strong>${html(t('Total'))}</strong><strong>${money(record.total)}</strong></div><p>${html(record.payments.map(payment => `${t(payment.method)} ${money(payment.amount)}`).join(' + '))}</p><hr><small>${html(t('Demo only. No payment was processed.'))}</small>`}`;
+  const heading = kitchen ? 'Kitchen order ticket' : record.workSale ? 'Receipt' : 'Demo receipt';
+  const branding = (kitchen ? state.businessName : record.businessName) || 'ASMs POS';
+  const lines = record.lines.map(line => `<div class="print-line"><span>${line.qty} × ${html(line.name)}</span>${kitchen ? '' : `<span>${money(line.qty * line.price)}</span>`}</div>`).join('');
+  const tender = record.cashReceived === undefined ? '' : `<div class="print-line"><span>${html(t('Cash received'))}</span><span>${money(record.cashReceived)}</span></div><div class="print-line"><span>${html(t('Change due'))}</span><span>${money(record.changeDue)}</span></div>`;
+  const payment = kitchen ? '' : `<hr><div class="print-line"><span>GST</span><span>${money(record.tax)}</span></div><div class="print-line"><strong>${html(t('Total'))}</strong><strong>${money(record.total)}</strong></div><p>${html(record.payments.map(payment => `${t(payment.method)} ${money(payment.amount)}`).join(' + '))}</p>${tender}${record.workSale ? '' : `<hr><small>${html(t('Demo only. No payment was processed.'))}</small>`}`;
+  const business = kitchen ? '' : [record.businessDetails?.address, record.businessDetails?.phone].filter(Boolean).map(detail => `<p>${html(detail)}</p>`).join('');
+  showPrintable(kitchen ? heading : 'Receipt', `<h3>${html(branding)} · ${html(t(heading))}</h3>${business}<p>${html(record.number || record.id.slice(0, 6).toUpperCase())} · ${html(billLabel(record))}</p><p>${html(dateText(record.time || Date.now()))}</p><hr>${lines}${payment}`);
+}
+
+function showPrintable(title, markup) {
+  el('print-title').textContent = t(title);
+  el('print-content').innerHTML = markup;
   el('print-dialog').showModal();
 }
 
@@ -341,11 +408,12 @@ function exportSales() {
 
 function dailyReport() {
   const sales = state.sales.filter(sale => today(sale.time));
-  const payments = sales.flatMap(sale => sale.payments);
-  const count = method => payments.filter(payment => payment.method === method).reduce((sum, payment) => sum + payment.amount, 0);
+  const payments = paymentTotals(sales);
   const waste = state.movements.filter(entry => entry.kind === 'waste' && today(entry.time));
-  const text = [`ASM Counter · ${new Date().toLocaleDateString('en-IN')}`, `${sales.length} ${t('Bills')} · ${money(sales.reduce((sum, sale) => sum + sale.total, 0))}`, `Cash ${money(count('Cash'))} · UPI ${money(count('UPI'))} · Card ${money(count('Card'))}`, `${t('Wastage')}: ${waste.map(entry => `${entry.name} ${entry.qty}${entry.unit}`).join(', ') || t('None')}`].join('\n');
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  const shifts = state.register.closed.filter(shift => today(shift.end));
+  const text = [`${state.businessName || 'ASMs POS'} · ${new Date().toLocaleDateString('en-IN')}`, `${sales.length} ${t('Bills')} · ${money(sales.reduce((sum, sale) => sum + sale.total, 0))}`, `Cash ${money(payments.Cash)} · UPI ${money(payments.UPI)} · Card ${money(payments.Card)}`, `${t('Wastage')}: ${waste.map(entry => `${entry.name} ${entry.qty}${entry.unit}`).join(', ') || t('None')}`];
+  if (shifts.length) text.push(`${t('Closed shifts')} ${shifts.length} · ${t('Difference')} ${money(shifts.reduce((sum, shift) => sum + shift.difference, 0))}`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(text.join('\n'))}`, '_blank', 'noopener,noreferrer');
 }
 
 function connectionStatus() {
@@ -390,6 +458,10 @@ document.addEventListener('click', event => {
       }
       case 'receipt': { const sale = state.sales.find(record => record.id === id); if (sale) showPrint(sale); break; }
       case 'print': window.print(); break;
+      case 'fullscreen':
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await enterFullscreen();
+        break;
       case 'add-product': openItem(); break;
       case 'edit-product': openItem(id); break;
       case 'adjust': openAdjustment(id); break;
@@ -400,6 +472,12 @@ document.addEventListener('click', event => {
         break;
       case 'export': exportSales(); break;
       case 'daily-report': dailyReport(); break;
+      case 'open-register-view': switchView('register'); break;
+      case 'low-stock':
+        el('stock-search').value = '';
+        el('stock-filter').value = 'low';
+        switchView('inventory');
+        break;
       case 'connect-cloud': await cloud.connect(change); break;
       case 'disconnect-cloud': await cloud.disconnect(change); break;
       case 'sync-now': await cloud.sync(); break;
@@ -436,23 +514,62 @@ el('table-number').addEventListener('change', event => run(async () => {
   const table = event.target.value.trim();
   await change(next => { matchingBill(next, id, mode).table = table; });
 }));
-el('payment').addEventListener('change', () => renderSplit());
-el('cash').addEventListener('input', () => renderSplit());
+el('payment').addEventListener('change', () => renderPayment());
+el('cash').addEventListener('input', () => renderPayment());
+el('cash-received').addEventListener('input', () => renderPayment());
 el('checkout-form').addEventListener('submit', event => { event.preventDefault(); run(completeSale); });
 el('period').addEventListener('change', renderSales);
+el('sales-payment').addEventListener('change', renderSales);
+el('sales-search').addEventListener('input', renderSales);
+el('stock-filter').addEventListener('change', renderInventory);
+el('stock-search').addEventListener('input', renderInventory);
+document.addEventListener('keydown', event => {
+  if (!state || activeView !== 'billing' || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey ||
+      event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest?.('input, select, textarea, [contenteditable]')) return;
+  event.preventDefault();
+  el('search').focus();
+});
 el('language').addEventListener('change', event => { applyLanguage(event.target.value); connectionStatus(); render(); });
 window.addEventListener('online', () => { connectionStatus(); cloud.schedule(); });
 window.addEventListener('offline', connectionStatus);
-window.addEventListener('focus', () => run(refresh));
+window.addEventListener('focus', () => {
+  if (!state) return;
+  run(refresh);
+  if (desktopMode) cloud.schedule();
+});
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
-if (peers) peers.onmessage = () => run(refresh);
+document.addEventListener('fullscreenchange', () => {
+  el('desktop-fullscreen').textContent = t(document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+});
 
 applyLanguage();
 connectionStatus();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-updateState(next => { next.deviceId ||= newId(); }).then(result => {
+async function startCounter(owner, business) {
+  if (owner) selectDesktopStore(owner);
+  const result = await updateState(next => {
+    next.deviceId ||= newId();
+    if (!owner) return;
+    next.cloudOwner = owner;
+    if (business && !next.businessType) {
+      const config = businessTypes[business.kind];
+      next.businessType = business.kind;
+      next.businessName = business.name;
+      next.businessDetails = { address: business.address, phone: business.phone };
+      next.mode = config.mode;
+      next.bills[config.mode] = newBill(config.mode, config.fulfillment);
+    }
+  });
   state = result.state;
+  if (typeof BroadcastChannel === 'function') {
+    peers = new BroadcastChannel(owner ? `asm-counter-${owner}` : 'asm-counter');
+    peers.onmessage = () => run(refresh);
+  }
+  if (owner) el('cloud-signin').href = 'https://www.asmtechnologies.in/?signin=pos';
   el('startup').hidden = true;
   render();
-  cloud.schedule();
-}).catch(() => { el('startup').textContent = t('Local storage is unavailable. Allow site storage to use this demo.'); });
+  cloud.schedule(0);
+}
+
+if (desktopMode) setupDesktop(el, startCounter);
+else startCounter().catch(() => { el('startup').textContent = t('Local storage is unavailable. Allow site storage to use this demo.'); });

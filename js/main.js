@@ -106,6 +106,9 @@
   if (menuBtn && mobileMenu) menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
 
   const authModal = document.getElementById('authModal');
+  const posSignin = document.getElementById('pos-signin');
+  const desktopSignin = posSignin && new URLSearchParams(location.search).get('signin') === 'pos';
+  if (desktopSignin) posSignin.hidden = false;
   function openAuth() {
     if (!authModal) return;
     authModal.classList.remove('hidden');
@@ -235,7 +238,7 @@
     } else if (r.ok) {
       closeAuth();
       updateAuthUI();
-      alert('Welcome ' + r.user.name);
+      if (!desktopSignin) alert('Welcome ' + r.user.name);
     } else if (link) {
       googleStatus.textContent = r.msg;
       f.elements.password.focus();
@@ -250,7 +253,7 @@
     const r = await registerUser(f.elements.name.value.trim(), f.elements.email.value.trim(), f.elements.password.value, f.elements.phone.value.trim());
     if (submit) submit.disabled = false;
     f.elements.password.value = '';
-    if (r.ok) { closeAuth(); updateAuthUI(); alert('Account created. Your referral code: ' + r.user.referralCode); }
+    if (r.ok) { closeAuth(); updateAuthUI(); if (!desktopSignin) alert('Account created. Your referral code: ' + r.user.referralCode); }
     else alert(r.msg);
   });
   const skipLoginBtn = document.getElementById('skipLoginBtn');
@@ -269,6 +272,9 @@
 
   function updateAuthUI() {
     const u = currentUser();
+    if (desktopSignin) document.getElementById('pos-signin-message').textContent = u
+      ? 'Signed in. Return to the ASMs POS window to continue.'
+      : 'Sign in with your ASM email or use Continue with Google.';
     const checking = !sessionChecked && Boolean(sessionRestore);
     document.getElementById('accountChecking')?.classList.toggle('hidden', !checking);
     connectGoogle?.classList.toggle('hidden', !u);
@@ -308,7 +314,9 @@
   }
 
   if (authModal || document.getElementById('refCode') || document.querySelector('.plan-card')) {
-    restoreCustomerSession();
+    restoreCustomerSession().then(() => {
+      if (desktopSignin && !currentUser()) openAuth();
+    });
     window.addEventListener('pageshow', event => {
       if (event.persisted) restoreCustomerSession();
     });

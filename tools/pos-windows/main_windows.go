@@ -9,7 +9,7 @@ import (
 	"unsafe"
 )
 
-const posURL = "https://pos.asmtechnologies.in/studio/pos/"
+var posURL = "https://pos.asmtechnologies.in/studio/pos/"
 
 const association = `Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice`
 
@@ -81,7 +81,7 @@ func launch(b browser) bool {
 		if err != nil || !info.Mode().IsRegular() {
 			continue
 		}
-		cmd := exec.Command(path, "--app="+posURL)
+		cmd := exec.Command(path, "--app="+posURL, "--start-maximized")
 		if err := cmd.Start(); err == nil {
 			_ = cmd.Process.Release()
 			return true
@@ -100,8 +100,8 @@ func openDefaultBrowser() bool {
 
 func showStartError() {
 	messageBox := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
-	message, _ := syscall.UTF16PtrFromString("ASM Counter could not open your browser. Open https://pos.asmtechnologies.in/ in Microsoft Edge or Google Chrome.")
-	caption, _ := syscall.UTF16PtrFromString("ASM Counter")
+	message, _ := syscall.UTF16PtrFromString("ASMs POS could not open your browser. Open " + posURL + " in Microsoft Edge or Google Chrome.")
+	caption, _ := syscall.UTF16PtrFromString("ASMs POS")
 	_, _, _ = messageBox.Call(0, uintptr(unsafe.Pointer(message)), uintptr(unsafe.Pointer(caption)), 0x10)
 }
 
