@@ -5,5 +5,21 @@
     "has": [{"type": "host", "value": "pos.asmtechnologies.in"}],
     "destination": "/studio/pos/",
     "permanent": false
-  }]
+  }],
+  "headers": [
+    {
+      "source": "/studio/pos/downloads/ASM-Counter-Windows-x64.exe",
+      "headers": [
+        {"key": "Content-Type", "value": "application/octet-stream"},
+        {"key": "Content-Disposition", "value": "attachment; filename=\"ASM-Counter-Windows-x64.exe\""}
+      ]
+    },
+    {
+      "source": "/studio/pos/downloads/ASM-Counter-Windows-ARM64.exe",
+      "headers": [
+        {"key": "Content-Type", "value": "application/octet-stream"},
+        {"key": "Content-Disposition", "value": "attachment; filename=\"ASM-Counter-Windows-ARM64.exe\""}
+      ]
+    }
+  ]
 }
