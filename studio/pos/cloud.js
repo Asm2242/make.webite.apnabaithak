@@ -1,0 +1,116 @@
+import { t } from './language.js';
+
+const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
+async function request(body) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch('/api/pos-sync', body ? {
+      method: 'POST', cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    } : { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
+    const data = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.msg || 'Cloud backup is unavailable.');
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+
+export function createCloudSync(el, getState, notify) {
+  let timer, pending, synced = -1, status = '', devices = [], daily, authNeeded = false;
+
+  function render() {
+    const connected = Boolean(getState()?.cloudOwner);
+    el('connect-cloud').hidden = connected;
+    el('disconnect-cloud').hidden = !connected;
+    el('sync-now').hidden = !connected;
+    el('sync-now').disabled = Boolean(pending) || !navigator.onLine;
+    el('cloud-signin').hidden = !authNeeded;
+    el('cloud-status').textContent = t(status || (connected ? 'Waiting to sync.' : 'Backups are off for this browser.'));
+    const totals = el('cloud-metrics');
+    totals.textContent = connected && daily ? `${t('Today')} (IST) · ${daily.bills} ${t('Bills')} · ${t('Total sales')} ${amount.format(daily.gross / 100)} · ${t('Cash recorded')} ${amount.format(daily.cash / 100)}` : '';
+    const list = el('cloud-devices');
+    list.replaceChildren(...(connected ? devices.map(device => {
+      const row = document.createElement('p');
+      row.className = 'record';
+      const source = device.id === getState().deviceId ? 'This counter' : `Counter · ${device.id.slice(0, 6)}`;
+      row.textContent = `${source} · ${device.bills} bills backed up · ${new Date(device.updated).toLocaleString('en-IN')}`;
+      return row;
+    }) : []));
+  }
+
+  function schedule(delay = 650) {
+    clearTimeout(timer);
+    const active = getState();
+    if (!active?.cloudOwner || active.revision === synced) return;
+    if (!navigator.onLine) {
+      status = 'Waiting for internet to sync.';
+      render();
+      return;
+    }
+    timer = setTimeout(() => sync(), delay);
+  }
+
+  async function sync() {
+    if (pending) return pending;
+    clearTimeout(timer);
+    const local = getState();
+    if (!local.cloudOwner || !navigator.onLine) { schedule(); return; }
+    const { cloudOwner: owner, ...snapshot } = local;
+    status = 'Syncing with your ASM account…';
+    pending = (async () => {
+      let retry = 650;
+      try {
+        const result = await request({ owner, snapshot });
+        if (getState().cloudOwner === owner) {
+          synced = snapshot.revision;
+          devices = result.devices;
+          daily = result.daily;
+          status = `Last synced ${new Date().toLocaleTimeString('en-IN')}`;
+          authNeeded = false;
+        }
+      } catch (error) {
+        authNeeded = error.status === 401 || error.status === 403;
+        const retryable = !error.status || error.status >= 500 || error.status === 429;
+        status = retryable ? 'Backup queued. Retrying when the connection is available.' : error.message;
+        retry = retryable ? 30000 : 0;
+      } finally {
+        pending = null;
+        render();
+        if (retry) schedule(retry);
+      }
+    })();
+    render();
+    return pending;
+  }
+
+  async function connect(change) {
+    if (!navigator.onLine) { notify('Go online to connect your ASM account.'); return; }
+    try {
+      const { owner } = await request();
+      await change(next => { next.cloudOwner = owner; });
+      authNeeded = false;
+      await sync();
+    } catch (error) {
+      authNeeded = error.status === 401;
+      status = authNeeded ? 'Sign in on ASM Technologies, then connect this counter.' : error.message;
+      render();
+    }
+  }
+
+  async function disconnect(change) {
+    await change(next => { delete next.cloudOwner; });
+    authNeeded = false;
+    status = '';
+    synced = -1;
+    devices = [];
+    daily = undefined;
+    render();
+  }
+
+  return { render, schedule, sync, connect, disconnect };
+}

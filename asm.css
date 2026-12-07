@@ -284,3 +284,8 @@ button:disabled { opacity: .5; cursor: default; }
 .google-divider::before, .google-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 #googleSignInButton { display: grid; justify-items: center; min-height: 40px; }
 #googleSignInButton:empty { min-height: 0; }
+
+.pos-feature { margin-top: .75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1.4rem; }
+.pos-feature h3 { margin-block: 0 .28rem; }
+.pos-feature p { margin-bottom: 0; }
+.pos-feature .actions { column-gap: 1rem; }

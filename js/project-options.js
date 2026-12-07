@@ -2,6 +2,7 @@ export const services = [
   ['website-development', 'Website development'],
   ['ecommerce', 'E-commerce development'],
   ['restaurant-ordering', 'Restaurant ordering'],
+  ['pos-setup', 'POS setup for cafés and shops'],
   ['business-dashboards', 'Business dashboards'],
   ['custom-web-apps', 'Custom web applications'],
   ['ai-chatbot', 'AI chatbot integration'],

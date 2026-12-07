@@ -225,3 +225,14 @@
   .service-card:hover { transform: none; }
 }
 .services-page .section { padding-block: clamp(2rem, 5.1vw, 4.6rem); }
+
+.pos-preview {
+  margin: 0;
+  padding: .55rem;
+  border: 1px solid var(--service-line);
+  border-radius: .95rem;
+  background: var(--service-panel);
+  box-shadow: 0 16px 56px #070a1b66;
+}
+.pos-preview img { width: 100%; height: auto; border-radius: .55rem; }
+.pos-preview figcaption { padding: .46rem .35rem .08rem; font-size: .82rem; color: var(--service-muted); }

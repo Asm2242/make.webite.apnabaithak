@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b35">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Try ASM Counter, an installable point-of-sale demo for restaurant and retail billing.">
+  <title>ASM Counter · Point of sale demo</title>
+  <link rel="icon" href="/assets/asm-logo-icon.png">
+  <link rel="apple-touch-icon" href="/assets/asm-logo-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./counter.css">
+  <script type="module" src="./counter.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="/services/pos-setup.html"><img src="/assets/asm-logo-icon.png" alt="" width="42" height="42"><span>ASM Counter<small>Point of sale</small></span></a>
+      <nav class="views" aria-label="POS screens">
+        <button type="button" data-view="billing" aria-current="page">Billing</button>
+        <button type="button" data-view="held">Held bills <span id="held-count" class="count"></span></button>
+        <button type="button" data-view="inventory">Inventory</button>
+        <button type="button" data-view="sales">Sales</button>
+        <button type="button" data-view="cloud">Cloud</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/services/pos-setup.html">POS setup by ASM ↗</a>
+        <button type="button" data-action="install">Install app</button>
+      </div>
+    </aside>
+    <main id="main">
+      <header class="topline">
+        <div><div class="meta"><span class="demo-tag">Demo store</span><span id="connection" aria-live="polite">Online</span></div><h1 id="page-title" tabindex="-1">Billing counter</h1></div>
+        <div class="top-controls"><label>Business mode<select id="mode"><option value="restaurant">Restaurant</option><option value="retail">Retail</option></select></label><label>Language<select id="language"><option value="en">English</option><option value="hi-Latn">Hinglish</option></select></label></div>
+      </header>
+      <p class="local-note">Sample catalog. Data stays in this browser until you enable cloud backup.</p>
+      <noscript><p>Enable JavaScript to use the point of sale.</p></noscript>
+      <p id="startup" role="status">Opening workspace…</p>
+      <section id="view-billing" class="view billing" aria-label="Billing" hidden>
+        <div class="catalog panel">
+          <header class="panel-heading"><div><h2 id="catalog-title">Menu</h2><p id="catalog-count"></p></div></header>
+          <form id="search-form" role="search">
+            <label for="search">Find an item</label>
+            <div class="search-row"><input id="search" type="search" placeholder="Search name or scan barcode" autocomplete="off" enterkeyhint="search"><button type="submit" class="secondary">Find</button></div>
+          </form>
+          <div id="categories" class="categories" aria-label="Categories"></div>
+          <div id="products" class="product-grid"></div>
+        </div>
+        <section id="current-bill" class="bill panel" aria-labelledby="bill-title">
+          <header class="panel-heading"><div><h2 id="bill-title" tabindex="-1">Current bill</h2><p id="bill-count"></p></div></header>
+          <div id="restaurant-options" class="fields">
+            <label>Order type<select id="fulfillment"><option value="takeaway">Takeaway</option><option value="dine-in">Dine-in</option></select></label>
+            <label id="table-label" hidden>Table<input id="table-number" type="text" maxlength="16" placeholder="e.g. 4" autocomplete="off"></label>
+          </div>
+          <div id="cart-lines" class="cart-lines"></div>
+          <dl id="totals" class="totals"></dl>
+          <form id="checkout-form">
+            <div class="fields">
+              <label>Payment method<select id="payment"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option><option value="split">Split: cash + UPI</option></select></label>
+              <label id="cash-label" hidden>Cash amount (₹)<input id="cash" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal"></label>
+            </div>
+            <p id="split-note" class="hint" hidden></p>
+            <button id="complete-sale" type="submit" class="primary checkout" disabled>Record payment</button>
+            <div class="bill-actions"><button id="hold" type="button" class="secondary" data-action="hold" disabled>Hold bill</button><button id="kot" type="button" class="secondary" data-action="kot" disabled>Print KOT</button></div>
+          </form>
+        </section>
+      </section>
+      <section id="view-held" class="view panel" aria-labelledby="held-title" hidden>
+        <header class="panel-heading"><div><h2 id="held-title">Parked orders</h2><p>Resume a bill when the customer is ready to pay.</p></div></header>
+        <div id="held-list" class="record-list"></div>
+      </section>
+      <section id="view-inventory" class="view panel" aria-labelledby="stock-title" hidden>
+        <header class="panel-heading"><div><h2 id="stock-title">Item catalog</h2><p id="stock-summary"></p></div><button type="button" class="primary" data-action="add-product">Add item</button></header>
+        <div id="inventory-list" class="record-list"></div>
+        <section id="raw-section" class="inventory-section" aria-labelledby="raw-title"><header class="panel-heading"><div><h2 id="raw-title">Ingredients</h2><p>Recipe quantities are deducted when you record a sale.</p></div><button type="button" class="secondary" data-action="add-ingredient">Add ingredient</button></header><div id="raw-list" class="record-list"></div><h3>Recent wastage</h3><div id="waste-list" class="record-list"></div></section>
+      </section>
+      <section id="view-sales" class="view panel" aria-labelledby="sales-title" hidden>
+        <header class="panel-heading"><div><h2 id="sales-title">Sales history</h2><p>View receipts and export recorded sales.</p></div><div class="inline-actions"><button type="button" class="secondary" data-action="export">Export CSV</button><button type="button" class="secondary" data-action="daily-report">Share daily report</button></div></header>
+        <label class="period">Period<select id="period"><option value="today">Today</option><option value="all">All time</option></select></label>
+        <div id="sales-metrics" class="metrics"></div>
+        <div id="sales-list" class="record-list"></div>
+      </section>
+      <section id="view-cloud" class="view panel" aria-labelledby="cloud-title" hidden>
+        <header class="panel-heading"><div><h2 id="cloud-title">Cloud backup</h2><p>Connect your ASM account to back up this counter automatically when it is online.</p></div></header>
+        <p id="cloud-status" role="status"></p>
+        <div class="inline-actions cloud-actions"><button type="button" class="primary" id="connect-cloud" data-action="connect-cloud">Connect ASM account</button><button type="button" class="primary" id="sync-now" data-action="sync-now" hidden>Sync now</button><button type="button" class="secondary" id="disconnect-cloud" data-action="disconnect-cloud" hidden>Disconnect backup</button><a href="/" target="_blank" rel="noopener" id="cloud-signin" hidden>Open ASM sign-in ↗</a></div>
+        <div id="cloud-metrics" class="record-list"></div><div id="cloud-devices" class="record-list"></div>
+      </section>
+    </main>
+  </div>
+  <button type="button" id="jump-bill" class="primary jump" data-action="jump" hidden></button>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <form id="item-form">
+      <header class="panel-heading"><h2 id="item-title">Add item</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+      <label>Item name<input name="itemName" maxlength="60" required></label>
+      <label>Category<input name="category" maxlength="32" required></label>
+      <label>SKU or barcode<input name="sku" maxlength="32" required autocomplete="off"></label>
+      <div class="fields"><label>Price before tax (₹)<input name="price" type="number" min="0.01" max="100000" step="0.01" required></label><label>GST (%)<input name="tax" type="number" min="0" max="100" step="0.01" required></label></div>
+      <label>Units in stock<input name="stock" type="number" min="0" max="10000" step="1" required></label>
+      <fieldset id="recipe-fields"><legend>Ingredients per item</legend><div class="recipe-inputs" id="recipe-inputs"></div></fieldset>
+      <p id="item-error" class="hint" role="status"></p>
+      <button type="submit" class="primary">Save item</button>
+    </form>
+  </dialog>
+  <dialog id="adjust-dialog" aria-labelledby="adjust-title">
+    <form id="adjust-form">
+      <header class="panel-heading"><h2 id="adjust-title">Adjust stock</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+      <input type="hidden" name="id">
+      <label>Adjustment<select name="kind"><option value="received">Stock received</option><option value="waste">Wastage</option></select></label>
+      <label><span>Quantity <span id="adjust-unit"></span></span><input name="qty" type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>
+      <label>Note<input name="note" maxlength="100" placeholder="e.g. Spillage"></label>
+      <p id="adjust-error" class="hint" role="status"></p>
+      <button type="submit" class="primary">Save adjustment</button>
+    </form>
+  </dialog>
+  <dialog id="ingredient-dialog" aria-labelledby="ingredient-title">
+    <form id="ingredient-form">
+      <header class="panel-heading"><h2 id="ingredient-title">Add ingredient</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+      <label>Ingredient name<input name="ingredientName" maxlength="60" required></label>
+      <label>Unit<select name="unit"><option value="g">Grams</option><option value="ml">Millilitres</option><option value="each">Pieces</option></select></label>
+      <label>Opening stock<input name="stock" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label>
+      <p id="ingredient-error" class="hint" role="status"></p>
+      <button type="submit" class="primary">Save ingredient</button>
+    </form>
+  </dialog>
+  <dialog id="print-dialog" aria-labelledby="print-title">
+    <div class="dialog-toolbar panel-heading"><h2 id="print-title">Receipt</h2><button type="button" class="secondary" data-action="close">Close</button></div>
+    <div id="print-content" class="print-content"></div>
+    <button type="button" class="primary print-button" data-action="print">Print</button>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <header class="panel-heading"><h2 id="install-title">Install ASM Counter</h2><button type="button" class="secondary" data-action="close">Close</button></header>
+    <p>On desktop, look for Install in Chrome or Edge. On Android, open the Chrome menu and choose Add to Home screen. On iPhone or iPad, open the Safari Share menu and choose Add to Home Screen.</p>
+  </dialog>
+</body>
+</html>
