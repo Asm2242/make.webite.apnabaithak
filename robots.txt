@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://asm-technologies.vercel.app/sitemap.xml
+Sitemap: https://www.asmtechnologies.in/sitemap.xml
