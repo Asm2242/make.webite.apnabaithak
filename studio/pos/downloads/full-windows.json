@@ -1,0 +1,37 @@
+{
+  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/9ce0a0f5d843c5e78149d5213671e74a80d2f033/windows-pos/1.2.0/",
+  "name": "ASMs-POS-Desktop-1.2.0-Full-Setup.exe",
+  "bytes": 220615902,
+  "parts": [
+    {
+      "file": "part-00",
+      "bytes": 44000000,
+      "sha256": "b68699798576f1043eca278591513b8c662da851545aa754d9bb47c941f60c7a"
+    },
+    {
+      "file": "part-01",
+      "bytes": 44000000,
+      "sha256": "ffe96c93eca571d6f53be38328640911915cad914cb25c53c7bc1ca79fece459"
+    },
+    {
+      "file": "part-02",
+      "bytes": 44000000,
+      "sha256": "78a62a36322fdbb4b41f83e88d71ce25097098dc52706fa198944643dc5d8fbf"
+    },
+    {
+      "file": "part-03",
+      "bytes": 44000000,
+      "sha256": "e7522bdbb7989bd9996e1fa959ecfc80357a66ff2cc9ede3ecb2f25c972f6a1f"
+    },
+    {
+      "file": "part-04",
+      "bytes": 44000000,
+      "sha256": "a979021ea7e526c6bb8db42a147b0fb6d011bd29f24b07221eea2d28b4a6b585"
+    },
+    {
+      "file": "part-05",
+      "bytes": 615902,
+      "sha256": "ab49b144279241487e1150cba33b0161910a1207b2141af4c5c1d41671c51a32"
+    }
+  ]
+}
