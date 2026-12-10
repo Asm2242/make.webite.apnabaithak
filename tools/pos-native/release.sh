@@ -13,7 +13,7 @@ trap 'rm -rf "$build_dir"' EXIT
 
 openssl pkey -in "$POS_RELEASE_KEY" -pubout -outform DER | tail -c 32 | base64 -w0 > "$build_dir/update.pub"
 cmp "$source_dir/update.pub" "$build_dir/update.pub"
-cp "$source_dir/"*.go "$source_dir/go.mod" "$source_dir/go.sum" "$source_dir/update.pub" "$build_dir/"
+cp "$source_dir/"*.go "$source_dir/go.mod" "$source_dir/go.sum" "$source_dir/update.pub" "$source_dir/brand.png" "$build_dir/"
 cd "$build_dir"
 
 go run -buildvcs=false github.com/tc-hib/go-winres@v0.3.3 simply \

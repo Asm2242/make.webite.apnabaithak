@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	_ "embed"
 	"encoding/csv"
 	"errors"
 	"fmt"
+	"image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,13 +20,16 @@ import (
 	d "github.com/lxn/walk/declarative"
 )
 
-var navy = walk.RGB(18, 28, 57)
-var muted = walk.RGB(83, 99, 128)
-var ink = walk.RGB(25, 38, 68)
-var paper = walk.RGB(241, 245, 252)
+var navy = walk.RGB(17, 22, 46)
+var muted = walk.RGB(87, 98, 120)
+var ink = walk.RGB(25, 29, 53)
+var paper = walk.RGB(238, 242, 250)
 var baseFont = d.Font{Family: "Segoe UI", PointSize: 10}
 var panelMargins = d.Margins{Left: 14, Top: 12, Right: 14, Bottom: 12}
 var categories = []string{"Restaurant", "Café", "Retail"}
+
+//go:embed brand.png
+var brandImage []byte
 
 type field struct {
 	Label, Value string
@@ -257,24 +263,32 @@ func line(children ...d.Widget) d.Composite {
 }
 
 type app struct {
-	store                                                          *store
-	dir                                                            string
-	actor                                                          person
-	window                                                         *walk.MainWindow
-	tabs                                                           *walk.TabWidget
-	business                                                       counter
-	cart                                                           draft
-	catalog, cartRows, inventory, salesRows, heldRows, staffRows   grid
-	catalogView, cartView, invView, salesView, heldView, staffView *walk.TableView
-	search, tableNo, customer, phone                               *walk.LineEdit
-	orderType                                                      *walk.ComboBox
-	total, salesTotal, cloudStatus                                 *walk.Label
-	historyToday                                                   *walk.CheckBox
-	products                                                       []product
-	sales                                                          []receipt
-	activeStaff                                                    []person
-	wake                                                           chan struct{}
-	locked                                                         bool
+	store                                                                                       *store
+	dir                                                                                         string
+	actor                                                                                       person
+	window                                                                                      *walk.MainWindow
+	business                                                                                    counter
+	cart                                                                                        draft
+	inventory, salesRows, heldRows, staffRows                                                   grid
+	invView, salesView, heldView, staffView                                                     *walk.TableView
+	catalogScroll, cartScroll                                                                   *walk.ScrollView
+	categoryPicker, productCards, cartCards                                                     *walk.Composite
+	customerFields, tableField, cashField                                                       *walk.Composite
+	search, tableNo, customer, phone, cash                                                      *walk.LineEdit
+	orderType, tender                                                                           *walk.ComboBox
+	cashLabel, catalogCount, billCount, subtotal, tax, total, salesTotal, cloudStatus, syncChip *walk.Label
+	todayRevenue, todayBills, stockAlert, recentBills                                           *walk.Label
+	historyToday                                                                                *walk.CheckBox
+	products                                                                                    []product
+	sales                                                                                       []receipt
+	activeStaff                                                                                 []person
+	group                                                                                       string
+	groups                                                                                      []string
+	cardColumns                                                                                 int
+	wake                                                                                        chan struct{}
+	locked                                                                                      bool
+	navigate                                                                                    func(int)
+	paymentButton                                                                               *walk.CustomWidget
 }
 
 func (a *app) newDraft() {
@@ -294,9 +308,11 @@ func (a *app) fillDraft() {
 		kind = 1
 	}
 	a.orderType.SetCurrentIndex(kind)
+	a.showTable()
 	a.tableNo.SetText(a.cart.Table)
 	a.customer.SetText(a.cart.Customer)
 	a.phone.SetText(a.cart.Phone)
+	a.customerFields.SetVisible(a.cart.Customer != "" || a.cart.Phone != "")
 	a.renderCart()
 }
 
@@ -325,12 +341,13 @@ func (a *app) pull() {
 		return
 	}
 	a.business = c
+	a.activeGroupOptions()
 	a.filterCatalog()
 	a.renderCart()
 	if a.invView != nil {
 		rows := make([][]string, 0, len(c.Products))
 		for _, p := range c.Products {
-			rows = append(rows, []string{p.SKU, p.Name, money(p.Price), amount(p.GST) + "%", strconv.Itoa(p.Stock)})
+			rows = append(rows, []string{p.SKU, p.Name, groupOf(p), money(p.Price), amount(p.GST) + "%", strconv.Itoa(p.Stock)})
 		}
 		a.inventory.replace(rows)
 	}
@@ -351,67 +368,87 @@ func (a *app) pull() {
 		a.staffRows.replace(rows)
 	}
 	a.refreshSales()
+	a.refreshOverview()
 }
+
 func (a *app) filterCatalog() {
-	if a.search == nil {
+	if a.search == nil || a.catalogCount == nil {
 		return
 	}
 	query := strings.ToLower(strings.TrimSpace(a.search.Text()))
-	rows := [][]string{}
-	a.products = nil
-	for _, p := range a.business.Products {
-		if strings.Contains(strings.ToLower(p.Name), query) || strings.Contains(strings.ToLower(p.SKU), query) {
-			a.products = append(a.products, p)
-			rows = append(rows, []string{p.SKU, p.Name, money(p.Price), strconv.Itoa(p.Stock)})
+	a.products = a.products[:0]
+	for _, item := range a.business.Products {
+		matches := strings.Contains(strings.ToLower(item.Name), query) || strings.Contains(strings.ToLower(item.SKU), query)
+		inGroup := a.group == "" || strings.EqualFold(a.group, groupOf(item))
+		if matches && inGroup {
+			a.products = append(a.products, item)
 		}
 	}
-	a.catalog.replace(rows)
-	if len(rows) > 0 && a.catalogView != nil {
-		a.catalogView.SetCurrentIndex(0)
+	a.catalogCount.SetText(fmt.Sprintf("%d items available to browse", len(a.products)))
+	a.drawProducts()
+}
+
+func (a *app) showTable() {
+	if a.orderType != nil && a.tableField != nil {
+		a.tableField.SetVisible(a.business.Category != "Retail" && a.orderType.CurrentIndex() == 1)
 	}
 }
+
 func (a *app) renderCart() {
 	if a.total == nil {
 		return
 	}
-	items := make(map[string]product)
+	items := make(map[string]product, len(a.business.Products))
 	for _, p := range a.business.Products {
 		items[p.ID] = p
 	}
-	var rows [][]string
-	var total int64
-	for _, l := range a.cart.Lines {
-		p := items[l.Product]
-		net := p.Price * int64(l.Qty)
-		tax := (net*p.GST + 5000) / 10000
-		total += net + tax
-		rows = append(rows, []string{p.Name, strconv.Itoa(l.Qty), money(net + tax)})
+	var subtotal, tax int64
+	var units int
+	for _, entry := range a.cart.Lines {
+		p := items[entry.Product]
+		net := p.Price * int64(entry.Qty)
+		subtotal += net
+		tax += (net*p.GST + 5000) / 10000
+		units += entry.Qty
 	}
-	a.cartRows.replace(rows)
-	a.total.SetText("Total  " + money(total))
+	a.cartItems(items)
+	a.billCount.SetText(fmt.Sprintf("%d items in this bill", units))
+	a.subtotal.SetText(money(subtotal))
+	a.tax.SetText(money(tax))
+	a.total.SetText(money(subtotal + tax))
+	if a.paymentButton != nil {
+		a.paymentButton.Invalidate()
+	}
 }
 
-func (a *app) addSelected(scan bool) {
-	i := a.catalogView.CurrentIndex()
-	if scan {
-		query := strings.TrimSpace(a.search.Text())
-		for row, p := range a.products {
-			if strings.EqualFold(query, p.SKU) {
-				i = row
-				break
+func (a *app) addFirst(clearSearch bool) {
+	query := strings.TrimSpace(a.search.Text())
+	if query != "" {
+		for _, item := range a.business.Products {
+			if strings.EqualFold(query, item.SKU) {
+				a.addProduct(item)
+				if clearSearch && item.Stock > 0 {
+					a.search.SetText("")
+				}
+				return
 			}
 		}
 	}
-	if i < 0 || i >= len(a.products) {
-		return
+	if len(a.products) == 1 {
+		a.addProduct(a.products[0])
+		if clearSearch && a.products[0].Stock > 0 {
+			a.search.SetText("")
+		}
 	}
-	p := a.products[i]
+}
+
+func (a *app) addProduct(p product) {
 	if p.Stock == 0 {
 		failure(a.window, errors.New("This item is out of stock"))
 		return
 	}
-	for j := range a.cart.Lines {
-		entry := &a.cart.Lines[j]
+	for i := range a.cart.Lines {
+		entry := &a.cart.Lines[i]
 		if entry.Product == p.ID {
 			if entry.Qty >= min(p.Stock, 10000) {
 				failure(a.window, errors.New("No further stock is available"))
@@ -419,29 +456,14 @@ func (a *app) addSelected(scan bool) {
 			}
 			entry.Qty++
 			a.renderCart()
-			if scan {
-				a.search.SetText("")
-			}
 			return
 		}
 	}
 	a.cart.Lines = append(a.cart.Lines, draftLine{Product: p.ID, Qty: 1})
 	a.renderCart()
-	if scan {
-		a.search.SetText("")
-	}
 }
 
-func (a *app) setQty(remove bool) {
-	i := a.cartView.CurrentIndex()
-	if i < 0 || i >= len(a.cart.Lines) {
-		return
-	}
-	if remove {
-		a.cart.Lines = append(a.cart.Lines[:i], a.cart.Lines[i+1:]...)
-		a.renderCart()
-		return
-	}
+func (a *app) setQty(i int) {
 	entry := a.cart.Lines[i]
 	form(a.window, "Change quantity", "Apply", []field{textField("Units", strconv.Itoa(entry.Qty))}, func(v []string) error {
 		n, err := strconv.Atoi(strings.TrimSpace(v[0]))
@@ -495,39 +517,32 @@ func (a *app) receipt(r receipt, kitchen bool) {
 }
 
 func (a *app) payment() {
-	bill := a.readDraft()
-	c, err := a.store.settings()
-	if err != nil {
-		failure(a.window, err)
+	methods := []string{"Cash", "UPI", "Card", "Cash + UPI"}
+	index := a.tender.CurrentIndex()
+	if index < 0 || index >= len(methods) {
 		return
 	}
-	preview, err := buildReceipt(&c, bill)
-	if err != nil {
-		failure(a.window, err)
-		return
-	}
-	var sale receipt
-	if form(a.window, "Record payment — "+money(preview.Total), "Save bill", []field{
-		choiceField("Payment method", []string{"Cash", "UPI", "Card", "Cash + UPI"}, "Cash"),
-		textField("Cash received (optional for Cash, required for split)", ""),
-	}, func(v []string) error {
-		var cash *int64
-		if strings.TrimSpace(v[1]) != "" {
-			n, err := parseMoney(v[1])
+	var cash *int64
+	if index == 0 || index == 3 {
+		if value := strings.TrimSpace(a.cash.Text()); value != "" {
+			amount, err := parseMoney(value)
 			if err != nil {
-				return err
+				failure(a.window, err)
+				return
 			}
-			cash = &n
+			cash = &amount
 		}
-		var err error
-		sale, err = a.store.pay(a.actor.ID, bill, v[0], cash)
-		return err
-	}) {
-		a.newDraft()
-		a.pull()
-		a.kick()
-		a.receipt(sale, false)
 	}
+	sale, err := a.store.pay(a.actor.ID, a.readDraft(), methods[index], cash)
+	if err != nil {
+		failure(a.window, err)
+		return
+	}
+	a.cash.SetText("")
+	a.newDraft()
+	a.pull()
+	a.kick()
+	a.receipt(sale, false)
 }
 
 func (a *app) holdBill() {
@@ -549,7 +564,7 @@ func (a *app) resumeBill() {
 	}
 	a.cart = a.business.Held[i]
 	a.fillDraft()
-	a.tabs.SetCurrentIndex(0)
+	a.navigate(0)
 }
 func (a *app) kot() {
 	c, err := a.store.settings()
@@ -575,22 +590,23 @@ func (a *app) editItem(edit bool) {
 		p = a.business.Products[i]
 	}
 	if form(a.window, "Stock item", "Save item", []field{
-		textField("SKU or barcode", p.SKU), textField("Item name", p.Name), textField("Price before GST (₹)", amount(p.Price)),
+		textField("SKU or barcode", p.SKU), textField("Item name", p.Name), textField("Category", p.Group),
+		textField("Price before GST (₹)", amount(p.Price)),
 		textField("GST rate (%)", amount(p.GST)), textField("Units in stock", strconv.Itoa(p.Stock)),
 	}, func(v []string) error {
-		price, err := parseMoney(v[2])
+		price, err := parseMoney(v[3])
 		if err != nil {
 			return err
 		}
-		gst, err := parseMoney(v[3])
+		gst, err := parseMoney(v[4])
 		if err != nil {
 			return err
 		}
-		units, err := strconv.Atoi(strings.TrimSpace(v[4]))
+		units, err := strconv.Atoi(strings.TrimSpace(v[5]))
 		if err != nil {
 			return errors.New("Enter the stock count in whole units")
 		}
-		return a.store.saveProduct(a.actor.ID, product{ID: p.ID, SKU: v[0], Name: v[1], Price: price, GST: gst, Stock: units})
+		return a.store.saveProduct(a.actor.ID, product{ID: p.ID, SKU: v[0], Name: v[1], Group: v[2], Price: price, GST: gst, Stock: units})
 	}) {
 		a.pull()
 		a.kick()
@@ -691,6 +707,19 @@ func (a *app) syncWorker(ctx context.Context, done chan struct{}) {
 			if a.cloudStatus != nil && !a.cloudStatus.IsDisposed() {
 				a.cloudStatus.SetText(msg)
 			}
+			if a.syncChip != nil && !a.syncChip.IsDisposed() {
+				switch {
+				case err != nil:
+					a.syncChip.SetText("Sync pending")
+					a.syncChip.SetTextColor(rust)
+				case msg == "All sales and stock synced":
+					a.syncChip.SetText("Cloud synced")
+					a.syncChip.SetTextColor(green)
+				default:
+					a.syncChip.SetText("Local counter")
+					a.syncChip.SetTextColor(muted)
+				}
+			}
 		})
 	}
 }
@@ -739,109 +768,18 @@ func (a *app) run() error {
 	}
 	a.business = config
 	a.newDraft()
-	isOwner := a.actor.Role == "Owner"
-	orderTypes := []string{"Takeaway", "Dine-in"}
-	if config.Category == "Retail" {
-		orderTypes = []string{"Retail"}
-	}
-	billControls := []d.Widget{d.Label{Text: "Current bill", Font: d.Font{Family: "Segoe UI", PointSize: 15, Bold: true}},
-		line(d.ComboBox{AssignTo: &a.orderType, Model: orderTypes, CurrentIndex: 0}, d.LineEdit{AssignTo: &a.tableNo, CueBanner: "Table number", MaxLength: 25, Visible: config.Category != "Retail"}),
-		table(&a.cartView, &a.cartRows, col("Item", 160), col("Qty", 55), col("Amount", 90)),
-		line(btn("Quantity…", func() { a.setQty(false) }), btn("Remove", func() { a.setQty(true) })),
-		d.LineEdit{AssignTo: &a.customer, CueBanner: "Customer name (optional)", MaxLength: 80},
-		d.LineEdit{AssignTo: &a.phone, CueBanner: "Phone number (optional)", MaxLength: 24},
-		d.Label{AssignTo: &a.total, Text: "Total  ₹0.00", Font: d.Font{Family: "Segoe UI", PointSize: 17, Bold: true}, TextColor: ink},
-		line(btn("Hold bill", a.holdBill), d.PushButton{Text: "KOT preview", OnClicked: a.kot, Visible: config.Category != "Retail"}, btn("Record payment…", a.payment)),
-	}
-	pages := []d.TabPage{
-		{Title: "Billing", Layout: d.HBox{Margins: panelMargins, Spacing: 12}, Children: []d.Widget{
-			d.Composite{StretchFactor: 3, Layout: d.VBox{MarginsZero: true}, Children: []d.Widget{
-				d.Label{Text: "Item catalogue", Font: d.Font{Family: "Segoe UI", PointSize: 15, Bold: true}},
-				line(d.LineEdit{AssignTo: &a.search, CueBanner: "Search items or scan SKU", OnTextChanged: a.filterCatalog,
-					OnKeyDown: func(key walk.Key) {
-						if key == walk.KeyReturn {
-							a.addSelected(true)
-						}
-					}},
-					btn("Add to bill", func() { a.addSelected(false) })),
-				table(&a.catalogView, &a.catalog, col("SKU", 115), col("Item", 220), col("Price", 95), col("Available", 85)),
-			}},
-			d.Composite{StretchFactor: 2, Layout: d.VBox{MarginsZero: true}, Children: billControls},
-		}},
-		{Title: "Held bills", Layout: d.VBox{Margins: panelMargins}, Children: []d.Widget{
-			table(&a.heldView, &a.heldRows, col("Held at", 150), col("Order", 110), col("Table", 100), col("Customer", 160), col("Items", 70)),
-			line(btn("Resume selected bill", a.resumeBill), d.HSpacer{}),
-		}},
-		{Title: "Sales", Layout: d.VBox{Margins: panelMargins}, Children: []d.Widget{
-			line(d.CheckBox{AssignTo: &a.historyToday, Text: "Today only", Checked: true, OnCheckedChanged: a.refreshSales}, d.HSpacer{},
-				d.Label{AssignTo: &a.salesTotal, TextColor: ink, Font: d.Font{Family: "Segoe UI", PointSize: 12, Bold: true}}),
-			table(&a.salesView, &a.salesRows, col("Receipt", 130), col("Time", 130), col("Order", 120), col("Cashier", 160), col("Total", 100)),
-			line(btn("Open receipt", a.viewReceipt), d.PushButton{Text: "Export CSV", OnClicked: a.export, Visible: isOwner}, d.HSpacer{}),
-		}},
-	}
-	if isOwner {
-		pages = append(pages,
-			d.TabPage{Title: "Inventory", Layout: d.VBox{Margins: panelMargins}, Children: []d.Widget{
-				table(&a.invView, &a.inventory, col("SKU", 130), col("Item", 230), col("Price", 110), col("GST", 75), col("Stock", 80)),
-				line(btn("Add item…", func() { a.editItem(false) }), btn("Edit selected…", func() { a.editItem(true) }), d.HSpacer{}),
-			}},
-			d.TabPage{Title: "Team", Layout: d.VBox{Margins: panelMargins}, Children: []d.Widget{
-				table(&a.staffView, &a.staffRows, col("Profile", 250), col("Role", 140)),
-				line(btn("Add employee…", a.addStaff), btn("Remove employee…", a.removeStaff), d.HSpacer{}),
-			}},
-			d.TabPage{Title: "Cloud and Updates", Layout: d.VBox{Margins: panelMargins, Spacing: 12}, Children: []d.Widget{
-				d.Label{Text: "Cloud sync", Font: d.Font{Family: "Segoe UI", PointSize: 16, Bold: true}, TextColor: ink},
-				d.Label{AssignTo: &a.cloudStatus, Text: "Checking cloud status…", TextColor: muted},
-				line(btn("Link ASM account…", a.linkCloud), btn("Sync now", a.kick), d.HSpacer{}),
-				d.Label{Text: "Desktop updates", Font: d.Font{Family: "Segoe UI", PointSize: 16, Bold: true}, TextColor: ink},
-				d.Label{Text: "Installed version " + version, TextColor: muted},
-				line(btn("Check for updates…", func() {
-					if showUpdate(a.window, a.dir, false) {
-						a.window.Close()
-					}
-				}), d.HSpacer{}),
-				d.VSpacer{},
-			}},
-		)
-	}
-	var screenButton *walk.PushButton
-	setFullscreen := func(fullscreen bool) {
-		if err := a.window.SetFullscreen(fullscreen); err != nil {
-			failure(a.window, err)
-			return
-		}
-		if fullscreen {
-			screenButton.SetText("Exit full screen")
-		} else {
-			screenButton.SetText("Full screen")
+	var logo walk.Image
+	if image, decodeErr := png.Decode(bytes.NewReader(brandImage)); decodeErr == nil {
+		if bitmap, bitmapErr := walk.NewBitmapFromImage(image); bitmapErr == nil {
+			logo = bitmap
+			defer bitmap.Dispose()
 		}
 	}
-	err = (d.MainWindow{AssignTo: &a.window, Title: config.Business + " — ASMs POS Desktop", Font: baseFont,
-		MinSize: d.Size{Width: 860, Height: 570}, Size: d.Size{Width: 1140, Height: 740}, Background: d.SolidColorBrush{Color: paper},
-		Layout: d.VBox{MarginsZero: true, Spacing: 0}, Children: []d.Widget{
-			d.Composite{Layout: d.HBox{Margins: d.Margins{Left: 20, Top: 14, Right: 20, Bottom: 14}}, Background: d.SolidColorBrush{Color: navy}, Children: []d.Widget{
-				d.Composite{Layout: d.VBox{MarginsZero: true, Spacing: 2}, Background: d.SolidColorBrush{Color: navy}, Children: []d.Widget{
-					d.Label{Text: config.Business, TextColor: walk.RGB(255, 255, 255), Font: d.Font{Family: "Segoe UI", PointSize: 18, Bold: true}},
-					d.Label{Text: "ASMs POS Desktop  ·  " + config.Category + "  ·  " + a.actor.Name, TextColor: walk.RGB(209, 221, 245)},
-				}}, d.HSpacer{}, d.PushButton{AssignTo: &screenButton, Text: "Full screen",
-					OnClicked: func() { setFullscreen(!a.window.Fullscreen()) }},
-				btn("Lock counter", func() {
-					if len(a.cart.Lines) > 0 {
-						if err := a.store.hold(a.actor.ID, a.readDraft()); err != nil {
-							failure(a.window, err)
-							return
-						}
-					}
-					a.locked = true
-					a.window.Close()
-				}),
-			}},
-			d.TabWidget{AssignTo: &a.tabs, Pages: pages},
-		}}).Create()
-	if err != nil {
+	if err := a.buildWindow(logo); err != nil {
 		return err
 	}
 	a.fillDraft()
+	a.updateCheckout()
 	a.pull()
 	a.wake = make(chan struct{}, 1)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -849,7 +787,10 @@ func (a *app) run() error {
 	go a.syncWorker(ctx, done)
 	a.kick()
 	a.window.Show()
-	setFullscreen(true)
+	if err := a.window.SetFullscreen(true); err != nil {
+		failure(a.window, err)
+	}
+	_ = a.search.SetFocus()
 	a.window.Run()
 	cancel()
 	<-done

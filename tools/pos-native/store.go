@@ -34,9 +34,9 @@ type person struct {
 }
 
 type product struct {
-	ID, SKU, Name string
-	Price, GST    int64
-	Stock         int
+	ID, SKU, Name, Group string
+	Price, GST           int64
+	Stock                int
 }
 
 type draftLine struct {
@@ -289,6 +289,10 @@ func (s *store) removeStaff(owner, id string) error {
 
 func (s *store) saveProduct(owner string, p product) error {
 	p.Name, p.SKU = strings.TrimSpace(p.Name), strings.TrimSpace(p.SKU)
+	p.Group = strings.TrimSpace(p.Group)
+	if len([]rune(p.Group)) > 40 {
+		return errors.New("Enter a category of up to 40 characters")
+	}
 	if p.Name == "" || p.SKU == "" || len([]rune(p.Name)) > 100 || len([]rune(p.SKU)) > 50 {
 		return errors.New("Enter an item name and SKU")
 	}
