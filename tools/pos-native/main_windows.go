@@ -244,7 +244,7 @@ func (g *grid) Value(row, col int) interface{} {
 func (g *grid) replace(rows [][]string) { g.rows = rows; g.PublishRowsReset() }
 
 func table(view **walk.TableView, model *grid, columns ...d.TableViewColumn) d.TableView {
-	return d.TableView{AssignTo: view, Model: model, Columns: columns, LastColumnStretched: true, AlternatingRowBG: true}
+	return d.TableView{AssignTo: view, Model: model, Columns: columns, AlternatingRowBG: true}
 }
 func col(title string, width int) d.TableViewColumn {
 	return d.TableViewColumn{Title: title, Width: width}
