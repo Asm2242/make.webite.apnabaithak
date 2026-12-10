@@ -1,0 +1,38 @@
+.asm-chooser{display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,2.7fr);gap:1rem}
+.asm-chooser nav{display:grid;align-content:start;gap:.55rem}
+.asm-chooser nav a{display:flex;align-items:center;gap:.75rem;padding:.8rem;border:1px solid #7770bd66;border-radius:1rem;text-decoration:none;color:inherit;transition:transform .2s,background .25s}
+.asm-chooser nav a:hover,.asm-chooser nav a[aria-current]{background:#7453e82b;transform:translateX(4px);border-color:#8c75ff}
+.asm-chooser nav span{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.5rem;background:#7851f340;font-size:1.25rem;flex:none}
+.asm-stage article{position:relative;overflow:hidden;border:1px solid #7770bd66;border-radius:1.35rem;background:#161330;color:#fff;animation:asm-in .42s ease both}
+.asm-stage article+article{margin-top:1rem}
+.asm-stage img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;object-position:top;transition:transform .5s}
+.asm-stage article:hover img{transform:scale(1.025)}
+.asm-stage article>div{position:relative;padding:clamp(1rem,3vw,2rem);background:linear-gradient(100deg,#272057,#13122c)}
+.asm-stage h3,.asm-stage p{margin:0 0 .65rem}
+.pos-launch{margin:0;background:#0d1026;color:#f4f3ff;font:1rem/1.6 system-ui,sans-serif}
+.pos-launch *{box-sizing:border-box}
+.pos-launch a{color:inherit}
+.pos-shell{max-width:1200px;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
+.pos-nav,.pos-actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.pos-nav{justify-content:space-between;padding-block:1rem}
+.pos-nav a,.pos-actions a{text-decoration:none}
+.pos-brand{display:flex;align-items:center;gap:.65rem;font-weight:800}
+.pos-brand img{border-radius:.7rem}
+.pos-hero{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:center;padding-block:clamp(2.5rem,8vw,7rem);animation:asm-in .6s ease both}
+.pos-launch header{background:radial-gradient(ellipse at 75% 25%,#44328b,#171631 60%,#0d1026)}
+.pos-launch h1{font-size:clamp(2.6rem,6vw,5.3rem);letter-spacing:-.065em;line-height:1;margin:.5rem 0 1.2rem}
+.pos-launch h2{font-size:clamp(1.6rem,3vw,2.45rem);line-height:1.15}
+.pos-launch p,.pos-launch li{color:#d2cdec}
+.pos-shot{width:100%;height:auto;border:1px solid #8675d6;border-radius:1.1rem;box-shadow:0 18px 55px #0007;animation:pos-float 6s ease-in-out infinite}
+.pos-actions a{padding:.65rem 1rem;border-radius:.75rem;background:#2b2752}
+.pos-actions .pos-primary{background:#7553ef;color:white;font-weight:750}
+.pos-section{padding-block:2rem}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+.pos-card{border:1px solid #403865;border-radius:1rem;padding:1.2rem;background:#191732;transition:transform .24s}
+.pos-card:hover{transform:translateY(-4px)}
+.pos-card img{width:100%;height:auto;border-radius:.7rem}
+.pos-launch footer{padding:2rem 0;border-top:1px solid #403865}
+@keyframes asm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pos-float{50%{transform:translateY(-8px)}}
+@media(max-width:730px){.asm-chooser,.pos-hero{grid-template-columns:1fr}.asm-chooser nav{grid-template-columns:repeat(2,minmax(0,1fr))}.asm-chooser nav a{font-size:.85rem;padding:.55rem;gap:.4rem}}
+@media(prefers-reduced-motion:reduce){.asm-chooser *,.pos-launch *{animation:none!important;transition:none!important;transform:none!important}}
