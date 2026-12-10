@@ -1,14 +1,43 @@
-.asm-chooser{display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,2.7fr);gap:1rem}
-.asm-chooser nav{display:grid;align-content:start;gap:.55rem}
-.asm-chooser nav a{display:flex;align-items:center;gap:.75rem;padding:.8rem;border:1px solid #7770bd66;border-radius:1rem;text-decoration:none;color:inherit;transition:transform .2s,background .25s}
-.asm-chooser nav a:hover,.asm-chooser nav a[aria-current]{background:#7453e82b;transform:translateX(4px);border-color:#8c75ff}
-.asm-chooser nav span{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.5rem;background:#7851f340;font-size:1.25rem;flex:none}
-.asm-stage article{position:relative;overflow:hidden;border:1px solid #7770bd66;border-radius:1.35rem;background:#161330;color:#fff;animation:asm-in .42s ease both}
-.asm-stage article+article{margin-top:1rem}
-.asm-stage img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;object-position:top;transition:transform .5s}
-.asm-stage article:hover img{transform:scale(1.025)}
-.asm-stage article>div{position:relative;padding:clamp(1rem,3vw,2rem);background:linear-gradient(100deg,#272057,#13122c)}
-.asm-stage h3,.asm-stage p{margin:0 0 .65rem}
+/* The active service sits directly below its preview. */
+.asm-chooser{display:grid;justify-items:center;gap:clamp(.65rem,2vw,1.3rem)}
+.asm-chooser [hidden]{display:none!important}
+.asm-stage{width:min(100%,56rem)}
+.asm-stage article{
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;
+  overflow:hidden;border:1px solid #8373d374;border-radius:1.4rem;color:#fff;
+  background:radial-gradient(ellipse at 100% 0%,#422581,#1a1636 68%);animation:asm-in .38s ease both;
+}
+.asm-stage article+article:not([hidden]){margin-top:1rem}
+.asm-stage img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.asm-stage article>div{padding:clamp(1rem,3vw,2rem)}
+.asm-stage h3{font-size:clamp(1.35rem,3vw,2.1rem);line-height:1.12}
+.asm-stage h3,.asm-stage p{margin:0 0 .7rem}
+.asm-stage p{color:#e1dafa}
+.asm-chooser nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:min(100%,60rem);gap:clamp(.3rem,1.4vw,1.2rem)}
+.asm-chooser[data-ready] nav{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,2.15fr) minmax(0,1.35fr) minmax(0,1fr)}
+.asm-chooser nav a{
+  display:grid;place-content:center;justify-items:center;text-align:center;gap:.4rem;grid-row:1;
+  min-height:clamp(3.7rem,9vw,6.2rem);padding:.4rem;border:1px solid #8472d06b;border-radius:1rem;
+  color:#f4f1ff;background:linear-gradient(145deg,#2e2258,#17142d);text-decoration:none;
+  transition:min-height .28s,background .28s,box-shadow .28s,border-color .28s;
+}
+.asm-chooser nav a[data-distance="1"]{min-height:clamp(4.5rem,11vw,8rem)}
+.asm-chooser nav a[aria-current]{
+  min-height:clamp(6rem,16vw,11.5rem);border-color:#b49aff;
+  background:radial-gradient(ellipse at 50% 0%,#643cbd,#262056 85%);box-shadow:0 12px 34px #6843d34d;
+}
+.asm-chooser nav a:hover{border-color:#cdbbff;background-color:#594398}
+.asm-chooser nav a:focus-visible{outline:2px solid #b89eff;outline-offset:3px}
+.asm-card-icon{display:grid;place-items:center;width:2em;height:2em;border-radius:.55rem;background:#ad8eff33;font-size:1.2rem}
+.asm-chooser [aria-current] .asm-card-icon{font-size:clamp(1.3rem,3vw,2rem)}
+.asm-card-label{font-size:clamp(.65rem,1.25vw,.9rem);font-weight:750;line-height:1.15;overflow-wrap:anywhere}
+@media(max-width:620px){
+  .asm-stage article{grid-template-columns:1fr}
+  .asm-stage img{aspect-ratio:16/8}
+  .asm-chooser nav a:not([aria-current]) .asm-card-label{
+    position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+}
 .pos-launch{margin:0;background:#0d1026;color:#f4f3ff;font:1rem/1.6 system-ui,sans-serif}
 .pos-launch *{box-sizing:border-box}
 .pos-launch a{color:inherit}
@@ -34,5 +63,5 @@
 .pos-launch footer{padding:2rem 0;border-top:1px solid #403865}
 @keyframes asm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pos-float{50%{transform:translateY(-8px)}}
-@media(max-width:730px){.asm-chooser,.pos-hero{grid-template-columns:1fr}.asm-chooser nav{grid-template-columns:repeat(2,minmax(0,1fr))}.asm-chooser nav a{font-size:.85rem;padding:.55rem;gap:.4rem}}
+@media(max-width:730px){.pos-hero{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.asm-chooser *,.pos-launch *{animation:none!important;transition:none!important;transform:none!important}}
