@@ -36,8 +36,10 @@ export function initCustomerAuth(sql) {
     await sql`CREATE TABLE IF NOT EXISTS asm_customer_sessions (
       token_hash TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-      expires_at TIMESTAMPTZ NOT NULL
+      expires_at TIMESTAMPTZ NOT NULL,
+      verified_google_email TEXT
     )`;
+    await sql`ALTER TABLE asm_customer_sessions ADD COLUMN IF NOT EXISTS verified_google_email TEXT`;
   })().catch(error => {
     schema = undefined;
     throw error;
@@ -56,7 +58,7 @@ function setCookie(res, token, age, expiresAt) {
   res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; Max-Age=${age}; Expires=${expiresAt.toUTCString()}; HttpOnly; Secure; SameSite=Lax`);
 }
 
-export async function openCustomerSession(sql, req, res, userId) {
+export async function openCustomerSession(sql, req, res, userId, verifiedGoogleEmail = null) {
   const token = randomBytes(32).toString('hex');
   const hash = digest(token).toString('hex');
   const previous = customerToken(req);
@@ -64,8 +66,8 @@ export async function openCustomerSession(sql, req, res, userId) {
   await sql`WITH expired AS (
     DELETE FROM asm_customer_sessions WHERE expires_at <= NOW() OR token_hash = ${previous}
   )
-  INSERT INTO asm_customer_sessions (token_hash, user_id, expires_at)
-  VALUES (${hash}, ${userId}, ${expiresAt.toISOString()})`;
+  INSERT INTO asm_customer_sessions (token_hash, user_id, expires_at, verified_google_email)
+  VALUES (${hash}, ${userId}, ${expiresAt.toISOString()}, ${verifiedGoogleEmail})`;
   setCookie(res, token, MAX_AGE, expiresAt);
 }
 
@@ -82,6 +84,15 @@ export async function activeCustomerId(sql, req) {
   const [session] = await sql`SELECT user_id FROM asm_customer_sessions
     WHERE token_hash = ${token} AND expires_at > NOW() LIMIT 1`;
   return session?.user_id ?? null;
+}
+
+export async function activeGoogleCustomer(sql, req) {
+  const token = customerToken(req);
+  if (!token) return null;
+  await initCustomerAuth(sql);
+  const [session] = await sql`SELECT user_id, verified_google_email FROM asm_customer_sessions
+    WHERE token_hash=${token} AND expires_at>NOW() AND verified_google_email IS NOT NULL LIMIT 1`;
+  return session ?? null;
 }
 
 export function customerProfile(row) {

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Desktop trials · ASMs POS</title>
+  <link rel="icon" href="/assets/asm-logo-icon.png">
+  <link rel="stylesheet" href="/studio/pos/counter.css">
+  <style>
+    body { min-height:100vh; background:radial-gradient(ellipse at top right,#dfdcfe,#eef2fa 60%); }
+    main { max-width:73rem; }
+    .admin-brand { color:#4433af; margin-bottom:1.35rem; width:max-content; }
+    .admin-layout { display:grid; gap:1rem; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); margin-block:1rem; }
+    #trial-session { margin-top:1.2rem; max-width:25rem; }
+    form, #trial-list { display:grid; gap:.7rem; }
+    .admin-header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; }
+    .pill { border-radius:1rem; padding:.32rem .68rem; font-size:.78rem; font-weight:800; }
+    .on { background:#e1f5eb; color:#135842; }
+    .off { background:#fff0e3; color:#803a11; }
+    .admin-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; }
+    .muted { color:#576278; margin-top:.45rem; font-size:.86rem; }
+    .trial-row { display:grid; grid-template-columns:1fr auto; gap:.55rem; align-items:center; border-top:1px solid #dce2ee; padding:.7rem 0; }
+    .trial-row strong { overflow-wrap:anywhere; }
+    #new-trial { margin-top:.8rem; padding:.78rem; background:#eeeafe; border-radius:.65rem; }
+    #new-code { display:block; user-select:all; overflow-wrap:anywhere; padding:.5rem 0; font-size:1rem; }
+    #trial-status { margin:.6rem 0; color:#4731a0; }
+    @media (max-width:44rem) { .admin-layout { grid-template-columns:1fr; } }
+  </style>
+  <script type="module" src="/studio/pos/trial-admin.js"></script>
+</head>
+<body>
+<main>
+  <a class="brand admin-brand" href="/studio/pos/"><img src="/assets/asm-logo-icon.png" alt="" width="42" height="42"><span>ASMs POS<small style="color:#576278">Desktop administration</small></span></a>
+  <header class="admin-header"><div><h1>Desktop trials</h1><p class="muted">Activate one PC per code and manage its access.</p></div></header>
+  <section class="panel" id="trial-session" aria-labelledby="sign-in-title" hidden>
+    <h2 id="sign-in-title">Admin sign-in</h2>
+    <form id="trial-login" style="margin-top:1rem">
+      <label>ASM admin password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </section>
+  <p id="trial-status" role="status">Checking admin session…</p>
+  <div id="trial-workspace" hidden>
+    <div class="admin-layout">
+      <section class="panel">
+        <header class="panel-heading"><h2>Desktop access</h2><span id="trial-global-status" class="pill"></span></header>
+        <p>Pausing desktop access stops activations and billing when a PC next checks in. A PC that is offline can use its last approval for up to 24 hours.</p>
+        <div class="admin-actions" style="margin-top:.85rem"><button class="secondary" id="trial-global" type="button">Pause desktop access</button></div>
+      </section>
+      <section class="panel">
+        <header class="panel-heading"><h2>Approve a customer</h2></header>
+        <form id="trial-create">
+          <label>Customer or business name<input name="label" required maxlength="100"></label>
+          <label>Approval method<select name="method"><option value="email">Approve a Google email</option><option value="code">Create one-time code</option></select></label>
+          <label id="trial-email">Approved Google email<input name="email" type="email" required maxlength="254" placeholder="customer@example.com"></label>
+          <label>Access type<select name="kind"><option value="trial">30-day trial</option><option value="permanent">Permanent access</option></select></label>
+          <button class="primary" type="submit">Approve access</button>
+        </form>
+        <div id="new-trial" hidden>
+          <strong>Share this code with the customer</strong>
+          <code id="new-code"></code>
+          <button type="button" class="secondary" id="copy-code">Copy code</button>
+          <p class="muted">The code is shown once. The first customer who redeems it with Google gets access on one PC.</p>
+        </div>
+      </section>
+    </div>
+    <section class="panel">
+      <header class="panel-heading"><div><h2>Customer access</h2><p>View activation, expiry and last check-in.</p></div><button type="button" class="secondary" id="refresh-trials">Refresh</button></header>
+      <div id="trial-list"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

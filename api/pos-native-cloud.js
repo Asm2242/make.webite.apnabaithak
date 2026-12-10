@@ -1,13 +1,16 @@
 import { createHash } from 'node:crypto';
 import { getSql } from './_db.js';
-import { activeCustomerId } from './_customer-auth.js';
+import { activeCustomerId, activeGoogleCustomer } from './_customer-auth.js';
 
 let schemaPromise;
-function schema(sql) {
+export function ensureNativeCloud(sql) {
   schemaPromise ??= (async () => {
     await sql`CREATE TABLE IF NOT EXISTS asm_native_pos_devices (
       id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, code_hash TEXT UNIQUE, expires_at TIMESTAMPTZ NOT NULL,
       owner_id TEXT REFERENCES users(id) ON DELETE CASCADE, revision BIGINT NOT NULL DEFAULT 0, catalog JSONB)`;
+    await sql`ALTER TABLE asm_native_pos_devices
+      ADD COLUMN IF NOT EXISTS google_only BOOLEAN NOT NULL DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS verified_google_email TEXT`;
     await sql`CREATE TABLE IF NOT EXISTS asm_native_pos_sales (
       device_id TEXT NOT NULL REFERENCES asm_native_pos_devices(id) ON DELETE CASCADE, seq BIGINT NOT NULL,
       receipt JSONB NOT NULL, PRIMARY KEY (device_id,seq))`;
@@ -22,7 +25,7 @@ const tokenPattern = /^[0-9a-f]{64}$/;
 const price = value => Number.isSafeInteger(value) && value >= 0 && value <= 1e14;
 const bad = (res, code, message) => res.status(code).json({ ok: false, message });
 
-export function createNativeCloud({ sqlFactory = getSql, account = activeCustomerId } = {}) {
+export function createNativeCloud({ sqlFactory = getSql, account = activeCustomerId, googleAccount = activeGoogleCustomer } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return bad(res, 405, 'Use POST.'); }
@@ -38,21 +41,26 @@ export function createNativeCloud({ sqlFactory = getSql, account = activeCustome
     try {
       const sql = sqlFactory();
       if (action === 'authorize') {
-        const owner = await account(sql, req);
-        if (!owner) return bad(res, 401, 'Sign in to your ASM account first.');
-        await schema(sql);
-        const [approved] = await sql`UPDATE asm_native_pos_devices SET owner_id=${owner}, code_hash=NULL
+        await ensureNativeCloud(sql);
+        const [pending] = await sql`SELECT google_only FROM asm_native_pos_devices
+          WHERE code_hash=${digest(body.code)} AND owner_id IS NULL AND expires_at>NOW()`;
+        if (!pending) return bad(res, 404, 'The code expired or was used. Start linking again on your PC.');
+        const google = pending.google_only ? await googleAccount(sql, req) : null;
+        const owner = pending.google_only ? google?.user_id : await account(sql, req);
+        if (!owner) return bad(res, 401, pending.google_only ? 'Use Continue with Google on ASM Technologies before approving this PC.' : 'Sign in to your ASM account first.');
+        const [approved] = await sql`UPDATE asm_native_pos_devices
+          SET owner_id=${owner}, code_hash=NULL, verified_google_email=${google?.verified_google_email ?? null}
           WHERE code_hash=${digest(body.code)} AND owner_id IS NULL AND expires_at>NOW() RETURNING id`;
         return approved ? res.json({ ok: true }) : bad(res, 404, 'The code expired or was used. Start linking again on your PC.');
       }
-      await schema(sql);
+      await ensureNativeCloud(sql);
       const { device, token } = body;
       const tokenHash = digest(token);
       if (action === 'start') {
         if (!matches(body.code, codePattern)) return bad(res, 400, 'Invalid linking code.');
         await sql`DELETE FROM asm_native_pos_devices WHERE owner_id IS NULL AND expires_at<=NOW()`;
-        const [started] = await sql`INSERT INTO asm_native_pos_devices (id,token_hash,code_hash,expires_at)
-          VALUES (${device},${tokenHash},${digest(body.code)}, NOW()+INTERVAL '10 minutes')
+        const [started] = await sql`INSERT INTO asm_native_pos_devices (id,token_hash,code_hash,expires_at,google_only)
+          VALUES (${device},${tokenHash},${digest(body.code)}, NOW()+INTERVAL '10 minutes',${body.googleOnly===true})
           ON CONFLICT DO NOTHING RETURNING id`;
         return started ? res.json({ ok: true }) : bad(res, 409, 'Start linking again to get a new code.');
       }

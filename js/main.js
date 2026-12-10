@@ -108,7 +108,16 @@
   const authModal = document.getElementById('authModal');
   const posSignin = document.getElementById('pos-signin');
   const desktopSignin = posSignin && new URLSearchParams(location.search).get('signin') === 'pos';
+  const desktopGoogle = desktopSignin && new URLSearchParams(location.search).get('provider') === 'google';
+  const desktopProof = desktopGoogle && /^[a-f0-9]{32}$/.test(location.hash.slice(1)) ? location.hash : '';
+  function finishGoogleSignIn() {
+    if (desktopProof) location.assign('/pos-native-link.html?setup=1' + desktopProof);
+  }
+
   if (desktopSignin) posSignin.hidden = false;
+  const desktopGoogleButton = document.getElementById('pos-signin-google');
+  if (desktopGoogleButton) desktopGoogleButton.hidden = !desktopGoogle;
+  desktopGoogleButton?.addEventListener('click', openAuth);
   function openAuth() {
     if (!authModal) return;
     authModal.classList.remove('hidden');
@@ -170,7 +179,7 @@
           googleReadyUntil = 0;
           googleStatus.textContent = 'Verifying your Google account…';
           const result = await accountAction({ action: 'google', credential });
-          if (result.ok) { closeAuth(); updateAuthUI(); }
+          if (result.ok) { closeAuth(); updateAuthUI(); finishGoogleSignIn(); }
           else if (!authModal.classList.contains('hidden')) {
             googleStatus.textContent = result.msg;
             googleButton.replaceChildren();
@@ -230,7 +239,7 @@
       googleStatus.textContent = 'Connecting Google to your ASM account…';
       const result = await accountAction({ action: 'google', credential: link.credential });
       updateAuthUI();
-      if (result.ok) closeAuth();
+      if (result.ok) { closeAuth(); finishGoogleSignIn(); }
       else {
         googleStatus.textContent = 'Signed in successfully. Google link did not finish. ' + result.msg;
         googleTrigger.classList.remove('hidden');
@@ -272,9 +281,10 @@
 
   function updateAuthUI() {
     const u = currentUser();
-    if (desktopSignin) document.getElementById('pos-signin-message').textContent = u
-      ? 'Signed in. Return to the ASMs POS window to continue.'
-      : 'Sign in with your ASM email or use Continue with Google.';
+    if (desktopSignin) document.getElementById('pos-signin-message').textContent = desktopGoogle
+      ? 'Use the Google account for your trial. You’ll return to the desktop activation page after signing in.'
+      : u ? 'Signed in. Return to the ASMs POS window to continue.'
+        : 'Sign in with your ASM email or use Continue with Google.';
     const checking = !sessionChecked && Boolean(sessionRestore);
     document.getElementById('accountChecking')?.classList.toggle('hidden', !checking);
     connectGoogle?.classList.toggle('hidden', !u);
@@ -293,7 +303,7 @@
       lbs.forEach(b => b.classList.remove('hidden'));
       if (userInfo) { userInfo.classList.remove('hidden'); userInfo.textContent = u.name + ' (Credits: ₹' + (u.credits||0) + ', Code: ' + u.referralCode + ')'; }
     } else {
-      openBtns.forEach(b => b.classList.toggle('hidden', checking));
+      openBtns.forEach(b => b.classList.toggle('hidden', checking || (desktopGoogle && b.id === 'pos-signin-default')));
       lbs.forEach(b => b.classList.add('hidden'));
       if (userInfo) userInfo.classList.add('hidden');
     }
@@ -315,7 +325,7 @@
 
   if (authModal || document.getElementById('refCode') || document.querySelector('.plan-card')) {
     restoreCustomerSession().then(() => {
-      if (desktopSignin && !currentUser()) openAuth();
+      if (desktopGoogle || (desktopSignin && !currentUser())) openAuth();
     });
     window.addEventListener('pageshow', event => {
       if (event.persisted) restoreCustomerSession();

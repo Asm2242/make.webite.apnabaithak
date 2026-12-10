@@ -152,17 +152,48 @@ func bootLogin(s *store) (person, bool) {
 
 func waitFor(owner walk.Form, title, message string, work func() error) error {
 	var dialog *walk.Dialog
-	var bar *walk.ProgressBar
-	err := (d.Dialog{AssignTo: &dialog, Title: title, Font: baseFont, MinSize: d.Size{Width: 420}, FixedSize: true,
-		Layout:   d.VBox{Margins: panelMargins, Spacing: 11},
-		Children: []d.Widget{d.Label{Text: message}, d.ProgressBar{AssignTo: &bar, MarqueeMode: true}},
-	}).Create(owner)
+	var motion *walk.CustomWidget
+	started := time.Now()
+	err := (d.Dialog{AssignTo: &dialog, Title: title, Font: baseFont, MinSize: d.Size{Width: 470}, FixedSize: true,
+		Background: d.SolidColorBrush{Color: white}, Layout: d.VBox{Margins: d.Margins{Left: 18, Top: 18, Right: 18, Bottom: 18}, Spacing: 12},
+		Children: []d.Widget{
+			d.CustomWidget{AssignTo: &motion, MinSize: d.Size{Height: 94}, MaxSize: d.Size{Height: 94}, PaintMode: d.PaintBuffered,
+				Paint: func(canvas *walk.Canvas, _ walk.Rectangle) error {
+					return paintProgress(canvas, motion.ClientBounds(), started)
+				}},
+			uiLabel(title, 15, true, ink), uiLabel(message, 10, false, muted),
+		}}).Create(owner)
 	if err != nil {
 		return err
 	}
+	defer dialog.Dispose()
+	done := make(chan struct{})
+	defer close(done)
+	if motionEnabled() {
+		go func() {
+			ticker := time.NewTicker(45 * time.Millisecond)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-done:
+					return
+				case <-ticker.C:
+					dialog.Synchronize(func() {
+						if !motion.IsDisposed() {
+							motion.Invalidate()
+						}
+					})
+				}
+			}
+		}()
+	}
 	result := make(chan error, 1)
 	go func() {
-		result <- work()
+		err := work()
+		if owner == nil && time.Since(started) < 800*time.Millisecond {
+			time.Sleep(800*time.Millisecond - time.Since(started))
+		}
+		result <- err
 		dialog.Synchronize(func() {
 			if !dialog.IsDisposed() {
 				dialog.Accept()
@@ -263,6 +294,9 @@ func line(children ...d.Widget) d.Composite {
 }
 
 type app struct {
+	seat                                                                                        *seatManager
+	seatChip                                                                                    *walk.Label
+	verifySeat                                                                                  chan struct{}
 	store                                                                                       *store
 	dir                                                                                         string
 	actor                                                                                       person
@@ -443,6 +477,9 @@ func (a *app) addFirst(clearSearch bool) {
 }
 
 func (a *app) addProduct(p product) {
+	if !a.allowBilling() {
+		return
+	}
 	if p.Stock == 0 {
 		failure(a.window, errors.New("This item is out of stock"))
 		return
@@ -464,6 +501,9 @@ func (a *app) addProduct(p product) {
 }
 
 func (a *app) setQty(i int) {
+	if !a.allowBilling() {
+		return
+	}
 	entry := a.cart.Lines[i]
 	form(a.window, "Change quantity", "Apply", []field{textField("Units", strconv.Itoa(entry.Qty))}, func(v []string) error {
 		n, err := strconv.Atoi(strings.TrimSpace(v[0]))
@@ -517,6 +557,9 @@ func (a *app) receipt(r receipt, kitchen bool) {
 }
 
 func (a *app) payment() {
+	if !a.allowBilling() {
+		return
+	}
 	methods := []string{"Cash", "UPI", "Card", "Cash + UPI"}
 	index := a.tender.CurrentIndex()
 	if index < 0 || index >= len(methods) {
@@ -546,6 +589,9 @@ func (a *app) payment() {
 }
 
 func (a *app) holdBill() {
+	if !a.allowBilling() {
+		return
+	}
 	if err := a.store.hold(a.actor.ID, a.readDraft()); err != nil {
 		failure(a.window, err)
 		return
@@ -554,6 +600,9 @@ func (a *app) holdBill() {
 	a.pull()
 }
 func (a *app) resumeBill() {
+	if !a.allowBilling() {
+		return
+	}
 	i := a.heldView.CurrentIndex()
 	if i < 0 || i >= len(a.business.Held) {
 		return
@@ -567,6 +616,9 @@ func (a *app) resumeBill() {
 	a.navigate(0)
 }
 func (a *app) kot() {
+	if !a.allowBilling() {
+		return
+	}
 	c, err := a.store.settings()
 	if err != nil {
 		failure(a.window, err)
@@ -581,6 +633,9 @@ func (a *app) kot() {
 }
 
 func (a *app) editItem(edit bool) {
+	if !a.allowBilling() {
+		return
+	}
 	var p product
 	if edit {
 		i := a.invView.CurrentIndex()
@@ -594,6 +649,9 @@ func (a *app) editItem(edit bool) {
 		textField("Price before GST (₹)", amount(p.Price)),
 		textField("GST rate (%)", amount(p.GST)), textField("Units in stock", strconv.Itoa(p.Stock)),
 	}, func(v []string) error {
+		if state := a.seat.status(); state != "active" {
+			return errors.New(trialLabel(state))
+		}
 		price, err := parseMoney(v[3])
 		if err != nil {
 			return err
@@ -614,11 +672,17 @@ func (a *app) editItem(edit bool) {
 }
 
 func (a *app) addStaff() {
+	if !a.allowBilling() {
+		return
+	}
 	if form(a.window, "Add employee", "Save employee", []field{
 		textField("Employee name", ""), pinField("New six-digit PIN"), pinField("Confirm PIN"),
 	}, func(v []string) error {
 		if v[1] != v[2] {
 			return errors.New("The PINs do not match")
+		}
+		if state := a.seat.status(); state != "active" {
+			return errors.New(trialLabel(state))
 		}
 		return a.store.addStaff(a.actor.ID, v[0], v[1])
 	}) {
@@ -626,6 +690,9 @@ func (a *app) addStaff() {
 	}
 }
 func (a *app) removeStaff() {
+	if !a.allowBilling() {
+		return
+	}
 	i := a.staffView.CurrentIndex()
 	if i < 0 || i >= len(a.activeStaff) {
 		return
@@ -782,9 +849,14 @@ func (a *app) run() error {
 	a.updateCheckout()
 	a.pull()
 	a.wake = make(chan struct{}, 1)
+	a.verifySeat = make(chan struct{}, 1)
+	a.displaySeat()
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
+	seatDone := make(chan struct{})
 	go a.syncWorker(ctx, done)
+	go a.pollSeat(ctx, seatDone)
+	a.verifySeat <- struct{}{}
 	a.kick()
 	a.window.Show()
 	if err := a.window.SetFullscreen(true); err != nil {
@@ -794,10 +866,17 @@ func (a *app) run() error {
 	a.window.Run()
 	cancel()
 	<-done
+	<-seatDone
 	return nil
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--check-install-connectivity" {
+		if checkInstallerConnectivity() {
+			os.Exit(0)
+		}
+		os.Exit(1)
+	}
 	runtime.LockOSThread()
 	local, err := os.UserCacheDir()
 	if err != nil {
@@ -814,12 +893,20 @@ func main() {
 		return
 	}
 	defer s.db.Close()
+	seat, err := newSeatManager(s, sealToken, unsealToken)
+	if err != nil {
+		failure(nil, err)
+		return
+	}
+	if !setupSeat(seat) {
+		return
+	}
 	for {
 		actor, ok := bootLogin(s)
 		if !ok {
 			return
 		}
-		a := app{store: s, actor: actor, dir: dir}
+		a := app{store: s, actor: actor, dir: dir, seat: seat}
 		if err = a.run(); err != nil {
 			failure(nil, err)
 			return

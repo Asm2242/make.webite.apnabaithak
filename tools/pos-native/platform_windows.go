@@ -36,12 +36,22 @@ func unsealToken(data []byte) (string, error) {
 }
 
 func openSite(site string) error {
+	if err := openLocation(site); err != nil {
+		return errors.New("Windows could not open the ASM account link")
+	}
+	return nil
+}
+
+func openLocation(path string) error {
 	proc := windows.NewLazySystemDLL("shell32.dll").NewProc("ShellExecuteW")
 	action, _ := windows.UTF16PtrFromString("open")
-	location, _ := windows.UTF16PtrFromString(site)
+	location, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return err
+	}
 	result, _, _ := proc.Call(0, uintptr(unsafe.Pointer(action)), uintptr(unsafe.Pointer(location)), 0, 0, 1)
 	if result <= 32 {
-		return errors.New("Windows could not open the ASM account link")
+		return errors.New("Windows could not open this file or address")
 	}
 	return nil
 }

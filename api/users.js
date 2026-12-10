@@ -101,7 +101,7 @@ async function googleLogin(sqlClient, init, req, res, credential) {
     }
   }
   if (!row) return fail(res, 409, 'Account changed. Open Google Sign-In again.');
-  await openCustomerSession(sql, req, res, row.id);
+  await openCustomerSession(sql, req, res, row.id, profile.email.toLowerCase());
   const session = res.getHeader('Set-Cookie');
   res.setHeader('Set-Cookie', [...(Array.isArray(session) ? session : [session]), googleNonceCookie + '=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0']);
   return res.status(200).json({ ok: true, user: customerProfile(row) });

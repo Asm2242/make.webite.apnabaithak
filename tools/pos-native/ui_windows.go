@@ -562,7 +562,12 @@ func (a *app) buildWindow(icon walk.Image) error {
 			workspacePage{"Cloud", "Cloud backup", "Sales and stock sync automatically after you connect your ASM account.", surface(1,
 				uiLabel("Cloud sync", 18, true, ink),
 				d.Label{AssignTo: &a.cloudStatus, Text: "Checking cloud status…", Font: uiFont(10, false), TextColor: muted},
-				line(fixedButton("Connect ASM account", 153, primary, a.linkCloud), fixedButton("Sync now", 90, secondary, a.kick), d.HSpacer{}),
+				line(fixedButton("Sync now", 90, primary, a.kick), fixedButton("Check desktop access", 151, secondary, func() {
+					select {
+					case a.verifySeat <- struct{}{}:
+					default:
+					}
+				}), d.HSpacer{}),
 				d.VSpacer{Size: 12},
 				uiLabel("Desktop updates", 16, true, ink), uiLabel("Installed version "+version, 10, false, muted),
 				line(fixedButton("Check for updates", 136, secondary, func() {
@@ -603,7 +608,11 @@ func (a *app) buildWindow(icon walk.Image) error {
 		built := button.AssignTo
 		sidebar = append(sidebar, connectControl{Widget: button, after: func() { nav[i] = *built }})
 	}
-	sidebar = append(sidebar, d.VSpacer{},
+	sidebar = append(sidebar, d.VSpacer{})
+	if trainingFolder() != "" {
+		sidebar = append(sidebar, fixedButton("Offline training", 142, activeNav, a.openTraining))
+	}
+	sidebar = append(sidebar,
 		uiLabel("ASMs POS Desktop  "+version, 9, false, sideText),
 		fixedButton("Toggle full screen", 142, activeNav, func() {
 			failure(a.window, a.window.SetFullscreen(!a.window.Fullscreen()))
@@ -625,6 +634,7 @@ func (a *app) buildWindow(icon walk.Image) error {
 		}},
 		uiLabel(a.business.Business+"  ·  "+a.actor.Name, 9, true, ink),
 		d.Label{AssignTo: &a.syncChip, Text: "Local counter", Font: uiFont(9, true), TextColor: muted},
+		d.Label{AssignTo: &a.seatChip, Font: uiFont(9, true), TextColor: green},
 		d.HSpacer{},
 	)
 	main := []d.Widget{chips, d.Label{AssignTo: &title, Text: pages[0].heading, Font: uiFont(30, true), TextColor: ink},

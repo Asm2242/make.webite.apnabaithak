@@ -4,7 +4,11 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\ASMs POS Desktop"
 InstallDirRegKey HKCU "Software\ASM Technologies\ASMs POS Desktop" "InstallPath"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+!ifdef TRAINING_DIR
+  SetCompressor zlib
+!else
+  SetCompressor /SOLID lzma
+!endif
 BrandingText "ASM Technologies"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "ASMs POS Desktop"
@@ -32,12 +36,34 @@ Function .onInit
     MessageBox MB_OK|MB_ICONSTOP "ASMs POS Desktop requires 64-bit Windows."
     Abort
   ${EndIf}
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  File "/oname=pos-connectivity.exe" "${APP}"
+connect:
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\pos-connectivity.exe" --check-install-connectivity' $0
+  IfErrors offline
+  StrCmp $0 "0" online
+offline:
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "ASMs POS setup needs internet access to reach its activation service. Connect and choose Retry." /SD IDCANCEL IDRETRY connect
+  SetErrorLevel 1
+  Abort
+online:
 FunctionEnd
 
 Section "Install"
   SetOutPath "$INSTDIR"
   File "/oname=ASMs POS Desktop.exe" "${APP}"
   File "/oname=Third-party licenses.txt" "${LICENSES}"
+!ifdef TRAINING_DIR
+  SetOutPath "$INSTDIR\Training"
+  SetCompress off
+  File "${TRAINING_DIR}/01-getting-started.mp4"
+  File "${TRAINING_DIR}/02-first-bill.mp4"
+  File "${TRAINING_DIR}/03-manage-the-counter.mp4"
+  SetCompress auto
+  SetOutPath "$INSTDIR"
+!endif
   CreateShortcut "$DESKTOP\ASMs POS Desktop.lnk" "$INSTDIR\ASMs POS Desktop.exe"
   CreateShortcut "$SMPROGRAMS\ASMs POS Desktop.lnk" "$INSTDIR\ASMs POS Desktop.exe"
   WriteUninstaller "$INSTDIR\Uninstall ASMs POS Desktop.exe"
@@ -56,6 +82,10 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\ASMs POS Desktop.lnk"
   Delete "$INSTDIR\ASMs POS Desktop.exe"
   Delete "$INSTDIR\Third-party licenses.txt"
+  Delete "$INSTDIR\Training\01-getting-started.mp4"
+  Delete "$INSTDIR\Training\02-first-bill.mp4"
+  Delete "$INSTDIR\Training\03-manage-the-counter.mp4"
+  RMDir "$INSTDIR\Training"
   Delete "$INSTDIR\Uninstall ASMs POS Desktop.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "Software\ASM Technologies\ASMs POS Desktop"

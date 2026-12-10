@@ -7,6 +7,10 @@
     "permanent": false
   }],
   "rewrites": [{
+    "source": "/admin",
+    "has": [{"type": "host", "value": "pos.asmtechnologies.in"}],
+    "destination": "/studio/pos/admin.html"
+  }, {
     "source": "/.well-known/assetlinks.json",
     "has": [{"type": "host", "value": "pos.asmtechnologies.in"}],
     "destination": "/studio/pos/assetlinks.json"
@@ -35,6 +39,13 @@
       "headers": [
         {"key": "Content-Type", "value": "application/octet-stream"},
         {"key": "Content-Disposition", "value": "attachment; filename=\"ASMs-POS-Desktop-1.1.0-Setup.exe\""}
+      ]
+    },
+    {
+      "source": "/studio/pos/downloads/ASMs-POS-Desktop-1.2.0-Setup.exe",
+      "headers": [
+        {"key": "Content-Type", "value": "application/octet-stream"},
+        {"key": "Content-Disposition", "value": "attachment; filename=\"ASMs-POS-Desktop-1.2.0-Setup.exe\""}
       ]
     },
     {

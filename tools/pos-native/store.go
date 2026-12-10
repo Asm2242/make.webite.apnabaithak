@@ -85,6 +85,7 @@ type counter struct {
 	Products           []product
 	Held               []draft
 	Cloud              cloudLink
+	Seat               []byte
 	Revision           uint64
 }
 
@@ -127,6 +128,22 @@ func (s *store) settings() (counter, error) {
 	var c counter
 	err := s.db.View(func(tx *bolt.Tx) error { var err error; c, err = readCounter(tx); return err })
 	return c, err
+}
+
+func (s *store) attachSeatBackup(link cloudLink) error {
+	return s.edit(func(c *counter, _ *bolt.Tx) error {
+		if c.Cloud.Device != link.Device {
+			c.Cloud = link
+		}
+		return nil
+	})
+}
+
+func (s *store) saveSeat(seat []byte) error {
+	return s.edit(func(c *counter, _ *bolt.Tx) error {
+		c.Seat = seat
+		return nil
+	})
 }
 
 func (s *store) edit(fn func(*counter, *bolt.Tx) error) error {

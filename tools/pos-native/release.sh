@@ -30,8 +30,14 @@ for module in github.com/lxn/walk github.com/lxn/win go.etcd.io/bbolt golang.org
 done
 
 convert "$site_dir/assets/asm-logo-icon.png" -define icon:auto-resize=128,64,48,32,16 "$build_dir/setup.ico"
-makensis -WX "-DOUTPUT=$download_dir/$installer" "-DPOS_ICON=$build_dir/setup.ico" \
-  "-DAPP=$build_dir/asms-pos.exe" "-DLICENSES=$build_dir/licenses.txt" \
-  "-DVERSION=$release_version" "$source_dir/setup.nsi"
-
-python "$source_dir/sign-release.py" "$POS_RELEASE_KEY" "$release_version" "$release_notes" "$download_dir/$installer"
+if [ -n "${POS_TRAINING_DIR:-}" ]; then
+  : "${POS_FULL_OUT:?Supply an absolute output path for the full setup}"
+  makensis -WX "-DOUTPUT=$POS_FULL_OUT" "-DPOS_ICON=$build_dir/setup.ico" \
+    "-DAPP=$build_dir/asms-pos.exe" "-DLICENSES=$build_dir/licenses.txt" \
+    "-DVERSION=$release_version" "-DTRAINING_DIR=$POS_TRAINING_DIR" "$source_dir/setup.nsi"
+else
+  makensis -WX "-DOUTPUT=$download_dir/$installer" "-DPOS_ICON=$build_dir/setup.ico" \
+    "-DAPP=$build_dir/asms-pos.exe" "-DLICENSES=$build_dir/licenses.txt" \
+    "-DVERSION=$release_version" "$source_dir/setup.nsi"
+  python "$source_dir/sign-release.py" "$POS_RELEASE_KEY" "$release_version" "$release_notes" "$download_dir/$installer"
+fi
