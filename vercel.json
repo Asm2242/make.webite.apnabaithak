@@ -1,10 +1,12 @@
 {
   "crons": [{"path": "/api/pos-daily-report", "schedule": "40 18 * * *"}],
-  "rewrites": [{
+  "redirects": [{
     "source": "/",
     "has": [{"type": "host", "value": "pos.asmtechnologies.in"}],
-    "destination": "/studio/pos/home.html"
-  }, {
+    "destination": "/studio/pos/home.html",
+    "permanent": false
+  }],
+  "rewrites": [{
     "source": "/admin",
     "has": [{"type": "host", "value": "pos.asmtechnologies.in"}],
     "destination": "/studio/pos/admin.html"
