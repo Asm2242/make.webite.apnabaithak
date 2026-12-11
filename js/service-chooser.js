@@ -6,8 +6,12 @@ if (chooser) {
   const midpoint = Math.floor(links.length / 2);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  let active = -1;
+
   function select(index, animate = false) {
-    const previous = animate && !motion.matches ? links.map(link => link.getBoundingClientRect()) : [];
+    if (index === active) return;
+    active = index;
+    const previous = animate && !motion.matches && typeof links[0].animate === 'function' ? links.map(link => link.getBoundingClientRect()) : [];
     links.forEach((link, i) => {
       const position = (i - index + midpoint + links.length) % links.length;
       link.style.gridColumn = position + 1;
@@ -40,6 +44,21 @@ if (chooser) {
     const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + links.length) % links.length;
     select(next, true);
     links[next].focus({ preventScroll: true });
+  });
+
+  let touchStart;
+  nav.addEventListener('touchstart', event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+  nav.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const touch = event.changedTouches[0];
+    const delta = touch.clientX - touchStart.clientX;
+    const vertical = Math.abs(touch.clientY - touchStart.clientY);
+    touchStart = undefined;
+    if (Math.abs(delta) < 35 || vertical > Math.abs(delta) / 2) return;
+    if (event.cancelable) event.preventDefault();
+    select((active + (delta < 0 ? 1 : -1) + links.length) % links.length, true);
   });
 
   chooser.dataset.ready = 'true';

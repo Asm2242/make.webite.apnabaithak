@@ -5,10 +5,11 @@
 .asm-stage article{
   display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;
   overflow:hidden;border:1px solid #8373d374;border-radius:1.4rem;color:#fff;
-  background:radial-gradient(ellipse at 100% 0%,#422581,#1a1636 68%);animation:asm-in .38s ease both;
+  background:radial-gradient(ellipse at 92% 0%,#48278d,#1a1636 73%);
+  box-shadow:0 18px 55px #08061770,inset 0 1px #d6c5ff26;animation:asm-in .38s ease both;
 }
-.asm-stage article+article:not([hidden]){margin-top:1rem}
-.asm-stage img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.asm-chooser:not([data-ready]) article+article{margin-top:1rem}
+.asm-stage img{display:block;width:calc(100% - 1.5rem);height:auto;aspect-ratio:16/10;object-fit:contain;margin:.75rem;border-radius:.8rem;background:#120f25}
 .asm-stage article>div{padding:clamp(1rem,3vw,2rem)}
 .asm-stage h3{font-size:clamp(1.35rem,3vw,2.1rem);line-height:1.12}
 .asm-stage h3,.asm-stage p{margin:0 0 .7rem}
@@ -23,17 +24,23 @@
 }
 .asm-chooser nav a[data-distance="1"]{min-height:clamp(4.5rem,11vw,8rem)}
 .asm-chooser nav a[aria-current]{
-  min-height:clamp(6rem,16vw,11.5rem);border-color:#b49aff;
+  min-height:clamp(6rem,16vw,12.4rem);border-color:#b49aff;
   background:radial-gradient(ellipse at 50% 0%,#643cbd,#262056 85%);box-shadow:0 12px 34px #6843d34d;
 }
-.asm-chooser nav a:hover{border-color:#cdbbff;background-color:#594398}
+.asm-chooser nav a:hover{border-color:#cdbbff;box-shadow:0 6px 22px #7649e65b}
 .asm-chooser nav a:focus-visible{outline:2px solid #b89eff;outline-offset:3px}
 .asm-card-icon{display:grid;place-items:center;width:2em;height:2em;border-radius:.55rem;background:#ad8eff33;font-size:1.2rem}
+.asm-card-icon svg{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.asm-card-short{display:none}
 .asm-chooser [aria-current] .asm-card-icon{font-size:clamp(1.3rem,3vw,2rem)}
 .asm-card-label{font-size:clamp(.65rem,1.25vw,.9rem);font-weight:750;line-height:1.15;overflow-wrap:anywhere}
 @media(max-width:620px){
   .asm-stage article{grid-template-columns:1fr}
   .asm-stage img{aspect-ratio:16/8}
+  .asm-card-short{display:block;font-size:clamp(.54rem,2.3vw,.7rem);line-height:1;font-weight:700}
+  .asm-chooser nav a[aria-current] .asm-card-short{display:none}
+  .asm-chooser nav a{padding:.3rem;min-width:0}
+  .asm-card-icon{font-size:.92rem}
   .asm-chooser nav a:not([aria-current]) .asm-card-label{
     position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
   }
