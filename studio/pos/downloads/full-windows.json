@@ -1,38 +1,38 @@
 {
-  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/527c16e3547096464cd1423572f1d105d5dac042/windows-pos/1.5.0/",
-  "name": "ASMs-POS-Desktop-1.5.0-Full-Setup.exe",
-  "bytes": 220641766,
-  "sha256": "0ac0bae1cbf1218567fbd71f8485fd33caf0b73295de9528568cb9728658643f",
+  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/88ec16df6a88b8f9bf3bd0bf0e7beeba86f2cc7c/windows-pos/1.6.0/",
+  "name": "ASMs-POS-Desktop-1.6.0-Full-Setup.exe",
+  "bytes": 220655694,
+  "sha256": "3005b638dbcd27e227a71f6203663a273fe84365482443f90f328614fdcde8d6",
   "parts": [
     {
       "file": "part-00",
       "bytes": 41943040,
-      "sha256": "7a24b4ddd59e28a79517b781f25ed92cd99d32db7747b22fa559373ea0318c0b"
+      "sha256": "19d17edee4c8234a19732f02c1a31f750fcf11dbf2c12f918eb342048da1dd87"
     },
     {
       "file": "part-01",
       "bytes": 41943040,
-      "sha256": "dc26987f5239af1bb4653a94d41fd06331ee80bf7470537088839090eaca96d0"
+      "sha256": "50ab35984775e2c261726334badb437324b62aed782ccfe01db14c2482a1d8e2"
     },
     {
       "file": "part-02",
       "bytes": 41943040,
-      "sha256": "62872f9ae2d9f680c6fbbb81494ffba8f5440fba5274f75f6b00562cd81c1ddc"
+      "sha256": "2132f2483c486a37eb6822b57d0d050bb7996562dccf8afe09627c401c22fcff"
     },
     {
       "file": "part-03",
       "bytes": 41943040,
-      "sha256": "c2abc97f8c094413b09e30b3e6e3069868d63f8beba239ef09f31bd9b15f8096"
+      "sha256": "f8c605b554dac971441685c4e2811b4d5a9b6e763746d10077bc7bc14530dd62"
     },
     {
       "file": "part-04",
       "bytes": 41943040,
-      "sha256": "057c2d0e27298551b2ea7fd943fed90ecd2c2d11970f147df829a522b8e94bd5"
+      "sha256": "8e518e4a5b736c555a6c28d2e1fc15768a69adceeb06dc61cc30b4c7162586ba"
     },
     {
       "file": "part-05",
-      "bytes": 10926566,
-      "sha256": "91f740f554f22c18a5e8e61e460839aabf5c89a44314a3344a65fd8f693233d3"
+      "bytes": 10940494,
+      "sha256": "c427847700666e781f2d13d71b45120289d3e879dcfcd5782faebe16f056ee8d"
     }
   ]
 }

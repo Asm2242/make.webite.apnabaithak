@@ -20,10 +20,10 @@ import (
 	d "github.com/lxn/walk/declarative"
 )
 
-var navy = walk.RGB(19, 34, 51)
-var muted = walk.RGB(80, 99, 119)
-var ink = walk.RGB(19, 37, 56)
-var paper = walk.RGB(235, 241, 245)
+var navy = walk.RGB(31, 23, 48)
+var muted = walk.RGB(100, 85, 122)
+var ink = walk.RGB(40, 29, 57)
+var paper = walk.RGB(241, 235, 249)
 var baseFont = d.Font{Family: "Segoe UI", PointSize: 10}
 var panelMargins = d.Margins{Left: 22, Top: 17, Right: 22, Bottom: 18}
 var categories = []string{"Restaurant", "Café", "Retail"}
@@ -129,24 +129,71 @@ func bootLogin(s *store) (person, bool) {
 			return person{}, false
 		}
 	}
-	var profiles []string
-	people := make(map[string]string)
+	var profiles, profileIDs []string
 	for _, p := range c.Staff {
 		if p.Disabled {
 			continue
 		}
-		label := p.Name + "  ·  " + p.Role
-		people[label] = p.ID
-		profiles = append(profiles, label)
+		profiles = append(profiles, p.Name+"  ·  "+p.Role)
+		profileIDs = append(profileIDs, p.ID)
 	}
 	if len(profiles) == 0 {
 		failure(nil, errors.New("This counter has no active owner"))
 		return person{}, false
 	}
 	var actor person
-	ok := form(nil, c.Business+" — Select a profile", "Unlock", []field{
-		choiceField("Owner or employee profile", profiles, profiles[0]), pinField("Six-digit PIN"),
-	}, func(v []string) error { var err error; actor, err = s.login(people[v[0]], v[1]); return err })
+	var dialog *walk.Dialog
+	var profile *walk.ComboBox
+	var pin *walk.LineEdit
+	var status *walk.Label
+	var cancel, submit *walk.PushButton
+	unlock := func() {
+		index := profile.CurrentIndex()
+		if index < 0 || index >= len(profileIDs) {
+			status.SetText("Select your staff profile.")
+			return
+		}
+		signedIn, err := s.login(profileIDs[index], pin.Text())
+		if err != nil {
+			status.SetText(err.Error())
+			status.SetTextColor(walk.RGB(174, 43, 62))
+			_ = pin.SetFocus()
+			pin.SetTextSelection(0, -1)
+			return
+		}
+		actor = signedIn
+		dialog.Accept()
+	}
+	title := uiLabel(c.Business, 20, true, white)
+	title.EllipsisMode = d.EllipsisEnd
+	title.NoPrefix = true
+	def := d.Dialog{AssignTo: &dialog, DefaultButton: &submit, CancelButton: &cancel, Title: c.Business + " — Select a profile",
+		FixedSize: true, MinSize: d.Size{Width: 456}, Font: baseFont, Background: d.SolidColorBrush{Color: white},
+		Layout: d.VBox{MarginsZero: true, SpacingZero: true}, Children: []d.Widget{
+			d.Composite{Background: d.SolidColorBrush{Color: navy},
+				Layout:   d.VBox{Margins: d.Margins{Left: 25, Top: 20, Right: 25, Bottom: 20}, Spacing: 5},
+				Children: []d.Widget{uiLabel("ASMs POS Desktop", 10, true, sideText), title, d.HSpacer{}}},
+			d.Composite{Layout: d.VBox{Margins: d.Margins{Left: 25, Top: 19, Right: 25, Bottom: 22}, Spacing: 11},
+				Children: []d.Widget{
+					uiLabel("Unlock counter", 17, true, ink),
+					uiField("Staff profile", d.ComboBox{AssignTo: &profile, Model: profiles, CurrentIndex: 0,
+						Accessibility: d.Accessibility{Name: "Staff profile"}, MinSize: d.Size{Height: 35}}),
+					uiField("6-digit PIN", d.LineEdit{AssignTo: &pin, PasswordMode: true, MaxLength: 6,
+						Accessibility: d.Accessibility{Name: "6-digit PIN"}, MinSize: d.Size{Height: 39}, Font: uiFont(14, true)}),
+					d.Label{AssignTo: &status, Text: "Each profile has its own PIN.", TextColor: muted, Font: uiFont(9, false)},
+					fixedRow(41, d.HSpacer{},
+						d.PushButton{AssignTo: &cancel, Text: "Cancel", MinSize: d.Size{Width: 85, Height: 34},
+							OnClicked: func() { dialog.Cancel() }},
+						d.PushButton{AssignTo: &submit, Text: "Unlock counter", MinSize: d.Size{Width: 143, Height: 38}, Font: uiFont(10, true), OnClicked: unlock}),
+				}},
+		}}
+	if err := def.Create(nil); err != nil {
+		failure(nil, err)
+		return person{}, false
+	}
+	defer dialog.Dispose()
+	dialog.Starting().Attach(func() { _ = pin.SetFocus() })
+	ok := dialog.Run() == walk.DlgCmdOK
 	return actor, ok
 }
 
@@ -252,7 +299,14 @@ func (g *grid) Value(row, col int) interface{} {
 func (g *grid) replace(rows [][]string) { g.rows = rows; g.PublishRowsReset() }
 
 func table(view **walk.TableView, model *grid, columns ...d.TableViewColumn) d.TableView {
-	return d.TableView{AssignTo: view, Model: model, Columns: columns, AlternatingRowBG: true}
+	return d.TableView{AssignTo: view, Model: model, Columns: columns,
+		CustomHeaderHeight: 30, CustomRowHeight: 31, Font: uiFont(10, false),
+		StyleCell: func(style *walk.CellStyle) {
+			style.TextColor = ink
+			if style.Row()%2 == 0 {
+				style.BackgroundColor = soft
+			}
+		}}
 }
 func col(title string, width int) d.TableViewColumn {
 	return d.TableViewColumn{Title: title, Width: width}
@@ -352,7 +406,7 @@ func (a *app) pull() {
 	if a.invView != nil {
 		rows := make([][]string, 0, len(c.Products))
 		for _, p := range c.Products {
-			rows = append(rows, []string{p.SKU, p.Name, groupOf(p), money(p.Price), amount(p.GST) + "%", strconv.Itoa(p.Stock)})
+			rows = append(rows, []string{p.SKU, p.Name, groupOf(p), screenMoney(p.Price), amount(p.GST) + "%", strconv.Itoa(p.Stock)})
 		}
 		a.inventory.replace(rows)
 	}
@@ -425,9 +479,9 @@ func (a *app) renderCart() {
 	}
 	a.cartItems(items)
 	a.billCount.SetText(itemCount(units))
-	a.subtotal.SetText(money(subtotal))
-	a.tax.SetText(money(tax))
-	a.total.SetText(money(subtotal + tax))
+	a.subtotal.SetText(screenMoney(subtotal))
+	a.tax.SetText(screenMoney(tax))
+	a.total.SetText(screenMoney(subtotal + tax))
 	if a.paymentButton != nil {
 		a.paymentButton.Invalidate()
 	}
@@ -513,23 +567,50 @@ func (a *app) refreshSales() {
 	var total int64
 	for _, r := range rows {
 		total += r.Total
-		model = append(model, []string{receiptID(r), r.Time.Format("02 Jan 15:04"), r.OrderType, r.Operator, money(r.Total)})
+		model = append(model, []string{receiptID(r), r.Time.Format("02 Jan 15:04"), r.OrderType, r.Operator, screenMoney(r.Total)})
 	}
 	a.salesRows.replace(model)
-	a.salesTotal.SetText(fmt.Sprintf("%d receipts   ·   %s", len(rows), money(total)))
+	a.salesTotal.SetText(fmt.Sprintf("%d receipts   ·   %s", len(rows), screenMoney(total)))
 }
 
 func (a *app) receipt(r receipt, kitchen bool) {
 	var dialog *walk.Dialog
+	var closeButton *walk.PushButton
 	title := "Receipt"
+	summaryLabel, summaryValue := "Total paid", "INR "+amount(r.Total)
+	detail := r.Time.Format("02 Jan 2006  ·  15:04")
 	if kitchen {
 		title = "Kitchen order ticket"
+		quantity := 0
+		for _, line := range r.Lines {
+			quantity += line.Qty
+		}
+		summaryLabel, summaryValue = "Order", itemCount(quantity)
+	} else {
+		detail = receiptID(r) + "  ·  " + detail
 	}
 	body := receiptText(r, kitchen)
-	_, err := (d.Dialog{AssignTo: &dialog, Title: title, Font: baseFont, MinSize: d.Size{Width: 440, Height: 525}, Layout: d.VBox{Margins: panelMargins, Spacing: 8},
-		Children: []d.Widget{d.Label{Text: r.Business, TextColor: ink, Font: d.Font{Family: "Segoe UI", PointSize: 16, Bold: true}},
-			d.TextEdit{ReadOnly: true, VScroll: true, Text: strings.ReplaceAll(body, "\n", "\r\n"), Font: d.Font{Family: "Consolas", PointSize: 11}},
-			line(d.HSpacer{}, btn("Print…", func() { failure(dialog, printReceipt(dialog, title, body)) }), btn("Close", func() { dialog.Cancel() })),
+	heading := uiLabel(title, 17, true, white)
+	heading.EllipsisMode = d.EllipsisEnd
+	_, err := (d.Dialog{AssignTo: &dialog, CancelButton: &closeButton, Title: title, Font: baseFont,
+		MinSize: d.Size{Width: 500, Height: 485}, Background: d.SolidColorBrush{Color: white},
+		Layout: d.VBox{MarginsZero: true, SpacingZero: true}, Children: []d.Widget{
+			d.Composite{Background: d.SolidColorBrush{Color: navy},
+				Layout:   d.VBox{Margins: d.Margins{Left: 22, Top: 17, Right: 22, Bottom: 17}, Spacing: 6},
+				Children: []d.Widget{heading, uiLabel(detail, 9, false, sideText), d.HSpacer{}}},
+			d.Composite{StretchFactor: 1,
+				Layout: d.VBox{Margins: panelMargins, Spacing: 10}, Children: []d.Widget{
+					d.Composite{Background: d.SolidColorBrush{Color: paleBlue},
+						Layout:   d.HBox{Margins: d.Margins{Left: 13, Top: 10, Right: 13, Bottom: 10}, Spacing: 8, Alignment: d.AlignHNearVCenter},
+						Children: []d.Widget{uiLabel(summaryLabel, 10, true, blue), d.HSpacer{}, uiLabel(summaryValue, 17, true, ink)}},
+					d.TextEdit{ReadOnly: true, VScroll: true, Text: strings.ReplaceAll(body, "\n", "\r\n"),
+						Accessibility: d.Accessibility{Name: "Print preview"}, StretchFactor: 1, MinSize: d.Size{Height: 178},
+						Background: d.SolidColorBrush{Color: soft}, Font: d.Font{Family: "Consolas", PointSize: 11}, TextColor: ink},
+					fixedRow(41, d.HSpacer{},
+						d.PushButton{AssignTo: &closeButton, Text: "Close", MinSize: d.Size{Width: 82, Height: 34},
+							OnClicked: func() { dialog.Cancel() }},
+						actionButton("Print…", 112, primary, func() { failure(dialog, printReceipt(dialog, title, body)) })),
+				}},
 		}}).Run(a.window)
 	failure(a.window, err)
 }
