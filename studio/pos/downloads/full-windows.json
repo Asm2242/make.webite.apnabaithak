@@ -1,37 +1,38 @@
 {
-  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/8a48c465e6f6e7ab6adc7463d454f2b299d4a668/windows-pos/1.4.0/",
-  "name": "ASMs-POS-Desktop-1.4.0-Full-Setup.exe",
-  "bytes": 220645877,
+  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/527c16e3547096464cd1423572f1d105d5dac042/windows-pos/1.5.0/",
+  "name": "ASMs-POS-Desktop-1.5.0-Full-Setup.exe",
+  "bytes": 220641766,
+  "sha256": "0ac0bae1cbf1218567fbd71f8485fd33caf0b73295de9528568cb9728658643f",
   "parts": [
     {
       "file": "part-00",
-      "bytes": 44000000,
-      "sha256": "8a244d34a5294f329c232caa25daf94ec6c094ea1e196abb1d465f87c73c8540"
+      "bytes": 41943040,
+      "sha256": "7a24b4ddd59e28a79517b781f25ed92cd99d32db7747b22fa559373ea0318c0b"
     },
     {
       "file": "part-01",
-      "bytes": 44000000,
-      "sha256": "037f44236debe2eec2d9fe1ceb266436a249246c0bd613129c11b9d20f0071b0"
+      "bytes": 41943040,
+      "sha256": "dc26987f5239af1bb4653a94d41fd06331ee80bf7470537088839090eaca96d0"
     },
     {
       "file": "part-02",
-      "bytes": 44000000,
-      "sha256": "8c9a28344c54ace662f5bed82f316169540a309d30fadc2c1659be168079f088"
+      "bytes": 41943040,
+      "sha256": "62872f9ae2d9f680c6fbbb81494ffba8f5440fba5274f75f6b00562cd81c1ddc"
     },
     {
       "file": "part-03",
-      "bytes": 44000000,
-      "sha256": "5dfaf2c042221850433bb343e5759da10b1a46aae65f15179ac65e2a88b308f3"
+      "bytes": 41943040,
+      "sha256": "c2abc97f8c094413b09e30b3e6e3069868d63f8beba239ef09f31bd9b15f8096"
     },
     {
       "file": "part-04",
-      "bytes": 44000000,
-      "sha256": "66ad0355de9185f29d659d76bb1c43247dbd75598c60ea30aa60701c906e46c5"
+      "bytes": 41943040,
+      "sha256": "057c2d0e27298551b2ea7fd943fed90ecd2c2d11970f147df829a522b8e94bd5"
     },
     {
       "file": "part-05",
-      "bytes": 645877,
-      "sha256": "33953b19b3889a8a17898a17f51e0c68a96bae11d38450ef1725737a4c53b1cc"
+      "bytes": 10926566,
+      "sha256": "91f740f554f22c18a5e8e61e460839aabf5c89a44314a3344a65fd8f693233d3"
     }
   ]
 }

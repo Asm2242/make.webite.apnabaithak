@@ -94,7 +94,7 @@ func (a *app) openLinkedDevices() {
 			line(fixedButton("Generate new code", 165, primary, generate), fixedButton("Refresh devices", 125, secondary, refresh)),
 			uiLabel("Enter this code on the device you want to link.", 10, false, muted),
 			d.LineEdit{AssignTo: &codeBox, ReadOnly: true, Font: uiFont(19, true), MinSize: d.Size{Height: 40}},
-			d.Label{AssignTo: &countdown, Text: "Codes work once and expire after five minutes.", Font: uiFont(10, false), TextColor: violet},
+			d.Label{AssignTo: &countdown, Text: "Codes work once and expire after five minutes.", Font: uiFont(10, false), TextColor: blue},
 			line(fixedButton("Copy code", 108, secondary, copyCode), d.HSpacer{}, fixedButton("Close", 85, secondary, func() { dialog.Cancel() })),
 		}}).Create(a.window)
 	if err != nil {

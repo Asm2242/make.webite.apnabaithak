@@ -67,6 +67,13 @@
       ]
     },
     {
+      "source": "/studio/pos/downloads/ASMs-POS-Desktop-1.5.0-Setup.exe",
+      "headers": [
+        {"key": "Content-Type", "value": "application/octet-stream"},
+        {"key": "Content-Disposition", "value": "attachment; filename=\"ASMs-POS-Desktop-1.5.0-Setup.exe\""}
+      ]
+    },
+    {
       "source": "/studio/pos/downloads/ASMs-POS.apk",
       "headers": [
         {"key": "Content-Type", "value": "application/vnd.android.package-archive"},

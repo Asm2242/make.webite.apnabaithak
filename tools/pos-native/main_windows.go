@@ -20,12 +20,12 @@ import (
 	d "github.com/lxn/walk/declarative"
 )
 
-var navy = walk.RGB(17, 22, 46)
-var muted = walk.RGB(87, 98, 120)
-var ink = walk.RGB(25, 29, 53)
-var paper = walk.RGB(238, 242, 250)
+var navy = walk.RGB(19, 34, 51)
+var muted = walk.RGB(80, 99, 119)
+var ink = walk.RGB(19, 37, 56)
+var paper = walk.RGB(235, 241, 245)
 var baseFont = d.Font{Family: "Segoe UI", PointSize: 10}
-var panelMargins = d.Margins{Left: 14, Top: 12, Right: 14, Bottom: 12}
+var panelMargins = d.Margins{Left: 22, Top: 17, Right: 22, Bottom: 18}
 var categories = []string{"Restaurant", "Café", "Retail"}
 
 //go:embed brand.png
@@ -59,7 +59,7 @@ func form(owner walk.Form, title, button string, fields []field, action func([]s
 	var errText *walk.Label
 	edits := make([]*walk.LineEdit, len(fields))
 	choices := make([]*walk.ComboBox, len(fields))
-	var children []d.Widget
+	children := []d.Widget{uiLabel(title, 18, true, ink)}
 	for i, f := range fields {
 		var control d.Widget
 		if len(f.Choices) > 0 {
@@ -69,17 +69,17 @@ func form(owner walk.Form, title, button string, fields []field, action func([]s
 					index = j
 				}
 			}
-			control = d.ComboBox{AssignTo: &choices[i], Model: f.Choices, CurrentIndex: index}
+			control = d.ComboBox{AssignTo: &choices[i], Model: f.Choices, CurrentIndex: index, MinSize: d.Size{Height: 33}}
 		} else {
-			control = d.LineEdit{AssignTo: &edits[i], Text: f.Value, PasswordMode: f.Hidden, MaxLength: f.Limit}
+			control = d.LineEdit{AssignTo: &edits[i], Text: f.Value, PasswordMode: f.Hidden, MaxLength: f.Limit, MinSize: d.Size{Height: 34}}
 		}
 		children = append(children, d.Composite{Layout: d.VBox{MarginsZero: true, Spacing: 4}, Children: []d.Widget{
-			d.Label{Text: f.Label, TextColor: ink}, control}})
+			uiLabel(f.Label, 9, true, ink), control}})
 	}
 	children = append(children, d.Label{AssignTo: &errText, TextColor: walk.RGB(150, 39, 45)})
 	children = append(children, d.Composite{Layout: d.HBox{MarginsZero: true}, Children: []d.Widget{
-		d.HSpacer{}, d.PushButton{AssignTo: &no, Text: "Cancel", OnClicked: func() { dialog.Cancel() }},
-		d.PushButton{AssignTo: &yes, Text: button, OnClicked: func() {
+		d.HSpacer{}, d.PushButton{AssignTo: &no, Text: "Cancel", MinSize: d.Size{Height: 34}, OnClicked: func() { dialog.Cancel() }},
+		d.PushButton{AssignTo: &yes, Text: button, MinSize: d.Size{Width: 96, Height: 34}, OnClicked: func() {
 			values := make([]string, len(fields))
 			for i, f := range fields {
 				if choices[i] != nil {
@@ -97,7 +97,7 @@ func form(owner walk.Form, title, button string, fields []field, action func([]s
 			dialog.Accept()
 		}},
 	}})
-	def := d.Dialog{AssignTo: &dialog, DefaultButton: &yes, CancelButton: &no, Title: title, Font: baseFont, MinSize: d.Size{Width: 430}, Layout: d.VBox{Margins: panelMargins, Spacing: 9}, Children: children}
+	def := d.Dialog{AssignTo: &dialog, DefaultButton: &yes, CancelButton: &no, Title: title, Font: baseFont, MinSize: d.Size{Width: 440}, Background: d.SolidColorBrush{Color: white}, Layout: d.VBox{Margins: panelMargins, Spacing: 9}, Children: children}
 	result, err := def.Run(owner)
 	if err != nil {
 		failure(owner, err)
@@ -152,47 +152,18 @@ func bootLogin(s *store) (person, bool) {
 
 func waitFor(owner walk.Form, title, message string, work func() error) error {
 	var dialog *walk.Dialog
-	var motion *walk.CustomWidget
-	started := time.Now()
-	err := (d.Dialog{AssignTo: &dialog, Title: title, Font: baseFont, MinSize: d.Size{Width: 470}, FixedSize: true,
-		Background: d.SolidColorBrush{Color: white}, Layout: d.VBox{Margins: d.Margins{Left: 18, Top: 18, Right: 18, Bottom: 18}, Spacing: 12},
+	err := (d.Dialog{AssignTo: &dialog, Title: title, Font: baseFont, MinSize: d.Size{Width: 405}, FixedSize: true,
+		Background: d.SolidColorBrush{Color: white}, Layout: d.VBox{Margins: panelMargins, Spacing: 8},
 		Children: []d.Widget{
-			d.CustomWidget{AssignTo: &motion, MinSize: d.Size{Height: 94}, MaxSize: d.Size{Height: 94}, PaintMode: d.PaintBuffered,
-				Paint: func(canvas *walk.Canvas, _ walk.Rectangle) error {
-					return paintProgress(canvas, motion.ClientBounds(), started)
-				}},
-			uiLabel(title, 15, true, ink), uiLabel(message, 10, false, muted),
+			uiLabel(title, 17, true, ink), uiLabel(message, 10, false, muted),
 		}}).Create(owner)
 	if err != nil {
 		return err
 	}
 	defer dialog.Dispose()
-	done := make(chan struct{})
-	defer close(done)
-	if motionEnabled() {
-		go func() {
-			ticker := time.NewTicker(45 * time.Millisecond)
-			defer ticker.Stop()
-			for {
-				select {
-				case <-done:
-					return
-				case <-ticker.C:
-					dialog.Synchronize(func() {
-						if !motion.IsDisposed() {
-							motion.Invalidate()
-						}
-					})
-				}
-			}
-		}()
-	}
 	result := make(chan error, 1)
 	go func() {
 		err := work()
-		if owner == nil && time.Since(started) < 800*time.Millisecond {
-			time.Sleep(800*time.Millisecond - time.Since(started))
-		}
 		result <- err
 		dialog.Synchronize(func() {
 			if !dialog.IsDisposed() {
@@ -305,7 +276,7 @@ type app struct {
 	cart                                                                                        draft
 	inventory, salesRows, heldRows, staffRows                                                   grid
 	invView, salesView, heldView, staffView                                                     *walk.TableView
-	catalogScroll, cartScroll                                                                   *walk.ScrollView
+	catalogScroll                                                                               *walk.ScrollView
 	categoryPicker, productCards, cartCards                                                     *walk.Composite
 	customerFields, tableField, cashField                                                       *walk.Composite
 	search, tableNo, customer, phone, cash                                                      *walk.LineEdit
@@ -418,8 +389,15 @@ func (a *app) filterCatalog() {
 			a.products = append(a.products, item)
 		}
 	}
-	a.catalogCount.SetText(fmt.Sprintf("%d items available to browse", len(a.products)))
+	a.catalogCount.SetText(itemCount(len(a.products)))
 	a.drawProducts()
+}
+
+func itemCount(units int) string {
+	if units == 1 {
+		return "1 item"
+	}
+	return fmt.Sprintf("%d items", units)
 }
 
 func (a *app) showTable() {
@@ -446,7 +424,7 @@ func (a *app) renderCart() {
 		units += entry.Qty
 	}
 	a.cartItems(items)
-	a.billCount.SetText(fmt.Sprintf("%d items in this bill", units))
+	a.billCount.SetText(itemCount(units))
 	a.subtotal.SetText(money(subtotal))
 	a.tax.SetText(money(tax))
 	a.total.SetText(money(subtotal + tax))
@@ -905,9 +883,13 @@ func main() {
 	if !setupSeat(seat) {
 		return
 	}
-	if err := waitFor(nil, "Connecting your workspace", "Checking for shared sales and stock…", func() error {
-		return s.startWorkspace(context.Background(), seat.workspaceIdentity())
-	}); err != nil {
+	config, err := s.settings()
+	if err == nil && config.Shared.Workspace == "" {
+		err = waitFor(nil, "Connecting your workspace", "Checking for shared sales and stock…", func() error {
+			return s.startWorkspace(context.Background(), seat.workspaceIdentity())
+		})
+	}
+	if err != nil {
 		failure(nil, err)
 		return
 	}

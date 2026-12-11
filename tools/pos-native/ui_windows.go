@@ -14,11 +14,11 @@ import (
 
 var (
 	white    = walk.RGB(255, 255, 255)
-	violet   = walk.RGB(67, 50, 187)
-	lavender = walk.RGB(238, 234, 254)
-	stroke   = walk.RGB(220, 226, 238)
-	soft     = walk.RGB(246, 247, 251)
-	sideText = walk.RGB(224, 227, 250)
+	blue     = walk.RGB(21, 79, 150)
+	paleBlue = walk.RGB(230, 240, 252)
+	stroke   = walk.RGB(211, 223, 233)
+	soft     = walk.RGB(243, 247, 250)
+	sideText = walk.RGB(213, 225, 237)
 	green    = walk.RGB(22, 96, 71)
 	rust     = walk.RGB(139, 66, 14)
 )
@@ -65,17 +65,25 @@ func roundPanel(panel *walk.Composite) {
 	}
 }
 
-func billSurface(accent walk.Color, widgets []d.Widget) d.Composite {
+func billSurface(body, footer d.Widget) d.Composite {
 	var panel *walk.Composite
-	return d.Composite{AssignTo: &panel, StretchFactor: 2, MinSize: d.Size{Width: 315}, OnSizeChanged: func() { roundPanel(panel) },
+	return d.Composite{AssignTo: &panel, StretchFactor: 2, MinSize: d.Size{Width: 325},
+		MaxSize: d.Size{Width: 456}, OnSizeChanged: func() { roundPanel(panel) },
 		Background: d.SolidColorBrush{Color: white},
-		Layout:     d.VBox{MarginsZero: true, SpacingZero: true, Alignment: d.AlignHNearVNear},
-		Children: []d.Widget{
-			d.Composite{MinSize: d.Size{Height: 3}, MaxSize: d.Size{Height: 3}, Background: d.SolidColorBrush{Color: accent},
-				Layout: d.VBox{MarginsZero: true}, Children: []d.Widget{d.HSpacer{}}},
-			d.Composite{Layout: d.VBox{Margins: d.Margins{Left: 17, Top: 13, Right: 17, Bottom: 15}, Spacing: 7, Alignment: d.AlignHNearVNear},
-				Children: append(widgets, d.HSpacer{})},
-		}}
+		Layout:     d.VBox{MarginsZero: true, SpacingZero: true},
+		Children:   []d.Widget{body, footer}}
+}
+
+func separator(color walk.Color) d.Composite {
+	return d.Composite{MinSize: d.Size{Height: 1}, MaxSize: d.Size{Height: 1},
+		Background: d.SolidColorBrush{Color: color}, Layout: d.HBox{MarginsZero: true},
+		Children: []d.Widget{d.HSpacer{}}}
+}
+
+func sectionHeading(title string, count **walk.Label) d.Composite {
+	return line(uiLabel(title, 17, true, ink), d.HSpacer{},
+		d.Composite{Background: d.SolidColorBrush{Color: soft}, Layout: d.HBox{Margins: d.Margins{Left: 9, Right: 9, Top: 4, Bottom: 4}},
+			Children: []d.Widget{d.Label{AssignTo: count, Font: uiFont(9, true), TextColor: muted}}})
 }
 
 func uiField(label string, input d.Widget) d.Composite {
@@ -103,12 +111,12 @@ type buttonStyle struct {
 	left                           bool
 }
 
-var primary = buttonStyle{white, violet, violet, white, false}
+var primary = buttonStyle{white, blue, blue, white, false}
 var secondary = buttonStyle{white, soft, stroke, ink, false}
 var categoryButton = buttonStyle{white, white, stroke, muted, false}
-var selectedCategory = buttonStyle{white, lavender, walk.RGB(203, 189, 255), violet, false}
+var selectedCategory = buttonStyle{white, paleBlue, walk.RGB(163, 197, 232), blue, false}
 var navButton = buttonStyle{navy, navy, navy, sideText, true}
-var activeNav = buttonStyle{navy, walk.RGB(46, 49, 83), walk.RGB(116, 110, 170), white, true}
+var activeNav = buttonStyle{navy, walk.RGB(37, 65, 93), walk.RGB(63, 103, 141), white, true}
 
 func fill(ob *walk.Canvas, r walk.Rectangle, color walk.Color, radius int) error {
 	if r.Width < 1 || r.Height < 1 {
@@ -139,7 +147,7 @@ func drawLabel(canvas *walk.Canvas, rect walk.Rectangle, value string, points in
 
 func paintButton(name string, minWidth, height int, action func(), draw func(*walk.Canvas, walk.Rectangle, bool) error) d.CustomWidget {
 	var w *walk.CustomWidget
-	var pressed bool
+	var mousePressed, keyPressed bool
 	return d.CustomWidget{AssignTo: &w, MinSize: d.Size{Width: minWidth, Height: height},
 		MaxSize: d.Size{Height: height}, Style: win.WS_TABSTOP, InvalidatesOnResize: true, PaintMode: d.PaintBuffered,
 		Accessibility: d.Accessibility{Name: name, Role: d.AccRolePushbutton, DefaultAction: "Press"},
@@ -148,23 +156,29 @@ func paintButton(name string, minWidth, height int, action func(), draw func(*wa
 		},
 		OnMouseDown: func(_, _ int, mouse walk.MouseButton) {
 			if mouse == walk.LeftButton {
+				mousePressed = true
 				_ = w.SetFocus()
 			}
 		},
 		OnMouseUp: func(x, y int, mouse walk.MouseButton) {
 			bounds := w.ClientBoundsPixels()
-			if mouse == walk.LeftButton && x >= 0 && y >= 0 && x < bounds.Width && y < bounds.Height {
+			if mouse != walk.LeftButton {
+				return
+			}
+			clicked := mousePressed && x >= 0 && y >= 0 && x < bounds.Width && y < bounds.Height
+			mousePressed = false
+			if clicked {
 				action()
 			}
 		},
 		OnKeyDown: func(key walk.Key) {
 			if key == walk.KeyReturn || key == walk.KeySpace {
-				pressed = true
+				keyPressed = true
 			}
 		},
 		OnKeyUp: func(key walk.Key) {
-			if pressed && (key == walk.KeyReturn || key == walk.KeySpace) {
-				pressed = false
+			if keyPressed && (key == walk.KeyReturn || key == walk.KeySpace) {
+				keyPressed = false
 				action()
 			}
 		},
@@ -179,7 +193,7 @@ func styledButton(name string, width, height int, style func() buttonStyle, acti
 		}
 		border := s.border
 		if focused {
-			border = walk.RGB(152, 128, 250)
+			border = walk.RGB(64, 131, 206)
 		}
 		if err := fill(c, b, border, 12); err != nil {
 			return err
@@ -189,8 +203,13 @@ func styledButton(name string, width, height int, style func() buttonStyle, acti
 		}
 		format := walk.TextVCenter | walk.TextSingleLine | walk.TextEndEllipsis
 		if s.left {
-			b.X = 12
-			b.Width -= 16
+			if s.fill != s.background {
+				if err := fill(c, walk.Rectangle{X: 4, Y: 8, Width: 3, Height: b.Height - 16}, walk.RGB(132, 194, 251), 2); err != nil {
+					return err
+				}
+			}
+			b.X = 15
+			b.Width -= 19
 		} else {
 			format |= walk.TextCenter
 		}
@@ -200,6 +219,12 @@ func styledButton(name string, width, height int, style func() buttonStyle, acti
 
 func fixedButton(name string, width int, style buttonStyle, action func()) paintControl {
 	return styledButton(name, width, 40, func() buttonStyle { return style }, action)
+}
+
+func actionButton(name string, width int, style buttonStyle, action func()) paintControl {
+	button := fixedButton(name, width, style, action)
+	button.MaxSize.Width = width
+	return button
 }
 
 func quantityButton(label, name string, width int, action func()) paintControl {
@@ -224,13 +249,13 @@ func itemCard(item product, row, column int, action func(), badgeFill, badgeText
 	} else if item.Stock <= 5 {
 		stockColor = rust
 	}
-	card := paintButton(item.Name+", "+money(item.Price)+", "+stock, 125, 112, action, func(c *walk.Canvas, b walk.Rectangle, focused bool) error {
+	card := paintButton(item.Name+", "+money(item.Price)+", "+stock, 136, 123, action, func(c *walk.Canvas, b walk.Rectangle, focused bool) error {
 		if err := fill(c, b, white, 0); err != nil {
 			return err
 		}
-		outline, inner := stroke, walk.RGB(250, 249, 255)
+		outline, inner := stroke, walk.RGB(249, 251, 253)
 		if focused {
-			outline, inner = walk.RGB(152, 128, 250), lavender
+			outline, inner = walk.RGB(64, 131, 206), paleBlue
 		}
 		if err := fill(c, b, outline, 15); err != nil {
 			return err
@@ -244,21 +269,21 @@ func itemCard(item product, row, column int, action func(), badgeFill, badgeText
 		if err := drawLabel(c, walk.Rectangle{X: 15, Y: 10, Width: min(106, b.Width-30), Height: 22}, groupOf(item), 8, badgeText, true, walk.TextSingleLine|walk.TextVCenter|walk.TextEndEllipsis); err != nil {
 			return err
 		}
-		if err := drawLabel(c, walk.Rectangle{X: 10, Y: 39, Width: b.Width - 20, Height: 37}, item.Name, 11, ink, true, walk.TextWordEllipsis|walk.TextWordbreak); err != nil {
+		if err := drawLabel(c, walk.Rectangle{X: 11, Y: 39, Width: b.Width - 22, Height: 39}, item.Name, 11, ink, true, walk.TextWordEllipsis|walk.TextWordbreak); err != nil {
 			return err
 		}
-		if err := drawLabel(c, walk.Rectangle{X: 10, Y: 70, Width: b.Width - 43, Height: 20}, money(item.Price), 11, violet, true, walk.TextSingleLine|walk.TextEndEllipsis); err != nil {
+		if err := drawLabel(c, walk.Rectangle{X: 11, Y: 81, Width: b.Width - 49, Height: 20}, money(item.Price), 11, blue, true, walk.TextSingleLine|walk.TextEndEllipsis); err != nil {
 			return err
 		}
-		if err := drawLabel(c, walk.Rectangle{X: 10, Y: 90, Width: b.Width - 43, Height: 17}, stock, 8, stockColor, false, walk.TextSingleLine|walk.TextEndEllipsis); err != nil {
+		if err := drawLabel(c, walk.Rectangle{X: 11, Y: 101, Width: b.Width - 49, Height: 17}, stock, 8, stockColor, false, walk.TextSingleLine|walk.TextEndEllipsis); err != nil {
 			return err
 		}
 		if item.Stock > 0 {
-			plus := walk.Rectangle{X: b.Width - 31, Y: 78, Width: 24, Height: 24}
-			if err := fill(c, plus, lavender, 8); err != nil {
+			plus := walk.Rectangle{X: b.Width - 40, Y: 83, Width: 30, Height: 30}
+			if err := fill(c, plus, paleBlue, 8); err != nil {
 				return err
 			}
-			return drawLabel(c, plus, "+", 11, violet, true, walk.TextSingleLine|walk.TextVCenter|walk.TextCenter)
+			return drawLabel(c, plus, "+", 11, blue, true, walk.TextSingleLine|walk.TextVCenter|walk.TextCenter)
 		}
 		return nil
 	})
@@ -314,7 +339,8 @@ func (a *app) activeGroupOptions() {
 		if label == "" {
 			label = "All"
 		}
-		badges = append(badges, styledButton(label, max(44, min(160, 22+8*len([]rune(label)))), 34, func() buttonStyle {
+		width := max(47, min(160, 25+7*len([]rune(label))))
+		button := styledButton(label, width, 32, func() buttonStyle {
 			if a.group == group {
 				return selectedCategory
 			}
@@ -325,9 +351,10 @@ func (a *app) activeGroupOptions() {
 				a.categoryPicker.Children().At(i).Invalidate()
 			}
 			a.filterCatalog()
-		}))
+		})
+		button.MaxSize.Width = width
+		badges = append(badges, button)
 	}
-	badges = append(badges, d.HSpacer{})
 	failure(a.window, populate(a.categoryPicker, badges))
 }
 
@@ -339,7 +366,7 @@ func (a *app) drawProducts() {
 	if width <= 0 {
 		width = 480
 	}
-	columns := max(1, (width+8)/160)
+	columns := catalogColumns(width)
 	a.cardColumns = columns
 	if len(a.products) == 0 {
 		message := "No matching items."
@@ -350,7 +377,7 @@ func (a *app) drawProducts() {
 		failure(a.window, populate(a.productCards, []d.Widget{empty}))
 		return
 	}
-	fillColor, textColor := lavender, violet
+	fillColor, textColor := paleBlue, blue
 	switch a.business.Category {
 	case "Café":
 		fillColor, textColor = walk.RGB(255, 233, 217), walk.RGB(131, 55, 21)
@@ -362,21 +389,26 @@ func (a *app) drawProducts() {
 		cards = append(cards, itemCard(item, i/columns, i%columns, func() { a.addProduct(item) }, fillColor, textColor))
 	}
 	for i := len(cards); i < columns; i++ {
-		cards = append(cards, d.HSpacer{Column: i, MinSize: d.Size{Width: 125}})
+		cards = append(cards, d.HSpacer{Column: i, MinSize: d.Size{Width: 136}})
 	}
 	grid := d.Composite{Layout: d.Grid{MarginsZero: true, Spacing: 8}, Children: cards}
 	failure(a.window, populate(a.productCards, []d.Widget{grid}))
+}
+
+func catalogColumns(width int) int {
+	// Reserve space for the vertical scrollbar before choosing a column count.
+	return max(1, (width-18+8)/151)
 }
 
 func (a *app) catalogResize() {
 	if a.window == nil || a.catalogScroll == nil || a.productCards == nil {
 		return
 	}
-	if max(1, (a.catalogScroll.ClientBounds().Width+8)/160) == a.cardColumns {
+	if catalogColumns(a.catalogScroll.ClientBounds().Width) == a.cardColumns {
 		return
 	}
 	a.window.Synchronize(func() {
-		if !a.window.IsDisposed() && max(1, (a.catalogScroll.ClientBounds().Width+8)/160) != a.cardColumns {
+		if !a.window.IsDisposed() && catalogColumns(a.catalogScroll.ClientBounds().Width) != a.cardColumns {
 			a.drawProducts()
 		}
 	})
@@ -403,7 +435,7 @@ func (a *app) cartItems(items map[string]product) {
 	for i, entry := range a.cart.Lines {
 		p := items[entry.Product]
 		children = append(children,
-			fixedRow(37,
+			fixedRow(42,
 				d.Composite{StretchFactor: 1, Layout: d.VBox{MarginsZero: true, Spacing: 1}, Children: []d.Widget{
 					uiLabel(p.Name, 10, true, ink), uiLabel(money((p.Price*int64(entry.Qty)*(10000+p.GST)+5000)/10000), 9, false, muted),
 					d.HSpacer{},
@@ -421,14 +453,12 @@ func (a *app) cartItems(items map[string]product) {
 			))
 	}
 	if len(children) == 0 {
-		children = append(children, d.Composite{Background: d.SolidColorBrush{Color: soft}, Layout: d.VBox{Margins: d.Margins{Left: 10, Top: 9, Right: 10, Bottom: 9}},
-			Children: []d.Widget{uiLabel("Select an item from the menu.", 10, false, muted)}})
+		children = append(children, d.Composite{Background: d.SolidColorBrush{Color: soft}, Layout: d.VBox{Margins: d.Margins{Left: 12, Top: 13, Right: 12, Bottom: 13}, Spacing: 4},
+			Children: []d.Widget{uiLabel("No items yet", 10, true, ink), uiLabel("Choose an item from the catalog to start a bill.", 9, false, muted)}})
 	}
 	failure(a.window, populate(a.cartCards, children))
-	if a.cartScroll != nil {
-		height := max(44, min(158, len(a.cart.Lines)*40+4))
-		_ = a.cartScroll.SetMinMaxSize(walk.Size{Height: height}, walk.Size{Height: height})
-	}
+	height := max(62, 45*len(a.cart.Lines))
+	_ = a.cartCards.SetMinMaxSize(walk.Size{}, walk.Size{Height: height})
 }
 
 func (a *app) billingView() d.Composite {
@@ -438,14 +468,17 @@ func (a *app) billingView() d.Composite {
 				a.addFirst(true)
 			}
 		}}
-	find := fixedButton("Find", 64, secondary, func() { a.addFirst(true) })
-	find.MaxSize.Width = 68
+	find := fixedButton("Add first match", 123, secondary, func() { a.addFirst(true) })
+	find.MaxSize.Width = 135
 	searchField := d.Composite{Layout: d.VBox{MarginsZero: true, SpacingZero: true}, Children: []d.Widget{search, d.HSpacer{}}}
 	menu := []d.Widget{
-		uiLabel("Menu", 18, true, ink), d.Label{AssignTo: &a.catalogCount, Font: uiFont(9, false), TextColor: muted},
-		uiLabel("Find an item", 9, true, ink), fixedRow(40, searchField, find),
-		d.ScrollView{VerticalFixed: true, MinSize: d.Size{Height: 50}, MaxSize: d.Size{Height: 50},
-			Layout: d.HBox{MarginsZero: true}, Children: []d.Widget{d.Composite{AssignTo: &a.categoryPicker, Layout: d.HBox{MarginsZero: true, Spacing: 6}}}},
+		sectionHeading("Item catalog", &a.catalogCount),
+		uiLabel("Search items or scan barcode", 9, true, muted),
+		fixedRow(41, searchField, find),
+		d.ScrollView{VerticalFixed: true, MinSize: d.Size{Height: 43}, MaxSize: d.Size{Height: 43},
+			Layout: d.HBox{MarginsZero: true, Alignment: d.AlignHNearVNear}, Children: []d.Widget{
+				d.Composite{AssignTo: &a.categoryPicker, Layout: d.HBox{MarginsZero: true, Spacing: 6, Alignment: d.AlignHNearVNear}},
+			}},
 		d.ScrollView{AssignTo: &a.catalogScroll, MinSize: d.Size{Height: 142}, StretchFactor: 1, OnSizeChanged: a.catalogResize,
 			Layout: d.VBox{MarginsZero: true}, Children: []d.Widget{
 				d.Composite{AssignTo: &a.productCards, Layout: d.VBox{MarginsZero: true, SpacingZero: true, Alignment: d.AlignHNearVNear}}, d.HSpacer{}, d.VSpacer{},
@@ -486,37 +519,40 @@ func (a *app) billingView() d.Composite {
 		}
 	})
 	paymentButton := connectControl{Widget: checkout, after: func() { a.paymentButton = *checkout.AssignTo }}
-	bill := []d.Widget{
-		uiLabel("Current bill", 18, true, ink), d.Label{AssignTo: &a.billCount, Font: uiFont(9, false), TextColor: muted},
-		line(uiField("Order type", d.ComboBox{AssignTo: &a.orderType, Model: orders, CurrentIndex: 0, OnCurrentIndexChanged: a.showTable}),
-			d.Composite{AssignTo: &a.tableField, Visible: false, StretchFactor: 1, Layout: d.VBox{MarginsZero: true, Spacing: 4},
-				Children: []d.Widget{uiLabel("Table", 9, true, ink), d.LineEdit{AssignTo: &a.tableNo, CueBanner: "e.g. 4", MaxLength: 25}}}),
-		d.ScrollView{AssignTo: &a.cartScroll, MinSize: d.Size{Height: 44}, MaxSize: d.Size{Height: 44},
-			Layout: d.VBox{MarginsZero: true}, Children: []d.Widget{d.Composite{AssignTo: &a.cartCards, Layout: d.VBox{MarginsZero: true, Spacing: 6}}, d.HSpacer{}, d.VSpacer{}}},
-		fixedButton("Customer details (optional)", 152, secondary, func() { a.customerFields.SetVisible(!a.customerFields.Visible()) }), customerDetails,
-		billTotal("Subtotal", &a.subtotal, false), billTotal("GST", &a.tax, false), billTotal("Total", &a.total, true),
-		line(uiField("Payment method", d.ComboBox{AssignTo: &a.tender, Model: []string{"Cash", "UPI", "Card", "Cash + UPI"}, CurrentIndex: 0, OnCurrentIndexChanged: a.updateCheckout}), cash),
-		paymentButton,
-		fixedRow(40, payment...),
-	}
-	accent := walk.RGB(155, 137, 245)
-	if a.business.Category == "Café" {
-		accent = walk.RGB(220, 157, 118)
-	}
-	if a.business.Category == "Retail" {
-		accent = walk.RGB(87, 170, 152)
-	}
+	billBody := d.Composite{StretchFactor: 1,
+		Layout: d.VBox{Margins: d.Margins{Left: 15, Top: 14, Right: 15, Bottom: 8}, Spacing: 8},
+		Children: []d.Widget{
+			sectionHeading("Current bill", &a.billCount),
+			d.ScrollView{MinSize: d.Size{Height: 126}, StretchFactor: 1,
+				Layout: d.VBox{MarginsZero: true, Spacing: 8, Alignment: d.AlignHNearVNear},
+				Children: []d.Widget{
+					line(uiField("Order type", d.ComboBox{AssignTo: &a.orderType, Model: orders, CurrentIndex: 0, MinSize: d.Size{Height: 31}, OnCurrentIndexChanged: a.showTable}),
+						d.Composite{AssignTo: &a.tableField, Visible: false, StretchFactor: 1, Layout: d.VBox{MarginsZero: true, Spacing: 4},
+							Children: []d.Widget{uiLabel("Table", 9, true, ink), d.LineEdit{AssignTo: &a.tableNo, CueBanner: "e.g. 4", MaxLength: 25, MinSize: d.Size{Height: 31}}}}),
+					d.Composite{AssignTo: &a.cartCards, Layout: d.VBox{MarginsZero: true, Spacing: 3}},
+					fixedButton("Customer details (optional)", 152, secondary, func() { a.customerFields.SetVisible(!a.customerFields.Visible()) }),
+					customerDetails, d.HSpacer{}, d.VSpacer{},
+				}},
+		}}
+	footer := d.Composite{MaxSize: d.Size{Height: 263}, Background: d.SolidColorBrush{Color: soft}, Layout: d.VBox{MarginsZero: true, SpacingZero: true},
+		Children: []d.Widget{separator(stroke),
+			d.Composite{Layout: d.VBox{Margins: d.Margins{Left: 15, Top: 9, Right: 15, Bottom: 10}, Spacing: 5, Alignment: d.AlignHNearVNear},
+				Children: []d.Widget{
+					billTotal("Subtotal", &a.subtotal, false), billTotal("GST", &a.tax, false), billTotal("Amount due", &a.total, true),
+					line(uiField("Payment method", d.ComboBox{AssignTo: &a.tender, Model: []string{"Cash", "UPI", "Card", "Cash + UPI"}, CurrentIndex: 0, MinSize: d.Size{Height: 34}, OnCurrentIndexChanged: a.updateCheckout}), cash),
+					paymentButton, fixedRow(40, payment...),
+				}},
+		}}
 	menuPanel := surface(3, menu...)
-	billPanel := billSurface(accent, bill)
-	billPanel.Column = 1
-	return d.Composite{Layout: d.Grid{Columns: 2, MarginsZero: true, Spacing: 15, Alignment: d.AlignHNearVNear}, Children: []d.Widget{menuPanel, billPanel}}
+	billPanel := billSurface(billBody, footer)
+	return d.Composite{Layout: d.HBox{MarginsZero: true, Spacing: 13}, Children: []d.Widget{menuPanel, billPanel}}
 }
 
 func billTotal(title string, value **walk.Label, grand bool) d.Composite {
-	color, size := white, 10
+	color, size := soft, 10
 	margins := d.Margins{Left: 1, Right: 1}
 	if grand {
-		color, size, margins = lavender, 13, d.Margins{Left: 9, Right: 9, Top: 5, Bottom: 5}
+		color, size, margins = paleBlue, 14, d.Margins{Left: 10, Right: 10, Top: 7, Bottom: 7}
 	}
 	return d.Composite{Background: d.SolidColorBrush{Color: color}, Layout: d.HBox{Margins: margins, Spacing: 3}, Children: []d.Widget{
 		uiLabel(title, size, grand, ink), d.HSpacer{}, d.Label{AssignTo: value, Text: money(0), Font: uiFont(size, true), TextColor: ink},
@@ -531,42 +567,42 @@ type workspacePage struct {
 func (a *app) buildWindow(icon walk.Image) error {
 	owner := a.actor.Role == "Owner"
 	pages := []workspacePage{
-		{"Billing", "Billing counter", "Add items, hold a bill or record payment.", a.billingView()},
+		{"Billing", "Billing counter", "", a.billingView()},
 		{"Overview", "Overview", "Today's counter activity.", a.overview()},
 		{"Held bills", "Held bills", "Resume an order when the customer is ready to pay.", surface(1,
 			uiLabel("Parked orders", 18, true, ink),
 			table(&a.heldView, &a.heldRows, col("Held at", 150), col("Order", 110), col("Table", 100), col("Customer", 160), col("Items", 70)),
-			line(fixedButton("Resume selected bill", 148, primary, a.resumeBill), d.HSpacer{}))},
+			fixedRow(40, actionButton("Resume selected bill", 148, primary, a.resumeBill), d.HSpacer{}))},
 	}
 	if owner {
 		pages = append(pages, workspacePage{"Inventory", "Inventory", "Manage categories, pricing and stock at this counter.", surface(1,
-			line(uiLabel("Item catalog", 18, true, ink), d.HSpacer{}, fixedButton("Add item", 96, primary, func() { a.editItem(false) })),
+			fixedRow(40, uiLabel("Item catalog", 18, true, ink), d.HSpacer{}, actionButton("Add item", 96, primary, func() { a.editItem(false) })),
 			table(&a.invView, &a.inventory, col("SKU", 106), col("Item", 185), col("Category", 135), col("Price", 100), col("GST", 65), col("Stock", 78)),
-			line(fixedButton("Edit selected item", 135, secondary, func() { a.editItem(true) }), d.HSpacer{}))})
+			fixedRow(40, actionButton("Edit selected item", 135, secondary, func() { a.editItem(true) }), d.HSpacer{}))})
 	}
-	saleActions := []d.Widget{fixedButton("Open receipt", 104, secondary, a.viewReceipt)}
+	saleActions := []d.Widget{actionButton("Open receipt", 104, secondary, a.viewReceipt)}
 	if owner {
-		saleActions = append(saleActions, fixedButton("Export CSV", 96, secondary, a.export))
+		saleActions = append(saleActions, actionButton("Export CSV", 96, secondary, a.export))
 	}
 	pages = append(pages, workspacePage{"Sales", "Sales history", "View receipts and payment totals.", surface(1,
-		line(uiLabel("Recorded bills", 18, true, ink), d.HSpacer{}, d.Label{AssignTo: &a.salesTotal, Font: uiFont(11, true), TextColor: violet}),
+		line(uiLabel("Recorded bills", 18, true, ink), d.HSpacer{}, d.Label{AssignTo: &a.salesTotal, Font: uiFont(11, true), TextColor: blue}),
 		d.CheckBox{AssignTo: &a.historyToday, Text: "Today only", Checked: true, OnCheckedChanged: a.refreshSales},
 		table(&a.salesView, &a.salesRows, col("Receipt", 130), col("Time", 130), col("Order", 120), col("Cashier", 155), col("Total", 100)),
-		line(saleActions...))})
+		fixedRow(40, append(saleActions, d.HSpacer{})...))})
 	if owner {
 		pages = append(pages,
 			workspacePage{"Team", "Counter team", "Manage cashier profiles and their individual PINs.", surface(1,
-				line(uiLabel("Profiles", 18, true, ink), d.HSpacer{}, fixedButton("Add employee", 115, primary, a.addStaff)),
+				fixedRow(40, uiLabel("Profiles", 18, true, ink), d.HSpacer{}, actionButton("Add employee", 115, primary, a.addStaff)),
 				table(&a.staffView, &a.staffRows, col("Profile", 290), col("Role", 150)),
-				line(fixedButton("Remove employee", 130, secondary, a.removeStaff), d.HSpacer{}))},
+				fixedRow(40, actionButton("Remove employee", 130, secondary, a.removeStaff), d.HSpacer{}))},
 			workspacePage{"Settings", "Settings", "Manage devices connected to your workspace.", surface(1,
 				uiLabel("Linked devices", 18, true, ink),
 				uiLabel("Generate a five-minute code to add another counter without Google sign-in.", 10, false, muted),
-				line(fixedButton("Open linked devices", 145, primary, a.openLinkedDevices), d.HSpacer{}), d.VSpacer{})},
+				fixedRow(40, actionButton("Open linked devices", 145, primary, a.openLinkedDevices), d.HSpacer{}), d.VSpacer{})},
 			workspacePage{"Cloud", "Cloud backup", "Sales and stock sync automatically after you connect your ASM account.", surface(1,
 				uiLabel("Cloud sync", 18, true, ink),
 				d.Label{AssignTo: &a.cloudStatus, Text: "Checking cloud status…", Font: uiFont(10, false), TextColor: muted},
-				line(fixedButton("Sync now", 90, primary, a.kick), fixedButton("Check desktop access", 151, secondary, func() {
+				fixedRow(40, actionButton("Sync now", 90, primary, a.kick), actionButton("Check desktop access", 151, secondary, func() {
 					select {
 					case a.verifySeat <- struct{}{}:
 					default:
@@ -574,7 +610,7 @@ func (a *app) buildWindow(icon walk.Image) error {
 				}), d.HSpacer{}),
 				d.VSpacer{Size: 12},
 				uiLabel("Desktop updates", 16, true, ink), uiLabel("Installed version "+version, 10, false, muted),
-				line(fixedButton("Check for updates", 136, secondary, func() {
+				fixedRow(40, actionButton("Check for updates", 136, secondary, func() {
 					if showUpdate(a.window, a.dir, false) {
 						a.window.Close()
 					}
@@ -597,13 +633,14 @@ func (a *app) buildWindow(icon walk.Image) error {
 		nav[i].Invalidate()
 		title.SetText(pages[i].heading)
 		detail.SetText(pages[i].detail)
+		detail.SetVisible(pages[i].detail != "")
 		if i == 0 {
 			a.catalogResize()
 		}
 	}
-	sidebar := []d.Widget{brandView(icon), d.VSpacer{Size: 17}}
-	for _, i := range append([]int{1, 0}, pageIndices(2, len(pages))...) {
-		button := styledButton(pages[i].title, 142, 40, func() buttonStyle {
+	sidebar := []d.Widget{brandView(icon), d.VSpacer{Size: 10}, separator(walk.RGB(47, 67, 89)), d.VSpacer{Size: 6}}
+	for i := range pages {
+		button := styledButton(pages[i].title, 130, 35, func() buttonStyle {
 			if current == i {
 				return activeNav
 			}
@@ -612,16 +649,15 @@ func (a *app) buildWindow(icon walk.Image) error {
 		built := button.AssignTo
 		sidebar = append(sidebar, connectControl{Widget: button, after: func() { nav[i] = *built }})
 	}
-	sidebar = append(sidebar, d.VSpacer{})
+	sidebar = append(sidebar, d.VSpacer{}, separator(walk.RGB(47, 67, 89)))
 	if trainingFolder() != "" {
-		sidebar = append(sidebar, fixedButton("Offline training", 142, activeNav, a.openTraining))
+		sidebar = append(sidebar, styledButton("Offline training", 130, 31, func() buttonStyle { return navButton }, a.openTraining))
 	}
 	sidebar = append(sidebar,
-		uiLabel("ASMs POS Desktop  "+version, 9, false, sideText),
-		fixedButton("Toggle full screen", 142, activeNav, func() {
+		styledButton("Toggle full screen", 130, 31, func() buttonStyle { return navButton }, func() {
 			failure(a.window, a.window.SetFullscreen(!a.window.Fullscreen()))
 		}),
-		fixedButton("Lock counter", 142, activeNav, func() {
+		styledButton("Lock counter", 130, 35, func() buttonStyle { return activeNav }, func() {
 			if len(a.cart.Lines) > 0 {
 				if err := a.store.hold(a.actor.ID, a.readDraft()); err != nil {
 					failure(a.window, err)
@@ -632,29 +668,36 @@ func (a *app) buildWindow(icon walk.Image) error {
 			a.window.Close()
 		}),
 	)
-	chips := line(
-		d.Composite{Background: d.SolidColorBrush{Color: lavender}, Layout: d.HBox{Margins: d.Margins{Left: 7, Top: 4, Right: 7, Bottom: 4}}, Children: []d.Widget{
-			uiLabel(a.business.Category, 9, true, violet),
-		}},
-		uiLabel(a.business.Business+"  ·  "+a.actor.Name, 9, true, ink),
+	status := line(
 		d.Label{AssignTo: &a.syncChip, Text: "Local counter", Font: uiFont(9, true), TextColor: muted},
+		uiLabel("·", 10, true, muted),
 		d.Label{AssignTo: &a.seatChip, Font: uiFont(9, true), TextColor: green},
-		d.HSpacer{},
 	)
-	main := []d.Widget{chips, d.Label{AssignTo: &title, Text: pages[0].heading, Font: uiFont(30, true), TextColor: ink},
-		d.Label{AssignTo: &detail, Text: pages[0].detail, Font: uiFont(10, false), TextColor: muted}, d.VSpacer{Size: 3}}
+	header := d.Composite{Background: d.SolidColorBrush{Color: white},
+		Layout: d.HBox{Margins: d.Margins{Left: 15, Top: 9, Right: 15, Bottom: 9}, Spacing: 10, Alignment: d.AlignHNearVCenter},
+		Children: []d.Widget{
+			d.Composite{StretchFactor: 1, Layout: d.VBox{MarginsZero: true, Spacing: 2}, Children: []d.Widget{
+				d.Label{AssignTo: &title, Text: pages[0].heading, Font: uiFont(21, true), TextColor: ink},
+				d.Label{AssignTo: &detail, Text: pages[0].detail, Font: uiFont(9, false), TextColor: muted, Visible: false}, d.HSpacer{},
+			}},
+			d.Composite{Layout: d.VBox{MarginsZero: true, Spacing: 3, Alignment: d.AlignHFarVCenter}, Children: []d.Widget{
+				uiLabel(a.business.Category+"  ·  "+a.actor.Name, 9, true, ink), status,
+			}},
+		}}
+	main := []d.Widget{header}
+
 	for i, page := range pages {
 		main = append(main, d.Composite{AssignTo: &views[i], Visible: i == current, StretchFactor: 1,
 			Layout: d.VBox{MarginsZero: true, Alignment: d.AlignHNearVNear}, Children: []d.Widget{page.content}})
 	}
 	return (d.MainWindow{AssignTo: &a.window, Title: a.business.Business + " — ASMs POS Desktop", Font: baseFont,
-		MinSize: d.Size{Width: 860, Height: 595}, Size: d.Size{Width: 1220, Height: 800},
+		MinSize: d.Size{Width: 855, Height: 612}, Size: d.Size{Width: 1240, Height: 800},
 		Background: d.SolidColorBrush{Color: paper},
 		Layout:     d.Grid{Columns: 2, MarginsZero: true, SpacingZero: true, Alignment: d.AlignHNearVNear},
 		Children: []d.Widget{
-			d.Composite{MinSize: d.Size{Width: 204}, MaxSize: d.Size{Width: 204}, Background: d.SolidColorBrush{Color: navy},
-				Layout: d.VBox{Margins: d.Margins{Left: 15, Top: 20, Right: 15, Bottom: 17}, Spacing: 6}, Children: sidebar},
-			d.Composite{Column: 1, StretchFactor: 30, Layout: d.VBox{Margins: d.Margins{Left: 22, Top: 17, Right: 22, Bottom: 17}, Spacing: 5, Alignment: d.AlignHNearVNear}, Children: append(main, d.HSpacer{})},
+			d.Composite{MinSize: d.Size{Width: 177}, MaxSize: d.Size{Width: 177}, Background: d.SolidColorBrush{Color: navy},
+				Layout: d.VBox{Margins: d.Margins{Left: 12, Top: 16, Right: 12, Bottom: 12}, Spacing: 5, Alignment: d.AlignHNearVNear}, Children: sidebar},
+			d.Composite{Column: 1, StretchFactor: 30, Layout: d.VBox{Margins: d.Margins{Left: 14, Top: 13, Right: 14, Bottom: 13}, Spacing: 11, Alignment: d.AlignHNearVNear}, Children: append(main, d.HSpacer{})},
 		},
 	}).Create()
 }
@@ -672,28 +715,20 @@ func (c connectControl) Create(builder *d.Builder) error {
 	return nil
 }
 
-func pageIndices(start, end int) []int {
-	indices := make([]int, 0, end-start)
-	for i := start; i < end; i++ {
-		indices = append(indices, i)
-	}
-	return indices
-}
-
 func brandView(icon walk.Image) d.Composite {
 	var children []d.Widget
 	if icon != nil {
-		children = append(children, d.ImageView{Image: icon, Mode: d.ImageViewModeZoom, MinSize: d.Size{Width: 42, Height: 42}, MaxSize: d.Size{Width: 42, Height: 42}})
+		children = append(children, d.ImageView{Image: icon, Mode: d.ImageViewModeZoom, MinSize: d.Size{Width: 34, Height: 34}, MaxSize: d.Size{Width: 34, Height: 34}})
 	}
 	children = append(children, d.Composite{Layout: d.VBox{MarginsZero: true, Spacing: 1}, Children: []d.Widget{
-		uiLabel("ASMs POS", 15, true, white), uiLabel("Point of sale", 9, false, sideText),
+		uiLabel("ASMs POS", 13, true, white), uiLabel("Desktop "+version, 8, false, sideText),
 	}})
-	return line(children...)
+	return fixedRow(43, children...)
 }
 
 func (a *app) overview() d.Composite {
 	metric := func(label string, result **walk.Label) d.Composite {
-		return surface(1, uiLabel(label, 10, true, muted), d.Label{AssignTo: result, Font: uiFont(21, true), TextColor: violet})
+		return surface(1, uiLabel(label, 10, true, muted), d.Label{AssignTo: result, Font: uiFont(21, true), TextColor: blue})
 	}
 	return d.Composite{Layout: d.VBox{MarginsZero: true, Spacing: 12}, Children: []d.Widget{
 		line(metric("Today's sales", &a.todayRevenue), metric("Recorded bills", &a.todayBills), metric("Low-stock items", &a.stockAlert)),

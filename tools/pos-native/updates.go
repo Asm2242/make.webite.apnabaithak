@@ -25,7 +25,7 @@ import (
 //go:embed update.pub
 var signingKey string
 
-var version = "1.4.0"
+var version = "1.5.0"
 
 const downloadOrigin = "https://pos.asmtechnologies.in"
 const downloadPath = "/studio/pos/downloads/"
