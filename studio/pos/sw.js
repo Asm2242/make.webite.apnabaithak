@@ -1,6 +1,6 @@
-const CACHE = 'asm-counter-v4';
+const CACHE = 'asm-counter-v5';
 const BASE = '/studio/pos/';
-const ASSETS = [BASE, ...['counter.css', 'counter.js', 'model.js', 'register.js', 'desktop.js', 'cloud.js', 'language.js', 'manifest.webmanifest', 'icon-512.png'].map(path => BASE + path), '/assets/asm-logo-icon.png', '/assets/manrope.woff2'];
+const ASSETS = [BASE, ...['counter.css', 'counter.js', 'model.js', 'register.js', 'desktop.js', 'cloud.js', 'shared.js', 'language.js', 'manifest.webmanifest', 'icon-512.png'].map(path => BASE + path), '/assets/asm-logo-icon.png', '/assets/manrope.woff2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

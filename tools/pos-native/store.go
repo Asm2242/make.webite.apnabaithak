@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -51,9 +52,9 @@ type draft struct {
 }
 
 type receiptLine struct {
-	SKU, Name      string
-	Qty            int
-	Unit, Net, Tax int64
+	ProductID, SKU, Name string
+	Qty                  int
+	Unit, Net, Tax       int64
 }
 
 type payment struct {
@@ -63,6 +64,7 @@ type payment struct {
 
 type receipt struct {
 	Seq                                      uint64
+	SharedID, SharedNumber                   string
 	Time                                     time.Time
 	Business, Category, Operator, OperatorID string
 	OrderType, Table, Customer, Phone        string
@@ -87,6 +89,7 @@ type counter struct {
 	Cloud              cloudLink
 	Seat               []byte
 	Revision           uint64
+	Shared             sharedState
 }
 
 type store struct{ db *bolt.DB }
@@ -100,7 +103,7 @@ func openStore(path string) (*store, error) {
 		return nil, err
 	}
 	err = db.Update(func(tx *bolt.Tx) error {
-		for _, key := range [][]byte{stateBucket, salesBucket} {
+		for _, key := range [][]byte{stateBucket, salesBucket, sharedReceiptsBucket} {
 			if _, err := tx.CreateBucketIfNotExists(key); err != nil {
 				return err
 			}
@@ -207,7 +210,11 @@ func (s *store) setup(business, category, name, pin string) error {
 		if c.Business != "" {
 			return errors.New("The counter is already set up")
 		}
+		if c.Shared.Business.Name != "" {
+			business, category = c.Shared.Business.Name, localCategory(c.Shared.Business.Category)
+		}
 		c.Business, c.Category, c.Staff = business, category, []person{owner}
+		c.queueBusiness()
 		c.Revision++
 		return nil
 	})
@@ -305,6 +312,10 @@ func (s *store) removeStaff(owner, id string) error {
 }
 
 func (s *store) saveProduct(owner string, p product) error {
+	return s.saveProductFrom(owner, p, nil)
+}
+
+func (s *store) saveProductFrom(owner string, p product, originalStock *int) error {
 	p.Name, p.SKU = strings.TrimSpace(p.Name), strings.TrimSpace(p.SKU)
 	p.Group = strings.TrimSpace(p.Group)
 	if len([]rune(p.Group)) > 40 {
@@ -333,12 +344,17 @@ func (s *store) saveProduct(owner string, p product) error {
 		if p.ID == "" {
 			p.ID = newID()
 			c.Products = append(c.Products, p)
+			c.queueProduct(p, p.Stock)
 			c.Revision++
 			return nil
 		}
 		if edit < 0 {
 			return errors.New("This item no longer exists")
 		}
+		if originalStock != nil {
+			p.Stock = c.Products[edit].Stock + p.Stock - *originalStock
+		}
+		c.queueProduct(p, p.Stock-c.Products[edit].Stock)
 		c.Products[edit] = p
 		c.Revision++
 		return nil
@@ -375,7 +391,7 @@ func buildReceipt(c *counter, d draft) (receipt, error) {
 		}
 		net := p.Price * int64(line.Qty)
 		tax := (net*p.GST + 5000) / 10000
-		r.Lines = append(r.Lines, receiptLine{SKU: p.SKU, Name: p.Name, Qty: line.Qty, Unit: p.Price, Net: net, Tax: tax})
+		r.Lines = append(r.Lines, receiptLine{ProductID: p.ID, SKU: p.SKU, Name: p.Name, Qty: line.Qty, Unit: p.Price, Net: net, Tax: tax})
 		r.Subtotal += net
 		r.Tax += tax
 	}
@@ -456,6 +472,10 @@ func (s *store) pay(actor string, d draft, method string, cash *int64) (receipt,
 		default:
 			return errors.New("Choose a payment method")
 		}
+		if c.Shared.Workspace != "" {
+			r.SharedID = newID()
+			r.SharedNumber = "ASM-" + strings.ToUpper(r.SharedID[:8])
+		}
 		b := tx.Bucket(salesBucket)
 		r.Seq, err = b.NextSequence()
 		if err != nil {
@@ -486,6 +506,7 @@ func (s *store) pay(actor string, d draft, method string, cash *int64) (receipt,
 				}
 			}
 		}
+		c.queueReceipt(r, false)
 		result = r
 		c.Revision++
 		return nil
@@ -516,9 +537,28 @@ func (s *store) sales(actor string, today bool) ([]receipt, error) {
 				result = append(result, r)
 			}
 		}
+		if err := tx.Bucket(sharedReceiptsBucket).ForEach(func(_, data []byte) error {
+			var r receipt
+			if err := json.Unmarshal(data, &r); err != nil {
+				return err
+			}
+			if (!today || !r.Time.Before(date)) && (p.Role == "Owner" || p.ID == r.OperatorID) {
+				result = append(result, r)
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		sort.SliceStable(result, func(i, j int) bool { return result[i].Time.After(result[j].Time) })
 		return nil
 	})
 	return result, err
+}
+
+func sortProducts(products []product) {
+	sort.Slice(products, func(i, j int) bool {
+		return products[i].Name < products[j].Name || (products[i].Name == products[j].Name && products[i].ID < products[j].ID)
+	})
 }
 
 func parseMoney(text string) (int64, error) {
@@ -549,6 +589,11 @@ func parseMoney(text string) (int64, error) {
 	return result, nil
 }
 
-func amount(n int64) string      { return fmt.Sprintf("%d.%02d", n/100, n%100) }
-func money(n int64) string       { return "₹" + amount(n) }
-func receiptID(r receipt) string { return fmt.Sprintf("POS-%06d", r.Seq) }
+func amount(n int64) string { return fmt.Sprintf("%d.%02d", n/100, n%100) }
+func money(n int64) string  { return "₹" + amount(n) }
+func receiptID(r receipt) string {
+	if r.SharedNumber != "" {
+		return r.SharedNumber
+	}
+	return fmt.Sprintf("POS-%06d", r.Seq)
+}

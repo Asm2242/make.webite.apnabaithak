@@ -32,7 +32,7 @@
 <body>
 <main>
   <a class="brand admin-brand" href="/studio/pos/"><img src="/assets/asm-logo-icon.png" alt="" width="42" height="42"><span>ASMs POS<small style="color:#576278">Desktop administration</small></span></a>
-  <header class="admin-header"><div><h1>Desktop trials</h1><p class="muted">Activate one PC per code and manage its access.</p></div></header>
+  <header class="admin-header"><div><h1>Desktop trials</h1><p class="muted">Activate up to three devices in one workspace and manage their access.</p></div></header>
   <section class="panel" id="trial-session" aria-labelledby="sign-in-title" hidden>
     <h2 id="sign-in-title">Admin sign-in</h2>
     <form id="trial-login" style="margin-top:1rem">
@@ -55,13 +55,14 @@
           <label>Approval method<select name="method"><option value="email">Approve a Google email</option><option value="code">Create one-time code</option></select></label>
           <label id="trial-email">Approved Google email<input name="email" type="email" required maxlength="254" placeholder="customer@example.com"></label>
           <label>Access type<select name="kind"><option value="trial">30-day trial</option><option value="permanent">Permanent access</option></select></label>
+          <label>Device slots<select name="deviceLimit"><option>1</option><option>2</option><option selected>3</option></select></label>
           <button class="primary" type="submit">Approve access</button>
         </form>
         <div id="new-trial" hidden>
           <strong>Share this code with the customer</strong>
           <code id="new-code"></code>
           <button type="button" class="secondary" id="copy-code">Copy code</button>
-          <p class="muted">The code is shown once. The first customer who redeems it with Google gets access on one PC.</p>
+          <p class="muted">The code is shown once. The first verified Google email claims the workspace. Use that email to activate its other devices without the code.</p>
         </div>
       </section>
     </div>

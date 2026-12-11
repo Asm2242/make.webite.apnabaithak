@@ -1,37 +1,37 @@
 {
-  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/9ce0a0f5d843c5e78149d5213671e74a80d2f033/windows-pos/1.2.0/",
-  "name": "ASMs-POS-Desktop-1.2.0-Full-Setup.exe",
-  "bytes": 220615902,
+  "base": "https://raw.githubusercontent.com/Asm2242/make.webite.apnabaithak/8d17bc04ee4887bd7a0f3bd1de00ab82dce0d64d/windows-pos/1.3.0/",
+  "name": "ASMs-POS-Desktop-1.3.0-Full-Setup.exe",
+  "bytes": 220629153,
   "parts": [
     {
       "file": "part-00",
       "bytes": 44000000,
-      "sha256": "b68699798576f1043eca278591513b8c662da851545aa754d9bb47c941f60c7a"
+      "sha256": "e5d92e1e13d1ae9ec4cf55c82fd58b8ff1059466677edd34ce7b16fc7310d647"
     },
     {
       "file": "part-01",
       "bytes": 44000000,
-      "sha256": "ffe96c93eca571d6f53be38328640911915cad914cb25c53c7bc1ca79fece459"
+      "sha256": "38fd588005e631e74d2247cc3a10d08e4f5d3c91645d95ddc84d302e5e5dcdbb"
     },
     {
       "file": "part-02",
       "bytes": 44000000,
-      "sha256": "78a62a36322fdbb4b41f83e88d71ce25097098dc52706fa198944643dc5d8fbf"
+      "sha256": "dbee0934781dc9832f9575f51b5489e1db5fbfdb57f2ef71495a9e197317ea8c"
     },
     {
       "file": "part-03",
       "bytes": 44000000,
-      "sha256": "e7522bdbb7989bd9996e1fa959ecfc80357a66ff2cc9ede3ecb2f25c972f6a1f"
+      "sha256": "a09789c437963742a50f21352ed501e446d43acb3439d0cdef05aa8cd48188c9"
     },
     {
       "file": "part-04",
       "bytes": 44000000,
-      "sha256": "a979021ea7e526c6bb8db42a147b0fb6d011bd29f24b07221eea2d28b4a6b585"
+      "sha256": "2606130dc98e596133d5d45b4c0512efb813c6a770a2f9d288f5f27308c44c20"
     },
     {
       "file": "part-05",
-      "bytes": 615902,
-      "sha256": "ab49b144279241487e1150cba33b0161910a1207b2141af4c5c1d41671c51a32"
+      "bytes": 629153,
+      "sha256": "21b1ec65581ffe23eafa2fd97da503149d2c857b014f15c3cf15cb8aad18da60"
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { trackSharedChange } from './shared.js';
+
 const sample = {
   restaurant: [
     ['Masala Chai', 'Drinks', '101', 25, 5, 80], ['Cold Coffee', 'Drinks', '102', 90, 5, 32],
@@ -65,7 +67,7 @@ function database() {
   return connection;
 }
 
-export async function updateState(change) {
+export async function updateState(change, record = false) {
   const db = await database();
   return new Promise((resolve, reject) => {
     const tx = db.transaction('counter', change ? 'readwrite' : 'readonly');
@@ -79,7 +81,10 @@ export async function updateState(change) {
       state.register ??= { active: null, closed: [] };
       if (!change) return;
       try {
+        const before = record && state.shared ? { items: structuredClone(state.items), sales: { length: state.sales.length },
+          businessName: state.businessName, businessType: state.businessType } : null;
         result = change(state);
+        if (before) trackSharedChange(before,state);
         state.revision += 1;
         store.put(state, 'main');
       } catch (error) {

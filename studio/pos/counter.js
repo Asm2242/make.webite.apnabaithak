@@ -1,3 +1,4 @@
+import { canWrite, prepareShared, seatFor, sharedRequest } from './shared.js';
 import { modes, newBill, newId, paymentTotals, selectDesktopStore, totalsFor, updateState } from './model.js';
 import { applyLanguage, t } from './language.js';
 import { createCloudSync } from './cloud.js';
@@ -21,7 +22,7 @@ const isUnlocked = () => !desktopMode || Boolean(operator);
 const canManage = () => !desktopMode || operator?.role === 'owner';
 const canSeeReceipt = sale => canManage() || operator?.id === sale.operatorId;
 const canOpen = view => view === 'team' ? operator?.role === 'owner' : canManage() || employeeViews.has(view);
-const cloud = createCloudSync(el, () => state, notify);
+const cloud = createCloudSync(el, () => state, notify, refresh);
 const register = registerController({ el, getState: () => state, canManage, change, money, dateText, html, empty, metric, notify, print: showPrintable });
 
 function notify(message) {
@@ -61,8 +62,9 @@ async function change(update, syncDelay) {
   const session = operator;
   const { state: saved, result } = await updateState(next => {
     if (!isUnlocked() || session !== operator) throw new Error('Unlock the counter to continue.');
+    if (desktopMode && !canWrite(next.cloudOwner)) throw new Error('Billing is paused or the offline allowance ended. Reconnect to check your access.');
     return update(next);
-  });
+  }, desktopMode);
   state = saved;
   peers?.postMessage('changed');
   cloud.schedule(syncDelay);
@@ -325,7 +327,7 @@ async function completeSale() {
     }
     const payments = payment === 'split' ? [{ method: 'Cash', amount: cash }, { method: 'UPI', amount: totals.total - cash }] : [{ method: payment, amount: totals.total }];
     next.sequence += 1;
-    const sale = { ...bill, ...customer, ...totals, payments, time: Date.now(), number: `ASM-${String(next.sequence).padStart(4, '0')}`,
+    const sale = { ...bill, ...customer, ...totals, payments, time: Date.now(), number: desktopMode ? `ASM-${bill.id.slice(0,8).toUpperCase()}` : `ASM-${String(next.sequence).padStart(4, '0')}`,
       operatorId: operator?.id, operatorName: operator?.name,
       shiftId: next.register.active?.id, businessName: next.businessName, businessDetails: next.businessDetails, workSale: Boolean(next.businessType),
       cashReceived: received, changeDue: received === undefined ? undefined : received - totals.total };
@@ -388,7 +390,7 @@ el('item-form').addEventListener('submit', async event => {
       if (next.items.some(item => item.mode === editingMode && item.id !== editingItem?.id && item.sku.toLowerCase() === sku.toLowerCase())) throw new Error('This SKU is already in use.');
       const fields = { name, category, sku, price, tax, stock, recipe: editingMode === 'restaurant' ? recipe : {} };
       const item = next.items.find(item => item.id === editingItem?.id);
-      if (item) Object.assign(item, fields);
+      if (item) Object.assign(item, fields, { stock: next.shared ? item.stock + stock - editingItem.stock : stock });
       else next.items.push({ ...fields, id: newId(), mode: editingMode });
     });
     el('item-dialog').close();
@@ -603,8 +605,15 @@ document.addEventListener('fullscreenchange', () => {
 applyLanguage();
 connectionStatus();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-async function startCounter(owner, business) {
-  if (owner) selectDesktopStore(owner);
+async function startCounter(owner, business, workspace) {
+  if (owner) {
+    selectDesktopStore(owner);
+    const {state:existing}=await updateState();
+    if (!existing.shared && !workspace) {
+      const seat=seatFor(owner);
+      workspace=await sharedRequest('pos-workspace',{device:seat.device,proof:seat.proof,cursor:0,events:[]});
+    }
+  }
   const result = await updateState(next => {
     next.deviceId ||= newId();
     if (!owner) return;
@@ -617,6 +626,7 @@ async function startCounter(owner, business) {
       next.mode = config.mode;
       next.bills[config.mode] = newBill(config.mode, config.fulfillment);
     }
+    if (!next.shared) prepareShared(next,workspace);
   });
   state = result.state;
   if (typeof BroadcastChannel === 'function') {

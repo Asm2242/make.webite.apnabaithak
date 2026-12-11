@@ -1,4 +1,6 @@
 import { t } from './language.js';
+import { updateState } from './model.js';
+import { applyShared, rememberSeat, seatFor, sharedRequest } from './shared.js';
 
 const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 export const backupEndpoint = location.hostname === 'pos.asmtechnologies.in'
@@ -23,7 +25,7 @@ async function request(body) {
   } finally { clearTimeout(timeout); }
 }
 
-export function createCloudSync(el, getState, notify) {
+export function createCloudSync(el, getState, notify, refresh) {
   let timer, pending, synced = -1, status = '', devices = [], daily, authNeeded = false;
 
   function render() {
@@ -53,7 +55,7 @@ export function createCloudSync(el, getState, notify) {
   function schedule(delay = 650) {
     clearTimeout(timer);
     const active = getState();
-    if (!active?.cloudOwner || active.revision === synced) return;
+    if (!active?.cloudOwner || (!active.shared && active.revision === synced)) return;
     if (active.businessType) render();
     if (!navigator.onLine) {
       status = 'Waiting for internet to sync.';
@@ -73,16 +75,23 @@ export function createCloudSync(el, getState, notify) {
     pending = (async () => {
       let retry = 650;
       try {
-        const result = snapshot.businessType ? await uploadNewRecords(owner, snapshot) : await request({ owner, snapshot });
+        const result = snapshot.shared ? await exchange(owner) :
+          snapshot.businessType ? await uploadNewRecords(owner, snapshot) : await request({ owner, snapshot });
         if (getState().cloudOwner === owner) {
-          synced = snapshot.revision;
-          devices = result.devices;
+          synced = getState().revision;
+          devices = result.devices || [];
           daily = result.daily;
-          status = `Last synced ${new Date().toLocaleTimeString('en-IN')}`;
+          status = result.access && result.access.state !== 'active' ? `Workspace ${result.access.state}. Sales are read-only.` :
+            `Last synced ${new Date().toLocaleTimeString('en-IN')}`;
+          if (snapshot.shared) retry = 15000;
           authNeeded = false;
         }
       } catch (error) {
         authNeeded = error.status === 401 || error.status === 403;
+        if (snapshot.shared && error.status === 401) {
+          const seat = seatFor(owner);
+          if (seat) rememberSeat(owner,seat,{...seat.access,state:'revoked'});
+        }
         const retryable = !error.status || error.status >= 500 || error.status === 429;
         status = retryable ? 'Backup queued. Retrying when the connection is available.' : error.message;
         retry = retryable ? 30000 : 0;
@@ -94,6 +103,25 @@ export function createCloudSync(el, getState, notify) {
     })();
     render();
     return pending;
+  }
+
+  async function exchange(owner) {
+    const seat=seatFor(owner);
+    if (!seat) throw new Error('Activate this device before syncing.');
+    let reply;
+    do {
+      const {state:latest}=await updateState();
+      const pending=latest.shared.pending.slice(0,10);
+      reply=await sharedRequest('pos-workspace',{device:seat.device,proof:seat.proof,cursor:latest.shared.cursor,events:pending});
+      rememberSeat(owner,seat,reply.access);
+      if (reply.events.length || reply.cursor!==latest.shared.cursor) {
+        await updateState(next=>applyShared(next,reply));
+        await refresh();
+      }
+      if (reply.access.state!=='active' || (!reply.more && pending.length<10)) break;
+      if (!reply.more && !reply.events.length) break;
+    } while (true);
+    return reply;
   }
 
   async function uploadNewRecords(owner, snapshot) {

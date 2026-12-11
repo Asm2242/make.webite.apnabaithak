@@ -113,7 +113,7 @@ func bootLogin(s *store) (person, bool) {
 	}
 	if c.Business == "" {
 		if !form(nil, "Set up your business", "Create owner", []field{
-			textField("Business name", ""), choiceField("Business type", categories, "Restaurant"), textField("Owner name", ""),
+			textField("Business name", c.Shared.Business.Name), choiceField("Business type", categories, localCategory(c.Shared.Business.Category)), textField("Owner name", ""),
 			pinField("Owner PIN (six digits)"), pinField("Confirm PIN"),
 		}, func(v []string) error {
 			if v[3] != v[4] {
@@ -664,7 +664,7 @@ func (a *app) editItem(edit bool) {
 		if err != nil {
 			return errors.New("Enter the stock count in whole units")
 		}
-		return a.store.saveProduct(a.actor.ID, product{ID: p.ID, SKU: v[0], Name: v[1], Group: v[2], Price: price, GST: gst, Stock: units})
+		return a.store.saveProductFrom(a.actor.ID, product{ID: p.ID, SKU: v[0], Name: v[1], Group: v[2], Price: price, GST: gst, Stock: units}, &p.Stock)
 	}) {
 		a.pull()
 		a.kick()
@@ -766,11 +766,15 @@ func (a *app) syncWorker(ctx context.Context, done chan struct{}) {
 		case <-a.wake:
 		case <-ticker.C:
 		}
-		msg, err := a.store.syncOnce(ctx, unsealToken)
+		changed, err := a.store.syncWorkspace(ctx, a.seat.workspaceIdentity())
+		msg := "All sales and stock synced"
 		if err != nil {
 			msg = "Sync pending · " + err.Error()
 		}
 		a.window.Synchronize(func() {
+			if changed && !a.window.IsDisposed() {
+				a.pull()
+			}
 			if a.cloudStatus != nil && !a.cloudStatus.IsDisposed() {
 				a.cloudStatus.SetText(msg)
 			}
@@ -899,6 +903,12 @@ func main() {
 		return
 	}
 	if !setupSeat(seat) {
+		return
+	}
+	if err := waitFor(nil, "Connecting your workspace", "Checking for shared sales and stock…", func() error {
+		return s.startWorkspace(context.Background(), seat.workspaceIdentity())
+	}); err != nil {
+		failure(nil, err)
 		return
 	}
 	for {

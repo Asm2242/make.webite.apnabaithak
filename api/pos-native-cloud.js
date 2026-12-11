@@ -67,7 +67,7 @@ export function createNativeCloud({ sqlFactory = getSql, account = activeCustome
       const [terminal] = await sql`SELECT owner_id, expires_at>NOW() AS pending FROM asm_native_pos_devices
         WHERE id=${device} AND token_hash=${tokenHash}`;
       if (!terminal || (!terminal.owner_id && !terminal.pending)) return bad(res, 401, 'Link this PC to your ASM account again.');
-      if (action === 'status') return res.json({ ok: true, linked: !!terminal.owner_id });
+      if (action === 'status') return res.json({ ok: true, linked: !!terminal.owner_id, ...(body.identify === true && terminal.owner_id ? { owner: terminal.owner_id } : {}) });
       if (!terminal.owner_id) return bad(res, 401, 'Approve this PC from the linking page first.');
       const { sales, catalog, revision } = body;
       if (!Number.isSafeInteger(revision) || revision < 0 || !Array.isArray(sales) || sales.length > 40 ||

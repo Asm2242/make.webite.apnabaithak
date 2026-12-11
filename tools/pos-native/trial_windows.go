@@ -80,7 +80,7 @@ func setupSeat(manager *seatManager) bool {
 					activate()
 				}
 			}}),
-			d.Label{AssignTo: &message, Text: "One approval activates one PC.", Font: uiFont(10, false), TextColor: violet},
+			d.Label{AssignTo: &message, Text: "Use the same approved Google email on your other devices.", Font: uiFont(10, false), TextColor: violet},
 			fixedButton("Activate desktop", 148, primary, activate),
 			fixedButton("Close setup", 124, secondary, func() { dialog.Cancel() }),
 		}}).Run(nil)

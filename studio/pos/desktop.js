@@ -1,3 +1,4 @@
+import { activateSeat, pairedCustomer, seatFor, startGooglePair } from './shared.js';
 import { backupEndpoint } from './cloud.js';
 import { t } from './language.js';
 import { newId } from './model.js';
@@ -7,7 +8,7 @@ const profiles = 'asm-counter-desktop-pin:';
 const staffPrefix = 'asm-counter-staff:';
 const ownerProfile = { id: 'owner', name: 'Owner', role: 'owner' };
 const iterations = 160000;
-const login = 'https://www.asmtechnologies.in/?signin=pos';
+const login = 'https://www.asmtechnologies.in/?signin=pos&provider=google';
 
 export const businessTypes = {
   restaurant: { label: 'Restaurant', mode: 'restaurant', fulfillment: 'dine-in', catalog: 'Restaurant menu' },
@@ -39,7 +40,7 @@ export function setupDesktop(el, startCounter, updateOperator) {
   const businessForm = el('desktop-business-form');
   const message = el('desktop-message');
   let owner, profile, busy = false, started = false, polling, waitingForSignin = false;
-  let activeOperator, selected = ownerProfile.id;
+  let activeOperator, selected = ownerProfile.id, workspace;
   const staffForm = el('staff-form');
   const removeForm = el('staff-remove-form');
   let pendingRemoval;
@@ -152,7 +153,7 @@ export function setupDesktop(el, startCounter, updateOperator) {
   }
 
   async function checkSignin(showStatus = true) {
-    if (busy || profile) return;
+    if (busy) return;
     if (!navigator.onLine) { if (showStatus) message.textContent = t('Go online for the first sign-in.'); return; }
     busy = true;
     el('desktop-check').disabled = true;
@@ -160,21 +161,31 @@ export function setupDesktop(el, startCounter, updateOperator) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 9000);
     try {
-      const response = await fetch(`${backupEndpoint}?action=desktop-session`, { cache: 'no-store', credentials: 'include', signal: controller.signal });
-      if (response.status === 401) {
-        if (showStatus) message.textContent = t('Complete sign-in in your browser, then return here.');
+      const paired = await pairedCustomer();
+      if (paired?.waiting) {
+        if (showStatus) message.textContent = t('Complete Google sign-in in your browser, then return here.');
         return;
       }
-      const data = await response.json();
-      if (!response.ok || !data.ok || typeof data.owner !== 'string' || !data.owner) throw new Error('Could not check sign-in.');
-      owner = data.owner;
+      if (paired) owner = paired.owner;
+      else {
+        const response = await fetch(`${backupEndpoint}?action=desktop-session`, { cache:'no-store',credentials:'include',signal:controller.signal });
+        if (response.status===401) {
+          if (showStatus) message.textContent = t('Complete sign-in in your browser, then return here.');
+          return;
+        }
+        const data = await response.json();
+        if (!response.ok || !data.ok || typeof data.owner!=='string' || !data.owner) throw new Error('Could not check sign-in.');
+        owner=data.owner;
+      }
+      const activation = await activateSeat(owner,el('desktop-code').value,true,paired?.link);
+      workspace = activation.workspace;
       profile = readProfile(owner);
       waitingForSignin = false;
       clearInterval(polling);
       if (profile) localStorage.setItem(ownerKey, owner);
       setStage(profile ? 'unlock' : 'create');
-    } catch {
-      if (showStatus) message.textContent = t('Could not check sign-in. Try again when online.');
+    } catch (error) {
+      if (showStatus) message.textContent = error.message || t('Could not check sign-in. Try again when online.');
     } finally {
       busy = false;
       clearTimeout(timeout);
@@ -186,7 +197,7 @@ export function setupDesktop(el, startCounter, updateOperator) {
     activeOperator = operator;
     updateOperator(operator);
     if (!started) {
-      try { await startCounter(owner, business); }
+      try { await startCounter(owner, business, workspace); }
       catch (error) { activeOperator = null; updateOperator(null); throw error; }
       started = true;
     }
@@ -209,7 +220,11 @@ export function setupDesktop(el, startCounter, updateOperator) {
         profile = { ...await makePin(pin), configured: false };
         saveProfile();
         pinForm.reset();
-        setStage('business');
+        if (workspace?.events?.some(event=>event.kind==='business')) {
+          await openCounter(ownerProfile);
+          profile.configured = true;
+          saveProfile();
+        } else setStage('business');
         return;
       }
       const id = selected;
@@ -324,10 +339,17 @@ export function setupDesktop(el, startCounter, updateOperator) {
   });
 
   el('desktop-login-link').href = login;
-  el('desktop-login-link').addEventListener('click', () => {
-    waitingForSignin = true;
-    clearInterval(polling);
-    polling = setInterval(() => { if (document.visibilityState === 'visible') checkSignin(false); }, 2500);
+  el('desktop-login-link').addEventListener('click', async event => {
+    event.preventDefault();
+    const browser = window.open('about:blank','_blank');
+    if (!browser) { message.textContent='Allow the sign-in window, then try again.'; return; }
+    browser.opener=null;
+    try {
+      browser.location.href=await startGooglePair();
+      waitingForSignin=true;
+      clearInterval(polling);
+      polling=setInterval(()=>{if(document.visibilityState==='visible') checkSignin(false);},2500);
+    } catch (error) { browser.close(); message.textContent=error.message; }
   });
   const resumeSignin = () => { if (waitingForSignin) checkSignin(false); };
   el('desktop-check').addEventListener('click', () => checkSignin());
@@ -352,6 +374,7 @@ export function setupDesktop(el, startCounter, updateOperator) {
   try {
     owner = localStorage.getItem(ownerKey);
     profile = readProfile(owner);
+    if (!owner || !seatFor(owner)) profile = null;
     setStage(profile ? 'unlock' : 'signin');
     if (!profile) checkSignin(false);
   } catch {

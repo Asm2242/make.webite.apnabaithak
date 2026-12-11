@@ -2,7 +2,7 @@
   "id": "/studio/pos/",
   "name": "ASMs POS · Point of Sale",
   "short_name": "ASMs POS",
-  "start_url": "/studio/pos/",
+  "start_url": "/studio/pos/?desktop=1",
   "scope": "/studio/pos/",
   "display": "standalone",
   "theme_color": "#171b35",
