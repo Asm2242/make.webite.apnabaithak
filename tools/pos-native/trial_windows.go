@@ -69,12 +69,23 @@ func setupSeat(manager *seatManager) bool {
 		success = true
 		dialog.Accept()
 	}
+	linkFromDevice := func() {
+		if form(dialog, "Link from another device", "Link device", []field{textField("Device code (for example EV2-U8I)", "")}, func(values []string) error {
+			return waitFor(dialog, "Linking your counter", "Checking device code…", func() error {
+				return manager.redeemDeviceCode(context.Background(), values[0])
+			})
+		}) {
+			success = true
+			dialog.Accept()
+		}
+	}
 	_, err := (d.Dialog{AssignTo: &dialog, Title: "Activate ASMs POS Desktop", Font: baseFont, MinSize: d.Size{Width: 535},
 		Background: d.SolidColorBrush{Color: white}, Layout: d.VBox{Margins: d.Margins{Left: 24, Top: 20, Right: 24, Bottom: 22}, Spacing: 11},
 		Children: []d.Widget{
 			uiLabel("Activate your counter", 22, true, ink),
 			uiLabel("Sign in on ASM Technologies to verify your Google account.", 10, false, muted),
 			fixedButton("Sign in with Google", 155, primary, start),
+			fixedButton("Use device code", 155, secondary, linkFromDevice),
 			uiField("Activation code (optional for an approved email)", d.LineEdit{AssignTo: &code, MaxLength: 44, MinSize: d.Size{Height: 34}, OnKeyDown: func(key walk.Key) {
 				if key == walk.KeyReturn {
 					activate()

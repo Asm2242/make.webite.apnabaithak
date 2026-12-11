@@ -217,3 +217,6 @@ legend { font-size: .8rem; font-weight: 800; }
   .receipt-line small { color: #000; }
   .receipt-brand, .receipt-meta, .receipt-line, .receipt-total { break-inside: avoid; }
 }
+
+#link-code-value { display:block; font-family:ui-monospace,monospace; font-size:1.75rem; letter-spacing:.12em; user-select:all; }
+#link-code-time { margin-block:.2rem .65rem; font-variant-numeric:tabular-nums; }

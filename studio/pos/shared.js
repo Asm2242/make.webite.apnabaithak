@@ -145,3 +145,25 @@ export function applyShared(state,reply) {
   for(const event of shared.pending) apply(catalog,event);
   state.items=[...catalog.values()];
 }
+
+export async function redeemDeviceCode(code) {
+  const pendingKey = 'asm-pos-pending-device-link';
+  let identity = JSON.parse(localStorage.getItem(pendingKey) || 'null');
+  if (!identity) {
+    identity = {device:random(16),proof:random(32)};
+    localStorage.setItem(pendingKey,JSON.stringify(identity));
+  }
+  const access = await sharedRequest('pos-device-link',{ action:'redeem',platform:'web',code,...identity });
+  const owner = 'workspace-'+access.workspace;
+  rememberSeat(owner,identity,access);
+  const workspace = await sharedRequest('pos-workspace',{...identity,cursor:0,events:[]});
+  localStorage.setItem(identityKey+':'+owner,JSON.stringify(identity));
+  localStorage.removeItem(pendingKey);
+  return {owner,workspace};
+}
+
+export async function manageLinkedDevices(owner,action) {
+  const seat=seatFor(owner);
+  if (!seat) throw new Error('Activate this device first.');
+  return sharedRequest('pos-device-link',{action,device:seat.device,proof:seat.proof});
+}

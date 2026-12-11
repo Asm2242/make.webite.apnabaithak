@@ -1,4 +1,4 @@
-import { canWrite, prepareShared, seatFor, sharedRequest } from './shared.js';
+import { canWrite, manageLinkedDevices, prepareShared, seatFor, sharedRequest } from './shared.js';
 import { modes, newBill, newId, paymentTotals, selectDesktopStore, totalsFor, updateState } from './model.js';
 import { applyLanguage, t } from './language.js';
 import { createCloudSync } from './cloud.js';
@@ -21,9 +21,79 @@ const employeeActions = new Set(['category', 'add', 'minus', 'hold', 'resume', '
 const isUnlocked = () => !desktopMode || Boolean(operator);
 const canManage = () => !desktopMode || operator?.role === 'owner';
 const canSeeReceipt = sale => canManage() || operator?.id === sale.operatorId;
-const canOpen = view => view === 'team' ? operator?.role === 'owner' : canManage() || employeeViews.has(view);
+const canOpen = view => view === 'settings' ? desktopMode && operator?.role === 'owner' && Boolean(state?.shared) : view === 'team' ? operator?.role === 'owner' : canManage() || employeeViews.has(view);
 const cloud = createCloudSync(el, () => state, notify, refresh);
 const register = registerController({ el, getState: () => state, canManage, change, money, dateText, html, empty, metric, notify, print: showPrintable });
+
+let linkedTimer, linkedCode, linkedUntil, linkedSession = 0;
+const settingsOpen = () => activeView === 'settings' && canOpen('settings');
+
+function stopLinkedCode() {
+  linkedSession += 1;
+  clearTimeout(linkedTimer);
+  linkedCode = undefined;
+  el('link-code-value').textContent = '';
+  el('link-code-card').hidden = true;
+  el('generate-link-code').textContent = 'Generate device code';
+  el('generate-link-code').disabled = false;
+}
+
+async function refreshLinkedDevices() {
+  if (!settingsOpen()) return;
+  try {
+    const result = await manageLinkedDevices(state.cloudOwner,'list');
+    if (!settingsOpen()) return;
+    el('linked-status').textContent = `${result.devices.length} of ${result.limit} device slots in use.`;
+    el('linked-list').replaceChildren(...result.devices.map(device => {
+      const row = document.createElement('p');
+      row.className = 'record';
+      const platform = device.platform === 'windows' ? 'Windows' : 'Mobile or browser';
+      row.textContent = platform + (device.current ? ' · This device' : '') + ' · ' + dateText(device.last_seen);
+      return row;
+    }));
+  } catch (error) {
+    if (settingsOpen()) el('linked-status').textContent = error.message;
+  }
+}
+
+async function generateLinkedCode() {
+  if (!settingsOpen()) return;
+  const session = ++linkedSession;
+  clearTimeout(linkedTimer);
+  el('generate-link-code').disabled = true;
+  el('link-code-card').hidden = true;
+  linkedCode = undefined;
+  el('link-code-value').textContent = '';
+  try {
+    const result = await manageLinkedDevices(state.cloudOwner,'issue');
+    if (session !== linkedSession || !settingsOpen()) return;
+    linkedCode = result.code;
+    linkedUntil = Date.now() + result.validFor * 1000;
+    el('link-code-value').textContent = linkedCode;
+    el('link-code-card').hidden = false;
+    el('generate-link-code').textContent = 'Generate new code';
+    const tick = () => {
+      if (session !== linkedSession || !settingsOpen()) return;
+      const seconds = Math.max(0,Math.ceil((linkedUntil-Date.now())/1000));
+      if (!seconds) { generateLinkedCode(); return; }
+      el('link-code-time').textContent = `New code in ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+      linkedTimer = setTimeout(tick,1000);
+    };
+    tick();
+  } catch (error) {
+    if (session !== linkedSession || !settingsOpen()) return;
+    el('linked-status').textContent = error.message;
+  } finally {
+    if (session === linkedSession && settingsOpen()) el('generate-link-code').disabled = false;
+  }
+}
+el('generate-link-code').addEventListener('click',generateLinkedCode);
+el('refresh-linked-devices').addEventListener('click',refreshLinkedDevices);
+el('copy-link-code').addEventListener('click',async () => {
+  if (!linkedCode || Date.now()>=linkedUntil) return;
+  try { await navigator.clipboard.writeText(linkedCode); notify('Device code copied.'); }
+  catch { notify('Select and copy the device code.'); }
+});
 
 function notify(message) {
   el('notice').textContent = t(message);
@@ -55,6 +125,8 @@ function switchView(view) {
   if (!isUnlocked() || !canOpen(view)) return;
   activeView = view;
   render();
+  if (view === 'settings') refreshLinkedDevices();
+  else stopLinkedCode();
   el('page-title').focus();
 }
 
@@ -193,7 +265,7 @@ function render() {
   el('install-app').hidden = Boolean(state.businessType);
   document.querySelector('.demo-tag').textContent = t(businessTypes[state.businessType]?.label || 'Demo store');
   document.querySelector('.local-note').textContent = t(state.businessType ? 'Bills are saved on this PC and backed up to your ASM account when online.' : 'Sample catalog. Data stays in this browser until you enable cloud backup.');
-  const headings = { overview: 'Counter overview', billing: 'Billing counter', held: 'Held bills', register: 'Register', inventory: 'Inventory', sales: 'Sales', team: 'Team', cloud: 'Cloud backup' };
+  const headings = { overview: 'Counter overview', billing: 'Billing counter', held: 'Held bills', register: 'Register', inventory: 'Inventory', sales: 'Sales', team: 'Team', cloud: 'Cloud backup', settings: 'Settings' };
   el('page-title').textContent = t(headings[activeView]);
   el('store-chip').textContent = state.businessName || '';
   el('store-chip').hidden = !state.businessName;
@@ -221,7 +293,10 @@ function render() {
 
 function updateOperator(next) {
   operator = next;
-  if (!canOpen(activeView)) activeView = 'billing';
+  if (!canOpen(activeView)) {
+    activeView = 'billing';
+    stopLinkedCode();
+  }
   if (!next) el('print-content').replaceChildren();
   render();
 }

@@ -1,4 +1,4 @@
-import { activateSeat, pairedCustomer, seatFor, startGooglePair } from './shared.js';
+import { activateSeat, pairedCustomer, seatFor, startGooglePair, redeemDeviceCode } from './shared.js';
 import { backupEndpoint } from './cloud.js';
 import { t } from './language.js';
 import { newId } from './model.js';
@@ -128,6 +128,7 @@ export function setupDesktop(el, startCounter, updateOperator) {
     el('desktop-title').textContent = t(titles[stage]);
     el('desktop-help').textContent = t(descriptions[stage]);
     el('desktop-signin').hidden = stage !== 'signin';
+    el('desktop-link-form').hidden = stage !== 'signin';
     el('desktop-profiles').hidden = stage !== 'unlock';
     if (stage === 'unlock') renderProfiles();
     pinForm.hidden = stage !== 'create' && stage !== 'unlock';
@@ -206,6 +207,28 @@ export function setupDesktop(el, startCounter, updateOperator) {
     renderTeam();
     el('page-title').focus();
   }
+
+  el('desktop-link-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const submit = form.querySelector('button');
+    busy = true;
+    submit.disabled = true;
+    message.textContent = 'Linking this device…';
+    try {
+      const activation = await redeemDeviceCode(form.elements.code.value);
+      owner = activation.owner;
+      workspace = activation.workspace;
+      profile = readProfile(owner);
+      localStorage.setItem(ownerKey,owner);
+      waitingForSignin = false;
+      clearInterval(polling);
+      form.reset();
+      setStage(profile ? 'unlock' : 'create');
+    } catch (error) { message.textContent = error.message; }
+    finally { busy=false; submit.disabled=false; }
+  });
 
   pinForm.addEventListener('submit', async event => {
     event.preventDefault();

@@ -15,6 +15,7 @@ import (
 )
 
 const seatEndpoint = "https://pos.asmtechnologies.in/api/pos-trials"
+const linkedDeviceEndpoint = "https://pos.asmtechnologies.in/api/pos-device-link"
 
 var seatClient = &http.Client{Timeout: 7 * time.Second, CheckRedirect: updateClient.CheckRedirect}
 
@@ -159,8 +160,14 @@ func (m *seatManager) request(ctx context.Context, action, code string, link pai
 }
 
 type seatReply struct {
-	OK               bool
-	Service, Message string
+	OK                     bool
+	Service, Message, Code string
+	Limit, ValidFor        int
+	Devices                []struct {
+		Platform string
+		Current  bool
+		LastSeen time.Time `json:"last_seen"`
+	}
 	seatLease
 }
 
@@ -205,6 +212,41 @@ func requestSeat(ctx context.Context, action, code string, record seatRecord) (s
 		return seatLease{}, status, errors.New("The activation response is invalid.")
 	}
 	return result.seatLease, status, nil
+}
+
+func linkedDeviceRequest(ctx context.Context, action, code string, record seatRecord) (seatReply, error) {
+	body, err := json.Marshal(map[string]string{"action": action, "platform": "windows", "device": record.Device, "proof": record.Proof, "code": code})
+	if err != nil {
+		return seatReply{}, err
+	}
+	result, _, err := seatHTTP(ctx, http.MethodPost, linkedDeviceEndpoint, body)
+	return result, err
+}
+
+func (m *seatManager) redeemDeviceCode(ctx context.Context, code string) error {
+	m.requests.Lock()
+	defer m.requests.Unlock()
+	record := m.workspaceIdentity()
+	if !record.Lease.CheckedAt.IsZero() {
+		return errors.New("This device is already activated")
+	}
+	if record.Device == "" {
+		identity := newPairing()
+		record.Device, record.Proof = identity.Device, identity.Token
+		if err := m.commit(record); err != nil {
+			return err
+		}
+	}
+	result, err := linkedDeviceRequest(ctx, "redeem", strings.TrimSpace(code), record)
+	if err != nil {
+		return err
+	}
+	if result.State != "active" || result.CheckedAt.IsZero() || !result.OfflineUntil.After(result.CheckedAt) ||
+		result.OfflineUntil.After(result.CheckedAt.Add(24*time.Hour)) {
+		return errors.New("Invalid device activation response")
+	}
+	record.Lease, record.LocalCheck = result.seatLease, time.Now()
+	return m.commit(record)
 }
 
 func checkInstallerConnectivity() bool {

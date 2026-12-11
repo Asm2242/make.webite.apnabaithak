@@ -22,6 +22,10 @@
       <h1 id="desktop-title">Sign in to your counter</h1>
       <p id="desktop-help"></p>
       <div id="desktop-signin" class="setup-actions" hidden><a class="primary" id="desktop-login-link" href="https://www.asmtechnologies.in/?signin=pos" target="_blank" rel="noopener">Sign in with Google</a><label>Trial code (if provided)<input id="desktop-code" autocomplete="off" maxlength="44"></label><button class="secondary" id="desktop-check" type="button">Activate this device</button></div>
+      <form id="desktop-link-form" hidden>
+        <label>Link from another device <input name="code" maxlength="7" placeholder="EV2-U8I" autocomplete="off" autocapitalize="characters" required></label>
+        <button class="secondary" type="submit">Use device code</button>
+      </form>
       <fieldset class="pin-profiles" id="desktop-profiles" hidden><legend>Choose a profile</legend><div id="desktop-profile-list"></div></fieldset>
       <form id="desktop-pin-form" hidden>
         <label><span id="desktop-pin-label">6-digit PIN</span><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
@@ -50,6 +54,7 @@
         <button type="button" data-view="sales">Sales</button>
         <button type="button" data-view="team" hidden>Team</button>
         <button type="button" data-view="cloud">Cloud</button>
+        <button type="button" data-view="settings" hidden>Settings</button>
       </nav>
       <div class="sidebar-footer">
         <a href="https://pos.asmtechnologies.in/">POS setup by ASM ↗</a>
@@ -148,6 +153,18 @@
         <p id="cloud-status" role="status"></p>
         <div class="inline-actions cloud-actions"><button type="button" class="primary" id="connect-cloud" data-action="connect-cloud">Connect ASM account</button><button type="button" class="primary" id="sync-now" data-action="sync-now" hidden>Sync now</button><button type="button" class="secondary" id="disconnect-cloud" data-action="disconnect-cloud" hidden>Disconnect backup</button><a href="https://www.asmtechnologies.in/" target="_blank" rel="noopener" id="cloud-signin" hidden>Open ASM sign-in ↗</a></div>
         <div id="cloud-metrics" class="record-list"></div><div id="cloud-devices" class="record-list"></div>
+      </section>
+      <section id="view-settings" class="view panel" aria-labelledby="linked-title" hidden>
+        <header class="panel-heading"><div><h2 id="linked-title">Linked devices</h2><p>Add a counter to this workspace without signing into Google on the new device.</p></div></header>
+        <p id="linked-status" class="hint" role="status"></p>
+        <div id="linked-list" class="record-list"></div>
+        <div class="inline-actions cloud-actions"><button class="primary" id="generate-link-code" type="button">Generate device code</button><button class="secondary" id="refresh-linked-devices" type="button">Refresh devices</button></div>
+        <div id="link-code-card" class="metric cloud-actions" hidden>
+          <small>Enter this code on the device you want to link.</small>
+          <strong id="link-code-value"></strong>
+          <p id="link-code-time"></p>
+          <button class="secondary" id="copy-link-code" type="button">Copy code</button>
+        </div>
       </section>
       <section id="view-team" class="view panel" aria-labelledby="team-title" hidden>
         <header class="panel-heading"><div><h2 id="team-title">Counter team</h2><p>Employees can take orders and view their own receipts. The owner manages profiles and settings on this device.</p></div><button type="button" class="primary" id="add-employee">Add employee</button></header>
