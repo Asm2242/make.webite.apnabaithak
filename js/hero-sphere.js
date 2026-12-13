@@ -23,7 +23,8 @@ if (hero && visual) {
     picker.querySelector(`input[value="${savedScene}"]`).checked = true;
   }
   picker.hidden = false;
-  const lowPower = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
+  const lowPower = matchMedia("(pointer: coarse)").matches ||
+    (navigator.deviceMemory && navigator.deviceMemory < 4) ||
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 5) ||
     matchMedia("(max-width: 44rem)").matches;
   const count = lowPower ? 100 : 160;
@@ -65,6 +66,12 @@ if (hero && visual) {
 
   function render() {
     if (!context || hero.dataset.scene !== "orbit" || !canvasWidth || !canvasHeight || motion.matches) return;
+    const ratio = Math.min(devicePixelRatio || 1, lowPower ? 1.2 : 1.65);
+    const pixelWidth = Math.floor(canvasWidth * ratio);
+    const pixelHeight = Math.floor(canvasHeight * ratio);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const cx = canvasWidth / 2;
     const cy = canvasHeight / 2;
     const size = Math.min(cx, cy) * .73;
@@ -166,10 +173,6 @@ if (hero && visual) {
   if (context) new ResizeObserver(([entry]) => {
     canvasWidth = entry.contentRect.width;
     canvasHeight = entry.contentRect.height;
-    const ratio = Math.min(devicePixelRatio || 1, lowPower ? 1.2 : 1.65);
-    canvas.width = Math.floor(canvasWidth * ratio);
-    canvas.height = Math.floor(canvasHeight * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
     render();
   }).observe(visual);
 

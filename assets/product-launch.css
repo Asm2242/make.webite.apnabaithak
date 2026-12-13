@@ -14,10 +14,10 @@
 .asm-stage h3{font-size:clamp(1.35rem,3vw,2.1rem);line-height:1.12}
 .asm-stage h3,.asm-stage p{margin:0 0 .7rem}
 .asm-stage p{color:#e1dafa}
-.asm-chooser nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:min(100%,60rem);gap:clamp(.3rem,1.4vw,1.2rem)}
+.asm-chooser nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:min(100%,60rem);gap:clamp(.3rem,1.4vw,1.2rem);touch-action:pan-y pinch-zoom}
 .asm-chooser[data-ready] nav{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,2.15fr) minmax(0,1.35fr) minmax(0,1fr)}
 .asm-chooser nav a{
-  display:grid;place-content:center;justify-items:center;text-align:center;gap:.4rem;grid-row:1;
+  display:grid;place-content:center;justify-items:center;text-align:center;gap:.4rem;grid-row:1;grid-column:var(--service-column,auto);
   min-height:clamp(3.7rem,9vw,6.2rem);padding:.4rem;border:1px solid #8472d06b;border-radius:1rem;
   color:#f4f1ff;background:linear-gradient(145deg,#2e2258,#17142d);text-decoration:none;
   transition:min-height .28s,background .28s,box-shadow .28s,border-color .28s;
@@ -27,13 +27,27 @@
   min-height:clamp(6rem,16vw,12.4rem);border-color:#b49aff;
   background:radial-gradient(ellipse at 50% 0%,#643cbd,#262056 85%);box-shadow:0 12px 34px #6843d34d;
 }
-.asm-chooser nav a:hover{border-color:#cdbbff;box-shadow:0 6px 22px #7649e65b}
+@media(hover:hover){.asm-chooser nav a:hover{border-color:#cdbbff;box-shadow:0 6px 22px #7649e65b}}
 .asm-chooser nav a:focus-visible{outline:2px solid #b89eff;outline-offset:3px}
 .asm-card-icon{display:grid;place-items:center;width:2em;height:2em;border-radius:.55rem;background:#ad8eff33;font-size:1.2rem}
 .asm-card-icon svg{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .asm-card-short{display:none}
 .asm-chooser [aria-current] .asm-card-icon{font-size:clamp(1.3rem,3vw,2rem)}
 .asm-card-label{font-size:clamp(.65rem,1.25vw,.9rem);font-weight:750;line-height:1.15;overflow-wrap:anywhere}
+@media(min-width:621px) and (max-width:1088px), (min-width:621px) and (max-width:1366px) and (pointer:coarse){
+  .asm-stage article{
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+    min-height:clamp(14.5rem,36vw,21.6rem);animation:asm-fade-in .16s ease both;
+  }
+  .asm-stage article>div{padding:clamp(1rem,2.5vw,1.65rem)}
+  .asm-chooser nav,.asm-chooser[data-ready] nav{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,56rem);gap:.5rem}
+  .asm-chooser nav a,.asm-chooser nav a[data-distance],.asm-chooser nav a[aria-current]{
+    grid-column:auto;min-height:4.65rem;min-width:0;padding:.45rem;transition:border-color .18s,box-shadow .18s;
+  }
+  .asm-chooser .asm-card-icon,.asm-chooser [aria-current] .asm-card-icon{font-size:1.1rem}
+  .asm-card-short{display:block;font-size:.82rem;line-height:1.15;font-weight:750}
+  .asm-card-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media(max-width:620px){
   .asm-stage article{grid-template-columns:1fr}
   .asm-stage img{aspect-ratio:16/8}
@@ -69,6 +83,7 @@
 .pos-card img{width:100%;height:auto;border-radius:.7rem}
 .pos-launch footer{padding:2rem 0;border-top:1px solid #403865}
 @keyframes asm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes asm-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes pos-float{50%{transform:translateY(-8px)}}
 @media(max-width:730px){.pos-hero{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.asm-chooser *,.pos-launch *{animation:none!important;transition:none!important;transform:none!important}}

@@ -208,6 +208,18 @@ button:disabled { opacity: .5; cursor: default; }
   .asm-nav > a, .asm-nav > button { width: fit-content; }
   .home-hero h1 { font-size: clamp(2.65rem, 5.65vw, 4.5rem); }
 }
+@media (min-width: 44rem) and (max-width: 57rem) {
+  .header-frame { position: relative; }
+  .has-js .asm-nav {
+    position: absolute; inset-inline: 0; top: 100%; gap: .2rem 1rem; padding: .65rem .85rem;
+    max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
+    background: #101225; border: 1px solid var(--line); border-radius: 0 0 .8rem .8rem;
+    box-shadow: 0 .75rem 2rem #05061290; animation: none;
+  }
+}
+@media (pointer: coarse) {
+  .asm-header { background: #0d1021; backdrop-filter: none; }
+}
 @media (min-width: 44.01rem) and (max-width: 68rem) {
   .hero-grid { grid-template-areas: "copy visual" "picker picker"; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
   .hero-copy { align-self: center; }
