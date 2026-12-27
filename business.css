@@ -236,6 +236,32 @@
 .business-faq details p { margin: 0; padding: 0 1rem 1rem; color: var(--muted, #a6b3ca); }
 .contact-panel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; }
 .contact-panel .actions { align-items: center; }
+
+/* About page founder portrait */
+#founder .founder-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1.35rem, 4vw, 2.75rem);
+}
+#founder .founder-portrait {
+  display: block;
+  width: clamp(9rem, 27vw, 15rem);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--business-violet, #ad9cfd);
+  box-shadow: 0 0 0 .45rem rgba(151, 127, 255, .09);
+}
+#founder .founder-copy { flex: 1 1 23rem; min-width: 0; }
+#founder .founder-copy .actions { align-items: center; margin-top: 1rem; }
+@media (max-width: 40rem) {
+  #founder .founder-profile { justify-content: center; text-align: center; }
+  #founder .founder-copy .actions { justify-content: center; }
+}
+
 .business-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.2rem; }
 .business-footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .business-footer p { margin: 0; }
