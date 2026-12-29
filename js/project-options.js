@@ -1,5 +1,6 @@
 export const services = [
   ['website-development', 'Website development'],
+  ['video-ads', 'Video ads and paid promotion'],
   ['ecommerce', 'E-commerce development'],
   ['restaurant-ordering', 'Restaurant ordering'],
   ['pos-setup', 'POS setup for cafés and shops'],

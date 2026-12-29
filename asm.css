@@ -304,3 +304,14 @@ button:disabled { opacity: .5; cursor: default; }
 .desktop-signin { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); }
 .desktop-signin h1 { font-size: clamp(1.5rem, 4vw, 2.3rem); }
 .desktop-signin p { margin: .55rem 0; }
+
+/* Campaign feature on the service chooser. */
+.asm-campaign{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,.48fr);align-items:center;gap:clamp(20px,4vw,56px);border-radius:28px;border:1px solid #7466ba;background:radial-gradient(ellipse at 104% 0,#442962,transparent 65%),linear-gradient(130deg,#171830,#121126);padding:clamp(22px,4vw,52px);margin-top:38px;scroll-margin-top:100px}
+.asm-campaign h3{margin:.4em 0;font-size:clamp(1.8rem,3.8vw,3.5rem);line-height:1.07;letter-spacing:-.045em;color:#fff}
+.asm-campaign p:not(.eyebrow){color:#d1d3e4;line-height:1.65;max-width:54ch;margin:14px 0 24px}
+.asm-campaign .asm-forecast{padding:24px 0;text-align:center;background:#100e2099;border-radius:20px;border:1px solid #b391ff55}
+.asm-forecast strong{display:block;font-size:clamp(2.3rem,4.2vw,4.5rem);line-height:1.24;letter-spacing:-.06em;color:#f3c5ff}
+.asm-forecast small{display:block;max-width:28ch;margin:12px auto 0;padding:0 12px;color:#cccbea;font-size:.88rem;line-height:1.5}
+.asm-forecast svg{height:52px;width:85%;margin:auto}
+#video-ads{scroll-margin-top:110px}
+@media(max-width:730px){.asm-campaign{grid-template-columns:1fr}.asm-campaign .asm-forecast{padding:16px 0}.asm-forecast svg{height:34px}}
